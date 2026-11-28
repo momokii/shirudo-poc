@@ -1,0 +1,26 @@
+# Lab records
+
+One file per experiment. Name it `YYYY-MM-DD-short-title.md`.
+
+Each record contains:
+
+1. **Goal** — what the run intended to prove.
+2. **Environment** — host, guest kernel, container image, upstream commit, tool
+   versions.
+3. **Commands** — the commands as run.
+4. **Output** — quoted real output, not a summary from memory.
+5. **Conclusion** — what was proven and what was not.
+6. **Artifacts** — upatch paths, payload digest, register values, evidence
+   files.
+
+Rules:
+
+- Do not store private keys, tokens, or personal data.
+- Do not rewrite a historical result to make it look better. Add a new section
+  with the date and the correction.
+- Mark Shirudo claims with `[docs]`, `[docs:openai]`, `[repo]`, or `[inference]`.
+- Generated output belongs in `results/` (gitignored); a lab record may quote
+  the important lines.
+
+The current record is
+[`2026-11-25-cve-2026-31431-proof.md`](2026-11-25-cve-2026-31431-proof.md).

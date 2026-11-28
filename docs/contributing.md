@@ -1,0 +1,83 @@
+# Contributing
+
+This repository is a lab, not a product. Changes must keep the lab
+reproducible, safe, and honest about what it proves.
+
+## Documentation rules
+
+- Write documentation in English.
+- Cite claims about Shirudo with `[docs]`, `[docs:openai]`, `[repo]`, or
+  `[inference]`. A claim without a marker is treated as unverified.
+- Prefer links to primary sources over summaries. The official docs are
+  <https://docs.shirudo.dev/> and the repository is
+  <https://github.com/shirudo-dev/shirudo>.
+- Include a diagram when the change affects the architecture, trust chain,
+  lifecycle, or agent workflow. Mermaid is supported by GitHub and most
+  Markdown viewers.
+- Keep commands copy-pasteable and paths relative to this repository.
+- Do not claim more than the evidence shows. "The lab proves X on the test VM"
+  is different from "Shirudo is secure in production".
+
+## Making a change
+
+1. State the scope and the files you will change.
+2. Keep the diff focused. Do not mix documentation, scripts, and VM changes in
+   one commit unless they are one logical change.
+3. Do not weaken `scripts/e2e.sh` assertions, the security guardrails, or the
+   pinned upstream commit to make a run pass.
+4. Run the checks:
+
+```bash
+make lint
+make e2e
+```
+
+5. Report the exact commands and their output. A passing E2E writes
+   `results/e2e-summary.txt` and `results/e2e-verify.txt`.
+
+## Adding a new proof
+
+To add a new CVE or shield:
+
+1. Use an upstream fixture or source under
+   `src/shirudo/upatches/kernel-cve/sources/`; do not invent an exploit.
+2. Add the asset to the lab image or build it in the E2E script.
+3. Run the attack path as an unprivileged user where possible.
+4. Add assertions to `scripts/e2e.sh` for the before, loaded, and unloaded
+   states.
+5. Add the expected output and limitations to `docs/verification.md`.
+6. Update the lab record in `lab/` with actual output, not a summary from
+   memory.
+7. Verify the TPM evidence for the exact event sequence you ran.
+
+If the new proof requires a registry or tree, keep it in a separate script and
+document the additional services. Do not make the first proof depend on the
+registry.
+
+## Style
+
+- Use `set -euo pipefail` in shell scripts.
+- Prefer idempotent scripts over one-off commands.
+- Quote variables.
+- Use `docker exec` without a TTY for automation and `-it` only for interactive
+  shells.
+- Keep scripts POSIX-friendly where possible; the lab runs them with Bash.
+- Add comments for non-obvious container or VM workarounds.
+
+## Commit style
+
+Use a short imperative subject and explain the why in the body when needed.
+
+```text
+feat: add reproducible E2E lab
+
+- add Makefile and scripts
+- document architecture, verification, and operations
+- pin upstream checkout and kernel artifact
+```
+
+## License and attribution
+
+The lab scripts and documentation are BSD-2-Clause. Shirudo is cloned from
+upstream and remains under its own BSD-2-Clause license. Do not vendor
+third-party code without recording its license and source.

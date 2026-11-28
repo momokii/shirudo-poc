@@ -1,0 +1,20 @@
+# Runtime output
+results/
+*.log
+
+# Upstream checkout, created by `make bootstrap`
+src/
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+
+# OS / editor noise
+.DS_Store
+*.swp
+*~
+
+# Python
+__pycache__/
+*.pyc

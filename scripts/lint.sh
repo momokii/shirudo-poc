@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# Lightweight repository checks that do not require a running VM.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+fail=0
+
+for script in "$ROOT"/scripts/*.sh; do
+	if ! bash -n "$script"; then
+		printf 'lint: syntax error in %s\n' "${script#"$ROOT/"}" >&2
+		fail=1
+	fi
+done
+
+for required in \
+	"$ROOT/README.md" \
+	"$ROOT/AGENTS.md" \
+	"$ROOT/LICENSE" \
+	"$ROOT/Makefile" \
+	"$ROOT/docs/architecture.md" \
+	"$ROOT/docs/shirudo-context.md" \
+	"$ROOT/docs/agent-workflow.md" \
+	"$ROOT/docs/verification.md" \
+	"$ROOT/docs/operations.md" \
+	"$ROOT/docs/host-baseline.md" \
+	"$ROOT/docs/security.md" \
+	"$ROOT/docs/troubleshooting.md" \
+	"$ROOT/docs/contributing.md" \
+	"$ROOT/examples/expected-output.md"; do
+	if [[ ! -s "$required" ]]; then
+		printf 'lint: missing or empty %s\n' "${required#"$ROOT/"}" >&2
+		fail=1
+	fi
+done
+
+if command -v shellcheck >/dev/null 2>&1; then
+	if ! shellcheck -x -P "$ROOT/scripts" "$ROOT"/scripts/*.sh; then
+		fail=1
+	fi
+elif command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
+	files=()
+	for script in "$ROOT"/scripts/*.sh; do
+		files+=("/scripts/$(basename "$script")")
+	done
+	if ! docker run --rm -v "$ROOT/scripts:/scripts:ro" \
+		koalaman/shellcheck:stable -x -P /scripts "${files[@]}"; then
+		fail=1
+	fi
+else
+	printf 'lint: shellcheck and Docker unavailable; ran bash -n only\n' >&2
+fi
+
+if grep -RInE 'BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY|AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}' \
+	"$ROOT/README.md" "$ROOT/AGENTS.md" "$ROOT/docs" "$ROOT/examples" "$ROOT/lab" "$ROOT/scripts" 2>/dev/null; then
+	printf 'lint: possible secret pattern found\n' >&2
+	fail=1
+fi
+
+if [[ "$fail" -ne 0 ]]; then
+	printf 'lint: FAIL\n' >&2
+	exit 1
+fi
+
+printf 'lint: PASS\n'
