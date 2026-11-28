@@ -1,6 +1,8 @@
 # Glossary
 
-Short definitions for the terms used in this repository. The
+Short definitions for the terms used in this repository. For the longer
+explanations of BPF, LSM, TPM, and measured boot, see [concepts.md](concepts.md).
+The
 [official Shirudo documentation](https://docs.shirudo.dev/) is authoritative for
 Shirudo concepts; terms marked `[repo]` come from the upstream source.
 

@@ -383,7 +383,21 @@ the target.
 - [ ] Fleet rollout and evidence check
 - [ ] Rollback plan (unload or previous UKI)
 
-## 13. References
+## 13. Run the multi-VM proof
+
+The lab has a local version of the canary + production pattern:
+
+```bash
+make e2e-multi                 # two VMs
+make e2e-multi VM_COUNT=3     # canary + two production VMs
+```
+
+It builds and signs the upatch once, boots each VM with its own vTPM, runs the
+same behavioural assertions on every target, and verifies each target's
+evidence offline. It copies the artifact over a 9p share; it does not use an OCI
+registry or a real traffic splitter. See [Multi-VM E2E lab](multi-vm-poc.md).
+
+## 14. References
 
 - [Operator and target](https://docs.shirudo.dev/concepts/operator-and-target.html)
 - [Install Shirudo](https://docs.shirudo.dev/start/install.html)

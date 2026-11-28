@@ -20,6 +20,7 @@ for required in \
 	"$ROOT/LICENSE" \
 	"$ROOT/Makefile" \
 	"$ROOT/docs/explained-simply.md" \
+	"$ROOT/docs/concepts.md" \
 	"$ROOT/docs/glossary.md" \
 	"$ROOT/docs/faq.md" \
 	"$ROOT/docs/components.md" \
@@ -28,6 +29,7 @@ for required in \
 	"$ROOT/docs/end-to-end-process.md" \
 	"$ROOT/docs/environments.md" \
 	"$ROOT/docs/setup-and-scaling.md" \
+	"$ROOT/docs/multi-vm-poc.md" \
 	"$ROOT/docs/agent-authoring.md" \
 	"$ROOT/docs/architecture.md" \
 	"$ROOT/docs/shirudo-context.md" \

@@ -181,6 +181,12 @@ target accepts; a registry can withhold or replay signed content; and a signatur
 does not prove a shield is correct `[docs]`. The full list is in
 [Use cases and security boundaries](use-cases-and-security-boundaries.md#5-what-can-bypass-or-weaken-the-boundary).
 
+## Can I test multiple VMs?
+
+Yes: `make e2e-multi` runs the same proof on independent VMs, each with its own
+vTPM and evidence. The lab copies the signed artifact; it does not test an OCI
+registry rollout. See [Multi-VM E2E lab](multi-vm-poc.md).
+
 ## Is Shirudo open source?
 
 Yes. The upstream repository is BSD-2-Clause; BPF programs are dual-licensed

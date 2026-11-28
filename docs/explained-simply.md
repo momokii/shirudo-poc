@@ -176,7 +176,9 @@ the container is `--privileged` for `libguestfs`. See
 - [Architecture](architecture.md) — the technical topology and trust chain.
 - [Shirudo context](shirudo-context.md) — a more detailed, source-linked summary.
 - [How Shirudo works end to end](end-to-end-process.md) — ownership, open-source rules, sources, and diagrams.
+- [Concepts](concepts.md) — BPF, the verifier, LSM, fmod_ret, TPM, and measured boot, with diagrams.
 - [Use cases and security boundaries](use-cases-and-security-boundaries.md) — what it is for, when it is not a fit, and where it stops.
+- [Multi-VM E2E lab](multi-vm-poc.md) — prove the same upatch on several targets.
 - [Components](components.md) — every piece of a Shirudo deployment and what it does.
 - [Using Shirudo in a real deployment](using-shirudo.md) — operator/target/app roles and the production checklist.
 - [Setup, usage patterns, and multiple targets](setup-and-scaling.md) — what to set up, multiple VMs, capacity, and canary rollout.

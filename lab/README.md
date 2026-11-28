@@ -22,5 +22,11 @@ Rules:
 - Generated output belongs in `results/` (gitignored); a lab record may quote
   the important lines.
 
-The current record is
-[`2026-11-25-cve-2026-31431-proof.md`](2026-11-25-cve-2026-31431-proof.md).
+Recent records:
+
+- [`2026-11-25-cve-2026-31431-proof.md`](2026-11-25-cve-2026-31431-proof.md) — the
+  original single-VM behavioural and TPM proof.
+- [`2026-11-28-public-clone-verification.md`](2026-11-28-public-clone-verification.md)
+  — fresh-clone verification.
+- [`2026-11-28-multi-vm-e2e.md`](2026-11-28-multi-vm-e2e.md) — the same upatch
+  on two independent VMs with separate TPM evidence.

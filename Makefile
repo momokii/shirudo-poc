@@ -5,10 +5,13 @@ IMAGE ?= shirudo-poc:2604
 CONTAINER ?= shirudo-poc
 VM_NAME ?= poc
 E2E_VM_NAME ?= poc-e2e
+VM_COUNT ?= 2
+E2E_VM_NAMES ?=
+KEEP_VMS ?= 1
 
-export IMAGE CONTAINER VM_NAME E2E_VM_NAME
+export IMAGE CONTAINER VM_NAME E2E_VM_NAME VM_COUNT E2E_VM_NAMES KEEP_VMS
 
-.PHONY: help bootstrap image up down vm vm-reset vm-list shell e2e test lint clean distclean
+.PHONY: help bootstrap image up down vm vm-reset vm-list shell e2e e2e-multi test lint clean distclean
 
 help:
 	@printf '%s\n' \
@@ -23,12 +26,14 @@ help:
 	  '  make vm-list     List test VMs and their state' \
 	  '  make shell       Open an interactive shell in the running VM' \
 	  '  make e2e         Run the complete proof (fresh VM, attestation)' \
+	  '  make e2e-multi   Prove the same upatch on VM_COUNT VMs (default 2)' \
 	  '  make test        Alias for make e2e' \
 	  '  make lint        Shell syntax and repository checks' \
 	  '  make clean       Remove container, volume, image, results (CONFIRM=1)' \
 	  '  make distclean   Also remove src/ (CONFIRM=1)' \
 	  '' \
-	  'Variables: VM_NAME=$(VM_NAME) E2E_VM_NAME=$(E2E_VM_NAME)'
+	  'Variables: VM_NAME=$(VM_NAME) E2E_VM_NAME=$(E2E_VM_NAME)' \
+	  '           VM_COUNT=$(VM_COUNT) E2E_VM_NAMES="$(E2E_VM_NAMES)" KEEP_VMS=$(KEEP_VMS)'
 
 bootstrap:
 	@scripts/bootstrap.sh
@@ -56,6 +61,9 @@ shell: up
 
 e2e: bootstrap image up
 	@E2E_VM_NAME="$(E2E_VM_NAME)" scripts/e2e.sh
+
+e2e-multi: bootstrap image up
+	@VM_COUNT="$(VM_COUNT)" E2E_VM_NAMES="$(E2E_VM_NAMES)" KEEP_VMS="$(KEEP_VMS)" scripts/e2e-multi.sh
 
 test: e2e
 

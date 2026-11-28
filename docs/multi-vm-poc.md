@@ -1,0 +1,151 @@
+# Multi-VM E2E lab
+
+The single-VM proof answers "does the shield work on a target?" The multi-VM
+proof answers a different question: **does the same signed artifact work on
+several independent targets, and does each target produce its own valid TPM
+evidence?**
+
+This is still a lab. It copies the artifact to each VM over a 9p share; it does
+not use an OCI registry or a production rollout.
+
+## Topology
+
+```mermaid
+flowchart LR
+    O["Operator host\nbuild + sign once"] --> U["results/upatch/\n.upatch + .unload"]
+    U --> C["VM: poc-fleet-canary\nkernel + vTPM + disk"]
+    U --> P1["VM: poc-fleet-prod-1\nkernel + vTPM + disk"]
+    U -.->|"VM_COUNT=3+"| P2["VM: poc-fleet-prod-2\nkernel + vTPM + disk"]
+    C --> EC["results/multi/\npoc-fleet-canary-*.json"]
+    P1 --> EP["results/multi/\npoc-fleet-prod-1-*.json"]
+    P2 -.-> EP2["results/multi/\npoc-fleet-prod-2-*.json"]
+```
+
+Each VM has its own QEMU process, disk, vTPM state, boot, kernel, and
+`shirudo init` instance. The artifact is built and signed **once**; the proof is
+run **per VM**; each VM's TPM evidence is verified separately.
+
+## Run it
+
+```bash
+# Default: two VMs (canary + one production target)
+make e2e-multi
+
+# Three VMs
+make e2e-multi VM_COUNT=3
+
+# Explicit names
+make e2e-multi E2E_VM_NAMES="poc-fleet-canary poc-fleet-prod-1 poc-fleet-prod-2"
+
+# Free the VMs after the proof; evidence stays in results/
+make e2e-multi KEEP_VMS=0
+```
+
+The target uses its own fleet names and does not touch `poc`, `quickstart`, or
+`poc-e2e`. It resets any VM whose name it is about to reuse, including a
+hand-created VM that happens to use a fleet name.
+
+Resource use `[inference]`: each test VM is configured with 4 vCPUs and 4 GB.
+Two VMs need about 8 GB; three need about 12 GB. Stop unused lab VMs first:
+
+```bash
+docker exec -e VM_NAME=poc-e2e shirudo-poc bash -lc \
+  'cd /workspace/shirudo && make -C testing vm-stop'
+```
+
+## What it proves
+
+For **each** VM, in order:
+
+1. The VM boots fresh with its own vTPM.
+2. `crypto.af_alg_restrict=0` is set for the demo.
+3. The unprivileged reproducer is `SAFE` or `BROKEN` before the shield.
+4. The splice probe returns `SPLICE_OK`.
+5. The signed loader is accepted and the load is measured.
+6. The reproducer returns `BLOCKED`.
+7. The splice probe returns `SPLICE_BLOCKED`.
+8. The signed unload is measured.
+9. The reproducer returns to its pre-load state.
+10. The splice probe returns `SPLICE_OK`.
+11. `shirudo attest` produces evidence; the operator predicts the two events and
+    verifies the evidence offline with `verdict: ok`.
+
+The assertions are the same functions used by `make e2e`
+(`scripts/proof.sh`), so the single-VM and multi-VM paths cannot drift apart
+without both failing.
+
+## Evidence
+
+| File | Meaning |
+|---|---|
+| `results/multi-summary.txt` | Overall PASS, date, upstream, VM count, payload |
+| `results/upatch/*.upatch` | The one signed load and unload artifact |
+| `results/upatch/payload.txt` | Payload SHA-256 |
+| `results/multi/<vm>-ev.json` | TPM evidence from that VM |
+| `results/multi/<vm>-predict.txt` | Expected event chain |
+| `results/multi/<vm>-verify.txt` | Offline verification (`verdict: ok`) |
+
+Check that the VMs produced distinct TPM identities `[inference]`:
+
+```bash
+jq -r .ak.name results/multi/*-ev.json | sort | uniq -c
+```
+
+Each VM should have its own AK name. The payload digest should be identical
+across all VMs, because they loaded the same signed artifact:
+
+```bash
+grep -H 'verdict: ok' results/multi/*-verify.txt
+cat results/upatch/payload.txt
+```
+
+## Inspect a running fleet VM
+
+```bash
+make vm-list
+make shell VM_NAME=poc-fleet-canary
+make shell VM_NAME=poc-fleet-prod-1
+```
+
+Inside the VM, `shirudo-runtime upatch get` shows what the kernel holds. The
+guest's `/mnt/shirudo-out` is the shared result directory for that VM.
+
+## What it does not prove
+
+- **No registry path.** The script copies the `.upatch` file; it does not run
+  `bpm push`, `bpm repo update`, `bpm install`, or an OCI pull. The registry and
+  package path are covered by the upstream tests, not by this lab `[inference]`.
+- **No independent operators.** All VMs trust the same test key and the same
+  build. This does not test key rotation or per-team keys `[inference]`.
+- **No real canary routing.** `poc-fleet-canary` is a name, not a traffic
+  splitter. There is no load balancer or progressive rollout `[inference]`.
+- **No production boot chain.** The VMs use the test kernel and a vTPM, not a
+  physical TPM, a vendor UKI, or a production Secure Boot chain `[inference]`.
+- **No fleet scale.** Two or three VMs show that the proof is per-target; they
+  do not model thousands of targets, registry rate limits, or a control plane
+  `[inference]`.
+- **No multi-architecture run.** The lab kernel is x86-64; a riscv64 target has
+  not been booted here `[repo]`.
+- **No authorisation proof for the application.** The TPM proves the loaded set
+  and boot measurements, not that the application behaved correctly `[docs]`.
+
+## Next steps for a richer fleet proof
+
+These are planned, not implemented `[inference]`:
+
+1. Add a local OCI registry and publish the same upatch through `bpm`, so each
+   VM pulls rather than receives a copied file.
+2. Give the canary and production VMs different config images or package sets,
+   then show that each target's evidence matches its own expected state.
+3. Add a negative case: a VM with a stale/unloaded state must fail verification.
+4. Add a second architecture or a second kernel build.
+5. Automate the summary as a CI job on a self-hosted KVM runner.
+
+## Related
+
+- [Verification](verification.md) — the single-VM contract and manual checks
+- [Setup and scaling](setup-and-scaling.md) — the production multi-target patterns
+- [Environments](environments.md) — where a target can run
+- [Concepts](concepts.md) — BPF, TPM, and the boot chain
+- [Use cases and security boundaries](use-cases-and-security-boundaries.md) — what
+  the proof does and does not establish

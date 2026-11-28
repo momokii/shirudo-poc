@@ -208,6 +208,40 @@ A passing run writes:
 The raw experiment record is in
 [`lab/2026-11-25-cve-2026-31431-proof.md`](../lab/2026-11-25-cve-2026-31431-proof.md).
 
+## Multi-VM proof
+
+The single-VM run above proves one target. The multi-VM run proves the same
+signed artifact on several independent targets and verifies each target's own
+TPM evidence:
+
+```bash
+make e2e-multi                 # canary + production, two VMs
+make e2e-multi VM_COUNT=3     # canary + two production VMs
+make e2e-multi KEEP_VMS=0     # free the VMs after the run
+```
+
+A passing run writes:
+
+| Path | Contents |
+|---|---|
+| `results/multi-summary.txt` | Overall pass, date, upstream, VM count, payload |
+| `results/upatch/*.upatch` | The one signed load + unload artifact |
+| `results/multi/<vm>-ev.json` | TPM evidence from that VM |
+| `results/multi/<vm>-predict.txt` | Expected event chain |
+| `results/multi/<vm>-verify.txt` | Offline verification (`verdict: ok`) |
+
+Check the TPM identities are distinct and every verdict passes:
+
+```bash
+jq -r .ak.name results/multi/*-ev.json | sort | uniq -c
+grep -H 'verdict: ok' results/multi/*-verify.txt
+```
+
+The multi-VM run still copies the `.upatch` file over a 9p share. It does **not**
+test `bpm push`/`bpm install`, an OCI registry, a canary traffic splitter, a
+physical TPM, a production UKI, or fleet scale. See
+[Multi-VM E2E lab](multi-vm-poc.md).
+
 ## What is not proven
 
 - A production UKI, a physical TPM, or a production kernel.

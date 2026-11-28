@@ -250,5 +250,7 @@ deployment and threat-model guidance for the rest.
 - [Observe a target at runtime](https://docs.shirudo.dev/start/guides/runtime-observability.html)
 - [How it works](https://docs.shirudo.dev/start/how-it-works.html)
 - [System requirements](https://docs.shirudo.dev/operate/plan/system-requirements.html)
+- [Concepts](concepts.md) — BPF, LSM, TPM, and measured boot
+- [Multi-VM E2E lab](multi-vm-poc.md) — how the lab tests several targets
 - [How Shirudo works end to end](end-to-end-process.md)
 - [Environments and readiness](environments.md)
