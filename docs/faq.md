@@ -166,6 +166,20 @@ Only if the provider gives you a vTPM and a measured boot path with a custom
 kernel/UKI you control `[inference]`. Verify before deploying; do not fake a TPM
 or skip measured boot.
 
+## Is Shirudo open source?
+
+Yes. The upstream repository is BSD-2-Clause; BPF programs are dual-licensed
+BSD/GPL `[repo]`. The code and `Documentation/` are authoritative for behavior;
+the announcement is context `[repo]`.
+
+## Who sets the rules?
+
+The upstream project defines the technical contract: kernel ABI, signed-loader
+admission, TPM measurement, artifact formats, and units `[docs]`. You define the
+deployment policy on your operator host: key custody, what to sign, registry,
+tree, labels, rollout, and monitoring. The kernel and TPM enforce the result
+`[docs]`. See [How Shirudo works end to end](end-to-end-process.md).
+
 ## What should I read next?
 
 - [Shirudo explained simply](explained-simply.md)
@@ -175,3 +189,4 @@ or skip measured boot.
 - [Operations](operations.md)
 - [Setup, usage patterns, and multiple targets](setup-and-scaling.md)
 - [Deployment environments and readiness](environments.md)
+- [How Shirudo works end to end](end-to-end-process.md)

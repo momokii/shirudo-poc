@@ -14,7 +14,8 @@ The `make e2e` lab is a simplified single-VM proof; see
 
 > New to the terms? Read [Shirudo explained simply](explained-simply.md) and the
 > [glossary](glossary.md). For the component reference, see
-> [Components](components.md).
+> [Components](components.md). For ownership and the full process, see
+> [How Shirudo works end to end](end-to-end-process.md).
 
 ## The short answer
 

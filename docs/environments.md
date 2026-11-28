@@ -8,6 +8,8 @@ are authoritative.
 
 > The `make e2e` lab is a single disposable VM with a test key and `swtpm`. It is
 > not a production environment. See [Lab vs production](using-shirudo.md#9-lab-vs-production).
+> For ownership and the general process, see
+> [How Shirudo works end to end](end-to-end-process.md).
 
 ## 1. The one rule
 

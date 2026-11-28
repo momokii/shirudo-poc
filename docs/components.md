@@ -8,7 +8,8 @@ For the lab's simplified topology, see [Architecture](architecture.md); for the
 real deployment model, see [Using Shirudo in a real deployment](using-shirudo.md).
 
 > New to the terms? Read [Shirudo explained simply](explained-simply.md) and the
-> [glossary](glossary.md).
+> [glossary](glossary.md). For who owns each piece, see
+> [How Shirudo works end to end](end-to-end-process.md).
 
 ## At a glance
 

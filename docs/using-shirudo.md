@@ -8,6 +8,10 @@
 > New to the terms? Read [Shirudo explained simply](explained-simply.md) and the
 > [glossary](glossary.md) first.
 
+> For the ownership model, open-source rules, and the full process from
+> upstream to attestation, read
+> [How Shirudo works end to end](end-to-end-process.md) first.
+
 ## 1. The two roles
 
 Every Shirudo deployment has two roles `[docs]`:
@@ -256,6 +260,7 @@ production deployment guide.
 ## 11. Next steps
 
 - [Components](components.md) — every piece and what it does.
+- [How Shirudo works end to end](end-to-end-process.md) — ownership, rules, sources, and diagrams.
 - [Setup, usage patterns, and multiple targets](setup-and-scaling.md) — what to set up, multiple VMs, capacity, and canary rollout.
 - [Authoring with an agent](agent-authoring.md) — how an agent drafts and tests
   an upatch, and where the human signs.
