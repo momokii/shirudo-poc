@@ -107,6 +107,10 @@ make e2e         # boot a fresh VM and run the complete proof
 interactive VM. It exits non-zero if any assertion fails and writes evidence to
 `results/`.
 
+> **CI:** GitHub Actions runs `make lint`. The E2E test needs `/dev/kvm` and a
+> privileged Docker container, so it is not part of hosted CI. Run `make e2e`
+> locally or on a self-hosted runner with KVM.
+
 Expected output (key lines; keyring and register values vary):
 
 ```text
@@ -209,6 +213,8 @@ Start at the layer you need.
 - [Troubleshooting](docs/troubleshooting.md) — known issues and fixes
 - [Host baseline](docs/host-baseline.md) — measured host capabilities and gaps
 - [Contributing](docs/contributing.md) — how to extend the lab without weakening it
+- [Contributing (root)](CONTRIBUTING.md) — short entry point for a pull request
+- [Security policy](SECURITY.md) — reporting, scope, and safe research rules
 
 ## Scope and limitations
 
@@ -221,8 +227,21 @@ Start at the layer you need.
   is not proof that its mitigation is correct.
 - Upstream is pre-release and requires a custom bpf-next kernel `[docs]`.
 
+## Public repository notes
+
+This repository is safe to clone publicly:
+
+- no secrets, production keys, personal paths, or machine-specific files are
+  tracked;
+- `src/` (the upstream checkout) and `results/` (generated evidence) are
+  ignored;
+- GitHub Actions runs `make lint`; the E2E proof is local or self-hosted because
+  it needs KVM and a privileged container.
+
 ## Upstream and license
 
 The lab does not vendor Shirudo. `make bootstrap` clones the pinned upstream
 checkout from <https://github.com/shirudo-dev/shirudo> (BSD-2-Clause). The
 scripts and documentation in this repository are BSD-2-Clause; see `LICENSE`.
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md) before
+opening a pull request or reporting a security issue.

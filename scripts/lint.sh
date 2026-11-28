@@ -15,6 +15,8 @@ done
 for required in \
 	"$ROOT/README.md" \
 	"$ROOT/AGENTS.md" \
+	"$ROOT/CONTRIBUTING.md" \
+	"$ROOT/SECURITY.md" \
 	"$ROOT/LICENSE" \
 	"$ROOT/Makefile" \
 	"$ROOT/docs/explained-simply.md" \
@@ -54,7 +56,7 @@ else
 fi
 
 if grep -RInE 'BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY|AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}' \
-	"$ROOT/README.md" "$ROOT/AGENTS.md" "$ROOT/docs" "$ROOT/examples" "$ROOT/lab" "$ROOT/scripts" 2>/dev/null; then
+	"$ROOT/README.md" "$ROOT/AGENTS.md" "$ROOT/CONTRIBUTING.md" "$ROOT/SECURITY.md" "$ROOT/docs" "$ROOT/examples" "$ROOT/lab" "$ROOT/scripts" 2>/dev/null; then
 	printf 'lint: possible secret pattern found\n' >&2
 	fail=1
 fi
