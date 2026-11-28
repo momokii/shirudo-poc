@@ -238,6 +238,10 @@ This repository is safe to clone publicly:
 - GitHub Actions runs `make lint`; the E2E proof is local or self-hosted because
   it needs KVM and a privileged container.
 
+A fresh-clone verification (no local `src/`, `results/`, container, image, or
+VM) is recorded in
+[`lab/2026-11-28-public-clone-verification.md`](lab/2026-11-28-public-clone-verification.md).
+
 ## Upstream and license
 
 The lab does not vendor Shirudo. `make bootstrap` clones the pinned upstream

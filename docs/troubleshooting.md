@@ -223,6 +223,23 @@ cat results/e2e-summary.txt
 If the failure is a stale half-built VM, rerun `make vm-reset VM_NAME=poc-e2e`
 and then `make e2e`.
 
+## Ubuntu package download fails with a curl TLS error
+
+**Symptom**
+
+```text
+curl: (56) OpenSSL SSL_read: OpenSSL/3.5.9: error:0A000126:SSL routines::
+unexpected eof while reading, errno 0
+[test-vm-bundle] error: could not download Ubuntu kernel modules package ...
+```
+
+**Cause:** a transient network/TLS interruption while downloading the Ubuntu
+kernel or modules package for the libguestfs appliance. It is not a repository
+failure; the first public-clone verification hit it and passed on retry.
+
+**Fix:** rerun `make e2e` (or the VM target). The build cache is reused. If it
+persists, check network, proxy, DNS, and the Ubuntu mirror, then retry.
+
 ## Disk or memory pressure
 
 The image is ~1.5 GB, the cloud image ~821 MB, and a VM disk is sparse but
