@@ -198,3 +198,5 @@ The `make e2e` lab uses a deliberately small subset:
 The lab is enough to prove the signed-upatch path and TPM measurement. It is not
 a production deployment. See [Lab vs production](using-shirudo.md#9-lab-vs-production)
 and [Setup, usage patterns, and multiple targets](setup-and-scaling.md).
+For environment-specific deployment choices, see
+[Deployment environments and readiness](environments.md).

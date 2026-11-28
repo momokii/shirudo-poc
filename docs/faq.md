@@ -147,6 +147,25 @@ A golden target image can be a provisioning shortcut, but each VM needs its own
 TPM/vTPM and attestation identity. Do not copy one VM's TPM state to another.
 See [A golden image for VM targets](setup-and-scaling.md#5-a-golden-image-for-vm-targets).
 
+## Can I run Shirudo in Kubernetes?
+
+The node can be a target; a pod is not. Run Shirudo commands on the host, not in
+a container, and use a network plugin that does not need BPF `[docs]`. A managed
+cluster that does not let you replace the node kernel or boot chain cannot host a
+standard target `[inference]`.
+
+## Can I run a target in a container?
+
+No. A container shares the host kernel and cannot provide its own kernel, TPM, or
+measured boot `[inference]`. The target is the host/VM. See
+[Deployment environments](environments.md).
+
+## Can I use a public cloud VM?
+
+Only if the provider gives you a vTPM and a measured boot path with a custom
+kernel/UKI you control `[inference]`. Verify before deploying; do not fake a TPM
+or skip measured boot.
+
 ## What should I read next?
 
 - [Shirudo explained simply](explained-simply.md)
@@ -155,3 +174,4 @@ See [A golden image for VM targets](setup-and-scaling.md#5-a-golden-image-for-vm
 - [Architecture](architecture.md)
 - [Operations](operations.md)
 - [Setup, usage patterns, and multiple targets](setup-and-scaling.md)
+- [Deployment environments and readiness](environments.md)

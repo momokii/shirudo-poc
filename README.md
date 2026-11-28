@@ -172,6 +172,7 @@ Use `shirudo-runtime` explicitly in non-interactive commands.
 | Reviewing security | [Security](docs/security.md) → [Architecture](docs/architecture.md) → upstream threat model |
 | Want the real deployment model | [Using Shirudo in a real deployment](docs/using-shirudo.md) → [Components](docs/components.md) → [official checklist](https://docs.shirudo.dev/operate/deploy/deployment-checklist.html) |
 | Protecting multiple VMs/targets | [Setup, usage patterns, and multiple targets](docs/setup-and-scaling.md) → [Scalability](https://docs.shirudo.dev/operate/plan/scalability.html) |
+| Choosing a real environment | [Deployment environments and readiness](docs/environments.md) → [System requirements](https://docs.shirudo.dev/operate/plan/system-requirements.html) |
 | Building an agent | [Agent workflow](docs/agent-workflow.md) → [Authoring with an agent](docs/agent-authoring.md) → [Contributing](docs/contributing.md) |
 | Debugging a run | [Troubleshooting](docs/troubleshooting.md) → [Operations](docs/operations.md) |
 
@@ -210,6 +211,7 @@ Start at the layer you need.
 - [Components](docs/components.md) — every component, where it runs, and what it does
 - [Using Shirudo in a real deployment](docs/using-shirudo.md) — operator/target/app roles, control, and the production checklist
 - [Setup, usage patterns, and multiple targets](docs/setup-and-scaling.md) — what to set up, multiple VMs, capacity, canary rollout
+- [Deployment environments and readiness](docs/environments.md) — bare metal, VM/cloud, Kubernetes, container, edge, and readiness checks
 - [Authoring with an agent](docs/agent-authoring.md) — the agent authoring loop, commands, and human approval
 - [Shirudo context](docs/shirudo-context.md) — what Shirudo is and what it is not
 - [Agent workflow](docs/agent-workflow.md) — where AI agents fit and where humans stay in control

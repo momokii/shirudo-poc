@@ -24,6 +24,7 @@ for required in \
 	"$ROOT/docs/faq.md" \
 	"$ROOT/docs/components.md" \
 	"$ROOT/docs/using-shirudo.md" \
+	"$ROOT/docs/environments.md" \
 	"$ROOT/docs/setup-and-scaling.md" \
 	"$ROOT/docs/agent-authoring.md" \
 	"$ROOT/docs/architecture.md" \

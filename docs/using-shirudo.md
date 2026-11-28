@@ -179,6 +179,9 @@ each target pulls from the registry/tree it is configured to follow.
 
 ## 7. What you need before you start
 
+For environment-specific guidance (bare metal, VM/cloud, Kubernetes, containers,
+edge), read [Deployment environments and readiness](environments.md).
+
 From the official requirements and deployment checklist `[docs]`:
 
 - hardware or VM with TPM 2.0;

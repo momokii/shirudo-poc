@@ -147,6 +147,9 @@ each target `[docs]`.
 
 ## 5. A golden image for VM targets
 
+For bare metal, public cloud, Kubernetes, containers, and edge, see
+[Deployment environments and readiness](environments.md).
+
 A practical pattern is to build a **golden target image** for a group, then create
 each VM from it `[inference]`:
 
@@ -369,4 +372,5 @@ the target.
 - [Back up, recover, and decommission](https://docs.shirudo.dev/operate/maintain/backup-recovery.html)
 - [Backend exposure](https://docs.shirudo.dev/operate/backend/exposure.html)
 - [Using Shirudo in a real deployment](using-shirudo.md)
+- [Deployment environments and readiness](environments.md)
 - [Components](components.md)
