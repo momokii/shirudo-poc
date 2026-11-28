@@ -146,6 +146,29 @@ You do **not** need one operator per VM. One operator/team/key can sign for a
 fleet `[docs]`. You do need to provision, enroll, attest, back up, and monitor
 each target `[docs]`.
 
+```mermaid
+flowchart LR
+    O["Operator host
+private key + build/sign"] -->|signed packages| R[("OCI registry
+signed index/tree")]
+    R -->|pull| C["Canary VM
+vTPM + UKI"]
+    R -->|pull| P1["Production VM 1
+vTPM + UKI"]
+    R -->|pull| P2["Production VM 2
+vTPM + UKI"]
+    C -.->|TPM evidence| O
+    P1 -.->|TPM evidence| O
+    P2 -.->|TPM evidence| O
+    C --> AC["Canary app"]
+    P1 --> A1["App"]
+    P2 --> A2["App"]
+```
+
+One operator and one registry can serve many VMs. Each VM is its own target with
+its own TPM and evidence; config images group VMs by labels; the application is
+separate `[inference]`.
+
 ## 5. A golden image for VM targets
 
 For bare metal, public cloud, Kubernetes, containers, and edge, see

@@ -26,6 +26,21 @@ A container is **not** a target. It shares the host kernel and cannot provide a
 different kernel, boot chain, or TPM `[inference]`. A Kubernetes **pod** is not a
 target. The target is the node/host `[inference]`.
 
+```mermaid
+flowchart TD
+    A["Linux host or VM?"] -->|No| X["Not a Shirudo target"]
+    A -->|Yes| B["TPM 2.0 / vTPM?"]
+    B -->|No| X
+    B -->|Yes| C["bpf-next kernel + signed UKI?"]
+    C -->|No| X
+    C -->|Yes| D["Target"]
+    D --> E["Run target commands on the host"]
+    D --> F["Application remains separate"]
+```
+
+This is the short version. A container or pod fails at the first question because
+it shares the host kernel `[inference]`.
+
 ## 2. Environment matrix
 
 | Environment | Can be a target? | Why | Recommended use |
