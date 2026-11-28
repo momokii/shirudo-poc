@@ -210,6 +210,8 @@ summary below as a replacement for the linked pages.
 | **Boot and enroll** | First boot status, attestation key/endorsement key, expected PCRs/register/config root, first packages | [Initialize a target](https://docs.shirudo.dev/operate/deploy/initialize.html), [Attest targets](https://docs.shirudo.dev/operate/run/attest.html) |
 | **Run** | Alerts, scheduled attestation, backup, incident procedure, upgrade canary | [Read status](https://docs.shirudo.dev/operate/run/read-status.html), [Attest targets](https://docs.shirudo.dev/operate/run/attest.html), [Upgrade](https://docs.shirudo.dev/operate/maintain/upgrade.html) |
 
+For many targets, see [Setup, usage patterns, and multiple targets](setup-and-scaling.md).
+
 The first boot must report `Status: ok`, `Bound in: initrd`, and `Pending: no`.
 The target then pulls its first packages through the timers, and the operator
 records the expected register/PCR values for future attestation `[docs]`.
@@ -251,6 +253,7 @@ production deployment guide.
 ## 11. Next steps
 
 - [Components](components.md) — every piece and what it does.
+- [Setup, usage patterns, and multiple targets](setup-and-scaling.md) — what to set up, multiple VMs, capacity, and canary rollout.
 - [Authoring with an agent](agent-authoring.md) — how an agent drafts and tests
   an upatch, and where the human signs.
 - [Official install](https://docs.shirudo.dev/start/install.html)

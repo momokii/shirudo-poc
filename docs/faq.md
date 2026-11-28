@@ -129,6 +129,24 @@ Reproducibility. `scripts/lib.sh` records `SHIRUDO_REF`; `make bootstrap` checks
 out that commit. The kernel artifact is pinned by the upstream script's run ID
 and SHA-256. Review changes before moving the pin.
 
+## How many VMs can one operator protect?
+
+There is no fixed number. One operator/team/key can sign for many targets; each
+target pulls independently. The practical limit comes from registry load,
+collector load, per-target resources, and kernel attach points. See
+[Setup and multiple targets](setup-and-scaling.md#8-capacity-how-many-vms-can-one-setup-serve).
+
+## Do I need one operator per VM?
+
+No. The operator is a role, not a per-target service, and it keeps no inventory
+`[docs]`. You do need to provision, enroll, attest, back up, and monitor each VM.
+
+## Can I clone a VM target?
+
+A golden target image can be a provisioning shortcut, but each VM needs its own
+TPM/vTPM and attestation identity. Do not copy one VM's TPM state to another.
+See [A golden image for VM targets](setup-and-scaling.md#5-a-golden-image-for-vm-targets).
+
 ## What should I read next?
 
 - [Shirudo explained simply](explained-simply.md)
@@ -136,3 +154,4 @@ and SHA-256. Review changes before moving the pin.
 - [Verification](verification.md)
 - [Architecture](architecture.md)
 - [Operations](operations.md)
+- [Setup, usage patterns, and multiple targets](setup-and-scaling.md)
