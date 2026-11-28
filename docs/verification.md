@@ -83,26 +83,92 @@ call `unrestrict()` themselves `[repo]`.
 
 ## Manual reproduction
 
+The shortest reproducible path is the automated E2E:
+
 ```bash
-make up
-make vm VM_NAME=poc-manual
-make shell VM_NAME=poc-manual
+make e2e
 ```
 
-Inside the guest:
+It builds the upatch, copies it to the VM share, runs the full sequence, and
+leaves the `poc-e2e` VM running with the artifacts in `/mnt/shirudo-out`. Use it
+for a manual walkthrough:
+
+```bash
+make shell VM_NAME=poc-e2e
+```
+
+Inside the guest, as root:
 
 ```bash
 sysctl -w crypto.af_alg_restrict=0
-su -s /bin/sh nobody -c 'python3 /workspace/shirudo/upatches/kernel-cve/sources/cve-2026-31431-crypto-algif-aead-copy-fail/reproducer/cve-2026-31431-repro.py'
 ```
 
-The upatch is built by the E2E script. For a manual run, build it first:
+Run the reproducer and probe as the unprivileged `nobody` account:
 
 ```bash
-make e2e   # builds the upatch and copies it to the VM share
+su -s /bin/sh nobody -c 'python3 /workspace/shirudo/upatches/kernel-cve/sources/cve-2026-31431-crypto-algif-aead-copy-fail/reproducer/cve-2026-31431-repro.py'
+# SAFE   (or BROKEN on a vulnerable kernel)
+
+su -s /bin/sh nobody -c 'python3 /workspace/shirudo/upatches/kernel-cve/sources/cve-2026-31431-crypto-algif-aead-copy-fail/reproducer/cve-2026-31431-splice-probe.py'
+# SPLICE_OK
 ```
 
-or build it inside the container as shown in `docs/architecture.md`.
+Load the signed shield:
+
+```bash
+shirudo-runtime upatch load /mnt/shirudo-out/cve-2026-31431-alg-splice-block.upatch
+# upatch load: signed loader accepted ...
+# upatch load: ... measured ...
+```
+
+Repeat the same two commands. They must now print:
+
+```text
+BLOCKED
+SPLICE_BLOCKED
+```
+
+Unload and repeat again:
+
+```bash
+shirudo-runtime upatch unload /mnt/shirudo-out/cve-2026-31431-alg-splice-block.unload.upatch
+su -s /bin/sh nobody -c 'python3 /workspace/shirudo/upatches/kernel-cve/sources/cve-2026-31431-crypto-algif-aead-copy-fail/reproducer/cve-2026-31431-repro.py'
+su -s /bin/sh nobody -c 'python3 /workspace/shirudo/upatches/kernel-cve/sources/cve-2026-31431-crypto-algif-aead-copy-fail/reproducer/cve-2026-31431-splice-probe.py'
+```
+
+Expected:
+
+```text
+SAFE
+SPLICE_OK
+```
+
+### `UNSUPPORTED` instead of `SAFE`
+
+A fresh VM boots with `crypto.af_alg_restrict=1`. The unprivileged reproducer
+cannot change that sysctl, so it reports `UNSUPPORTED` instead of reaching the
+AF_ALG interface. Run the `sysctl -w crypto.af_alg_restrict=0` line as root first.
+This is a test-VM setting, not a Shirudo change.
+
+### `SAFE` instead of `BLOCKED`
+
+`BLOCKED` only happens while the shield is loaded. Before the load, `SAFE` is
+correct: the reproducer reached the path and the page cache was not corrupted.
+Load the upatch, then run the reproducer again.
+
+### Using a custom VM
+
+The E2E artifacts are prepared for `poc-e2e`. To use another VM, copy the built
+artifacts into that VM's share before loading:
+
+```bash
+docker exec shirudo-poc cp \
+  /workspace/shirudo/build/tutorial/cve-2026-31431-alg-splice-block.upatch \
+  /workspace/shirudo/build/tutorial/cve-2026-31431-alg-splice-block.unload.upatch \
+  /workspace/shirudo/build/test-vm/vms/<vm-name>/result/
+```
+
+Then use `make shell VM_NAME=<vm-name>` and the same guest commands.
 
 ## Attestation event count
 
