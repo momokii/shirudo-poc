@@ -46,6 +46,15 @@ Every factual claim about Shirudo in this repository must carry one of these mar
 - `src/` — upstream checkout, created by `make bootstrap`; ignored by git
 - `results/` — generated evidence; ignored by git
 
+## Git workflow
+
+- Commit each meaningful, verified progress point as a focused commit.
+- Push this repository to `origin` at
+  <https://github.com/momokii/shirudo-poc.git> after the commit. This is the
+  public POC repository.
+- Do not force-push. Run `make lint` and `make e2e` before claiming completion.
+- `src/` and `results/` are ignored and must never be pushed.
+
 ## Verification
 
 Before claiming a change works:

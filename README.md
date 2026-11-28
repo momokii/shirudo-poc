@@ -229,6 +229,8 @@ Start at the layer you need.
 
 ## Public repository notes
 
+The public POC repository is <https://github.com/momokii/shirudo-poc>.
+
 This repository is safe to clone publicly:
 
 - no secrets, production keys, personal paths, or machine-specific files are
