@@ -17,6 +17,9 @@ for required in \
 	"$ROOT/AGENTS.md" \
 	"$ROOT/LICENSE" \
 	"$ROOT/Makefile" \
+	"$ROOT/docs/explained-simply.md" \
+	"$ROOT/docs/glossary.md" \
+	"$ROOT/docs/faq.md" \
 	"$ROOT/docs/architecture.md" \
 	"$ROOT/docs/shirudo-context.md" \
 	"$ROOT/docs/agent-workflow.md" \

@@ -1,10 +1,17 @@
 # Architecture
 
+> This is the technical view. For a plain-language introduction, read
+> [Shirudo explained simply](explained-simply.md) first. The
+> [glossary](glossary.md) defines the terms.
+
 This document describes the lab topology, the Shirudo trust chain, and the
 lifecycle of a signed upatch. Claims about Shirudo are marked `[docs]`,
 `[repo]`, or `[inference]`.
 
 ## 1. Lab topology
+
+The first diagram is the lab topology, the second is the trust chain, and the
+third is the upatch lifecycle. They show the same system at different levels.
 
 ```mermaid
 flowchart TB

@@ -6,6 +6,12 @@ reproducible, safe, and honest about what it proves.
 ## Documentation rules
 
 - Write documentation in English.
+- Write for a general engineer, not a security specialist. Define jargon on
+  first use and link to [Explained simply](explained-simply.md) or the
+  [glossary](glossary.md) where it helps.
+- Add a plain-language summary to any page that introduces a new concept.
+- If you add a page, link it from `README.md` and add it to the required-file
+  list in `scripts/lint.sh`.
 - Cite claims about Shirudo with `[docs]`, `[docs:openai]`, `[repo]`, or
   `[inference]`. A claim without a marker is treated as unverified.
 - Prefer links to primary sources over summaries. The official docs are

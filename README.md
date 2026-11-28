@@ -9,6 +9,33 @@ evidence from the operator side.
 The project is a **test environment**. It is not a production deployment guide
 and it must not be pointed at production systems.
 
+> **New to Shirudo or security?** Read [Shirudo explained simply](docs/explained-simply.md)
+> first. It assumes Linux and Docker familiarity, not security expertise. The
+> [glossary](docs/glossary.md) defines every term used here.
+
+## Who this is for
+
+- Engineers who want to run a real signed-upatch proof without becoming
+  security specialists.
+- Security engineers who want a reproducible lab and evidence.
+- Agent developers exploring the operator-side authoring and approval workflow.
+- Anyone evaluating Shirudo before investing in a production deployment.
+
+You do not need to know eBPF, LSM, TPM, or CVE mechanics to run the proof. You do
+need basic Linux and Docker skills.
+
+## What this repo gives you
+
+| You get | Why it matters |
+|---|---|
+| **One-command proof** | `make e2e` boots a fresh VM, signs an upatch, runs the attack path as `nobody`, checks `BLOCKED`, and verifies TPM evidence. |
+| **Plain-language guide** | [Explained simply](docs/explained-simply.md) teaches the concepts with analogies and a glossary. |
+| **Reproducible environment** | Ubuntu 26.04 image, pinned upstream commit, pinned kernel artifact, no host package installs. |
+| **Diagrams** | System topology, trust chain, upatch lifecycle, and agent workflow. |
+| **Real troubleshooting** | Every documented error was hit while building the lab, with the exact fix. |
+| **Evidence, not claims** | `results/` contains TPM evidence and the E2E verify log. |
+| **Small interface** | The Makefile exposes a handful of targets; the scripts hide Docker, QEMU, and Shirudo plumbing. |
+
 ## What the lab proves
 
 | Proof | Expected result |
@@ -132,11 +159,21 @@ shirudo-runtime upatch list
 The interactive shell also provides the alias `shirudo` for `shirudo-runtime`.
 Use `shirudo-runtime` explicitly in non-interactive commands.
 
+## Reading paths
+
+| If you are... | Start here |
+|---|---|
+| New to Shirudo or security | [Explained simply](docs/explained-simply.md) → [Glossary](docs/glossary.md) → [Verification](docs/verification.md) |
+| Ready to run the lab | [Quick start](#quick-start) → [Operations](docs/operations.md) |
+| Reviewing security | [Security](docs/security.md) → [Architecture](docs/architecture.md) → upstream threat model |
+| Building an agent | [Agent workflow](docs/agent-workflow.md) → [Contributing](docs/contributing.md) |
+| Debugging a run | [Troubleshooting](docs/troubleshooting.md) → [Operations](docs/operations.md) |
+
 ## Repository layout
 
 | Path | Purpose |
 |---|---|
-| `docs/` | Architecture, Shirudo context, agent workflow, verification, operations, security, troubleshooting |
+| `docs/` | Plain-language guide, glossary, FAQ, architecture, Shirudo context, agent workflow, verification, operations, security, troubleshooting |
 | `scripts/` | Idempotent entry points used by the Makefile |
 | `docker/Dockerfile` | Ubuntu 26.04 image with the operator toolchain and QEMU/swtpm |
 | `lab/` | Raw experiment records |
@@ -144,8 +181,25 @@ Use `shirudo-runtime` explicitly in non-interactive commands.
 | `src/shirudo/` | Pinned upstream checkout, created by `make bootstrap` (ignored by git) |
 | `results/` | Generated logs and TPM evidence (ignored by git) |
 
+## Repository design
+
+The public interface is the Makefile. A user needs only `make bootstrap`,
+`make image`, `make up`, `make vm`, `make shell`, `make e2e`, and `make clean`.
+The scripts under `scripts/` implement those commands; the Dockerfile and VM
+internals stay behind that seam. The E2E test crosses the same interface a user
+does, so the test exercises the real path rather than a parallel harness.
+
+The documentation is layered for the same reason: the
+[plain-language guide](docs/explained-simply.md) gives the mental model, the
+[architecture](docs/architecture.md) gives the technical topology, and the
+[lab record](lab/2026-11-25-cve-2026-31431-proof.md) gives the raw evidence.
+Start at the layer you need.
+
 ## Documentation
 
+- [Shirudo explained simply](docs/explained-simply.md) — concepts for general engineers, with analogies
+- [Glossary](docs/glossary.md) — every term used in this repository
+- [FAQ](docs/faq.md) — common questions and quick fixes
 - [Architecture](docs/architecture.md) — components, trust chain, lifecycle
 - [Shirudo context](docs/shirudo-context.md) — what Shirudo is and what it is not
 - [Agent workflow](docs/agent-workflow.md) — where AI agents fit and where humans stay in control

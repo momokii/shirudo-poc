@@ -30,6 +30,10 @@ Every factual claim about Shirudo in this repository must carry one of these mar
 - Do not weaken a test assertion, a security control, or the documented scope to make the
   lab pass.
 - Documentation in this repository is English. Keep it concise, accurate, and linked.
+- Write for general engineers, not only security specialists. Define jargon on
+  first use; link to `docs/explained-simply.md` and `docs/glossary.md`.
+- Keep the README documentation index and `scripts/lint.sh` required-file list
+  current when adding a page.
 
 ## Layout
 

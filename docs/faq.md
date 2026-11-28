@@ -1,0 +1,138 @@
+# FAQ
+
+Short answers for engineers who are new to Shirudo or to security tooling.
+
+## Do I need a cybersecurity background?
+
+No. You need basic Linux and Docker familiarity: running commands, reading
+paths, and understanding that a VM is separate from the host. The
+[plain-language guide](explained-simply.md) defines the security terms as they
+appear.
+
+## Is it safe to run on my laptop?
+
+The target is a disposable QEMU guest, not your host. The signing key is a
+throwaway test key. Do not use production keys, do not point the lab at
+production, and do not put sensitive data in the guest. The container runs
+`--privileged` because `libguestfs` needs it; see [Security](security.md).
+
+## Why Docker and a VM? Why not just Docker?
+
+A container shares the host kernel. Shirudo needs a bpf-next kernel with the
+signed-loader ABI and carried patches, TPM 2.0, and a measured boot chain `[docs]`.
+A normal container cannot provide those `[inference]`. The container is the
+workshop and the QEMU host; the guest VM is the target.
+
+## Why can't I install Shirudo on the host?
+
+The host kernel is `7.0.0-43-generic`, not a bpf-next kernel with the required
+patches, and it does not boot from a measured UKI. The lab does not modify the
+host kernel.
+
+## What is the exploit in this lab?
+
+It is the upstream CVE-2026-31431 reproducer `[repo]`, not a weaponised exploit.
+It exercises the `AF_ALG` zero-copy splice path and reports whether the page
+cache was corrupted. A separate precise probe checks the splice precondition.
+
+## Why does it print SAFE before the shield?
+
+`SAFE` means the reproducer reached the vulnerable path and the page cache was
+not corrupted. It does not mean the vulnerable primitive is absent. The precise
+probe prints `SPLICE_OK`, which confirms the primitive was accepted. The shield
+turns both into `BLOCKED` and `SPLICE_BLOCKED`.
+
+## Why does it print UNSUPPORTED?
+
+A fresh VM boots with `crypto.af_alg_restrict=1`, so an unprivileged user cannot
+open the AF_ALG interface. Set it to `0` as root inside the test guest:
+
+```bash
+sysctl -w crypto.af_alg_restrict=0
+```
+
+The E2E script does this automatically. This is a test-VM setting, not a Shirudo
+change.
+
+## Why run the reproducer as nobody?
+
+It shows that an ordinary account, not root, can reach the vulnerable path. The
+shield then blocks it for that account. The target commands (`upatch load` and
+`unload`) still require root.
+
+## What does "measured" mean?
+
+The kernel extended the TPM measurement register and appended an eventlog record
+for the load or unload `[docs]`. The operator can verify that record offline.
+
+## What does `verdict: ok` prove?
+
+The operator's offline check passed: nonce, attestation key, quote, register,
+eventlog replay, and state. It proves the target's TPM signed that state. It does
+not prove the shield is a correct mitigation `[docs]`.
+
+## Does this mean my system is protected?
+
+No. The lab proves a specific primitive is blocked on the test VM. Production
+protection requires deploying Shirudo to a target with the required kernel,
+measured boot, and TPM, following the upstream deployment guidance `[docs]`.
+
+## Why is the container privileged?
+
+`libguestfs`/`virt-customize` needs more access than `--cap-add SYS_ADMIN` for
+its appliance and loop devices. A privileged container is not a hard security
+boundary. The guest is the target boundary. Do not mount the Docker socket or
+sensitive host paths.
+
+## Why does `make vm` say a VM name already has state?
+
+The test-VM framework does not overwrite an existing disk and TPM state. Use
+`make vm-reset VM_NAME=<name>` to recreate it, or choose a new name.
+
+## The error says `VM 'quickstart' is not running`
+
+The framework was asked for `quickstart`, but another VM is running. List the
+actual names:
+
+```bash
+make vm-list
+```
+
+Then use the running name:
+
+```bash
+make shell VM_NAME=<running-name>
+```
+
+The E2E test uses `poc-e2e` and does not touch your interactive VM.
+
+## Why does `make e2e` reset `poc-e2e`?
+
+It needs a clean VM for exactly one load/unload cycle, so the TPM prediction is
+deterministic. It does not reset other VM names.
+
+## Where are the logs and evidence?
+
+`results/` contains the E2E evidence and summary. VM logs live in the Docker
+volume under `build/test-vm/vms/<name>/`. See
+[Operations](operations.md#logs).
+
+## Can I add another CVE or shield?
+
+Yes. See [Contributing](contributing.md#adding-a-new-proof). Use an upstream
+fixture or a public reproducer, run it in the disposable guest, add assertions,
+and document both the proof and its limits.
+
+## Why is the upstream commit pinned?
+
+Reproducibility. `scripts/lib.sh` records `SHIRUDO_REF`; `make bootstrap` checks
+out that commit. The kernel artifact is pinned by the upstream script's run ID
+and SHA-256. Review changes before moving the pin.
+
+## What should I read next?
+
+- [Shirudo explained simply](explained-simply.md)
+- [Glossary](glossary.md)
+- [Verification](verification.md)
+- [Architecture](architecture.md)
+- [Operations](operations.md)

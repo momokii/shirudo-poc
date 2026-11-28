@@ -1,8 +1,18 @@
 # Shirudo context
 
+> For the plain-language version, read [Shirudo explained simply](explained-simply.md)
+> first. This page is the source-linked summary for readers who want the
+> technical wording.
+
 This page explains what Shirudo is, in the terms the lab uses. It is a
 shortened, source-linked version of the upstream documentation; the official
 pages remain authoritative.
+
+## In one sentence
+
+Shirudo delivers signed BPF programs to a running Linux kernel, admits only
+signed loaders, and measures every load so an operator can verify provenance
+offline `[docs]`.
 
 ## The problem
 

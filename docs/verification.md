@@ -1,9 +1,21 @@
 # Verification
 
+> If you are new, read [Shirudo explained simply](explained-simply.md) first.
+> The [glossary](glossary.md) defines every output word. This page is the exact
+> test contract.
+
 The lab ships one acceptance test: `make e2e`. It boots a fresh VM, builds and
 signs an upatch, runs the CVE-2026-31431 reproducer from an unprivileged
 account, unloads the shield, and verifies the TPM evidence. It exits non-zero
 if any assertion fails.
+
+## What you are watching
+
+The test answers four questions: can the attack path be reached before the
+shield, does the signed shield load, is the path refused after it loads, and can
+the operator verify the TPM record afterwards? The output words (`SAFE`,
+`BLOCKED`, `measured`, `verdict: ok`, and so on) are explained in the
+[glossary](glossary.md).
 
 ## What the test runs
 
