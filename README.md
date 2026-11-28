@@ -174,6 +174,7 @@ Use `shirudo-runtime` explicitly in non-interactive commands.
 | Protecting multiple VMs/targets | [Setup, usage patterns, and multiple targets](docs/setup-and-scaling.md) → [Scalability](https://docs.shirudo.dev/operate/plan/scalability.html) |
 | Choosing a real environment | [Deployment environments and readiness](docs/environments.md) → [System requirements](https://docs.shirudo.dev/operate/plan/system-requirements.html) |
 | Understanding the whole process | [How Shirudo works end to end](docs/end-to-end-process.md) — ownership, rules, sources, diagrams |
+| What Shirudo is for / where it stops | [Use cases and security boundaries](docs/use-cases-and-security-boundaries.md) |
 | Building an agent | [Agent workflow](docs/agent-workflow.md) → [Authoring with an agent](docs/agent-authoring.md) → [Contributing](docs/contributing.md) |
 | Debugging a run | [Troubleshooting](docs/troubleshooting.md) → [Operations](docs/operations.md) |
 
@@ -209,6 +210,7 @@ Start at the layer you need.
 - [Glossary](docs/glossary.md) — every term used in this repository
 - [FAQ](docs/faq.md) — common questions and quick fixes
 - [How Shirudo works end to end](docs/end-to-end-process.md) — ownership, open-source rules, sources, and the full process
+- [Use cases and security boundaries](docs/use-cases-and-security-boundaries.md) — what it is for, when it is not a fit, and what can bypass it
 - [Architecture](docs/architecture.md) — components, trust chain, lifecycle
 - [Components](docs/components.md) — every component, where it runs, and what it does
 - [Using Shirudo in a real deployment](docs/using-shirudo.md) — operator/target/app roles, control, and the production checklist

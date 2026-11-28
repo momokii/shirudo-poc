@@ -166,6 +166,21 @@ Only if the provider gives you a vTPM and a measured boot path with a custom
 kernel/UKI you control `[inference]`. Verify before deploying; do not fake a TPM
 or skip measured boot.
 
+## What is Shirudo useful for?
+
+Blocking a vulnerable kernel path while a fixed kernel rolls out, hardening attack
+surface a workload does not need, sandboxing containers/Pods, runtime observability,
+and TPM-backed proof of what a target runs `[docs]`. See
+[Use cases and security boundaries](use-cases-and-security-boundaries.md).
+
+## What can bypass Shirudo?
+
+A kernel exploit or a kernel module signed by a trusted key bypasses checks made
+inside that kernel; a compromised signing key or operator host can sign code every
+target accepts; a registry can withhold or replay signed content; and a signature
+does not prove a shield is correct `[docs]`. The full list is in
+[Use cases and security boundaries](use-cases-and-security-boundaries.md#5-what-can-bypass-or-weaken-the-boundary).
+
 ## Is Shirudo open source?
 
 Yes. The upstream repository is BSD-2-Clause; BPF programs are dual-licensed

@@ -37,10 +37,10 @@ Every factual claim about Shirudo in this repository must carry one of these mar
 
 ## Layout
 
-- `docs/` — plain-language guide, end-to-end process, components, production
-  deployment model, deployment environments, multiple targets, agent authoring,
-  architecture, Shirudo context, verification, operations, security,
-  troubleshooting, contributing
+- `docs/` — plain-language guide, end-to-end process, use cases and limits,
+  components, production deployment model, deployment environments, multiple
+  targets, agent authoring, architecture, Shirudo context, verification,
+  operations, security, troubleshooting, contributing
 - `scripts/` — idempotent entry points used by the Makefile
 - `docker/` — the lab image
 - `lab/` — raw experiment records

@@ -3,6 +3,10 @@
 This is a local lab. Its purpose is to demonstrate a signed-upatch workflow on a
 disposable target, not to provide a hardened production environment.
 
+> This page covers the **lab's** security. For the product's use cases, threat
+> boundaries, and honest limits, read
+> [Use cases and security boundaries](use-cases-and-security-boundaries.md).
+
 ## Scope and non-goals
 
 - The target is the QEMU guest. Do not run the lab against staging or

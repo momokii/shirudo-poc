@@ -320,5 +320,6 @@ above.
 - Upatch concepts: <https://docs.shirudo.dev/upatches/learn/concepts.html>
 - Attest targets: <https://docs.shirudo.dev/operate/run/attest.html>
 - This repository's components: [components.md](components.md)
+- This repository's use cases and limits: [use-cases-and-security-boundaries.md](use-cases-and-security-boundaries.md)
 - This repository's deployment model: [using-shirudo.md](using-shirudo.md)
 - This repository's environments: [environments.md](environments.md)
