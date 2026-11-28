@@ -22,6 +22,9 @@ for required in \
 	"$ROOT/docs/explained-simply.md" \
 	"$ROOT/docs/glossary.md" \
 	"$ROOT/docs/faq.md" \
+	"$ROOT/docs/components.md" \
+	"$ROOT/docs/using-shirudo.md" \
+	"$ROOT/docs/agent-authoring.md" \
 	"$ROOT/docs/architecture.md" \
 	"$ROOT/docs/shirudo-context.md" \
 	"$ROOT/docs/agent-workflow.md" \

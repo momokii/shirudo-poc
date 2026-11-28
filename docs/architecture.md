@@ -2,7 +2,9 @@
 
 > This is the technical view. For a plain-language introduction, read
 > [Shirudo explained simply](explained-simply.md) first. The
-> [glossary](glossary.md) defines the terms.
+> [glossary](glossary.md) defines the terms. For the production component map
+> and deployment roles, read [Components](components.md) and
+> [Using Shirudo in a real deployment](using-shirudo.md).
 
 This document describes the lab topology, the Shirudo trust chain, and the
 lifecycle of a signed upatch. Claims about Shirudo are marked `[docs]`,

@@ -170,7 +170,8 @@ Use `shirudo-runtime` explicitly in non-interactive commands.
 | New to Shirudo or security | [Explained simply](docs/explained-simply.md) → [Glossary](docs/glossary.md) → [Verification](docs/verification.md) |
 | Ready to run the lab | [Quick start](#quick-start) → [Operations](docs/operations.md) |
 | Reviewing security | [Security](docs/security.md) → [Architecture](docs/architecture.md) → upstream threat model |
-| Building an agent | [Agent workflow](docs/agent-workflow.md) → [Contributing](docs/contributing.md) |
+| Want the real deployment model | [Using Shirudo in a real deployment](docs/using-shirudo.md) → [Components](docs/components.md) → [official checklist](https://docs.shirudo.dev/operate/deploy/deployment-checklist.html) |
+| Building an agent | [Agent workflow](docs/agent-workflow.md) → [Authoring with an agent](docs/agent-authoring.md) → [Contributing](docs/contributing.md) |
 | Debugging a run | [Troubleshooting](docs/troubleshooting.md) → [Operations](docs/operations.md) |
 
 ## Repository layout
@@ -205,6 +206,9 @@ Start at the layer you need.
 - [Glossary](docs/glossary.md) — every term used in this repository
 - [FAQ](docs/faq.md) — common questions and quick fixes
 - [Architecture](docs/architecture.md) — components, trust chain, lifecycle
+- [Components](docs/components.md) — every component, where it runs, and what it does
+- [Using Shirudo in a real deployment](docs/using-shirudo.md) — operator/target/app roles, control, and the production checklist
+- [Authoring with an agent](docs/agent-authoring.md) — the agent authoring loop, commands, and human approval
 - [Shirudo context](docs/shirudo-context.md) — what Shirudo is and what it is not
 - [Agent workflow](docs/agent-workflow.md) — where AI agents fit and where humans stay in control
 - [Verification](docs/verification.md) — the exact E2E contract and expected outputs

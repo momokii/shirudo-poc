@@ -1,5 +1,9 @@
 # Agent workflow
 
+> For the concrete authoring loop, commands, and upstream agent skills, read
+> [Authoring with an agent](agent-authoring.md). This page is the high-level
+> role map.
+
 This page places AI agents in the Shirudo workflow. It distinguishes what the
 product ships from the operator-side process that people and agents run around
 it.

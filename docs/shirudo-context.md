@@ -90,6 +90,13 @@ It does **not** prove a full exploit chain, workload-wide effectiveness, a
 production UKI, a physical TPM, fleet delivery, or long-running stability. The
 test kernel and software TPM are lab fixtures `[inference]`.
 
+## From concepts to a deployment
+
+This page explains the product. For the roles, components, and production
+checklist, read [Components](components.md) and
+[Using Shirudo in a real deployment](using-shirudo.md). For the operator-side
+authoring loop, read [Authoring with an agent](agent-authoring.md).
+
 ## Requirements and status
 
 Upstream is pre-release: there are no stable releases or supported branches
