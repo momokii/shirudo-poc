@@ -28,8 +28,9 @@ build_upatch() {
 			--payload-sha256 "$PAYLOAD" --keys-dir "$KEYS" -o "$UNLOAD"
 		cp "$OUT" "$UNLOAD" /results/upatch/
 		printf "%s\n" "$PAYLOAD" >/results/upatch/payload.txt
+		cp /results/upatch/payload.txt /results/e2e-payload.txt
 	'
-	docker exec "$CONTAINER" bash -lc 'chmod 644 /results/upatch/*'
+	docker exec "$CONTAINER" bash -lc 'chmod 644 /results/upatch/* /results/e2e-payload.txt'
 	PAYLOAD="$(docker exec "$CONTAINER" cat /results/upatch/payload.txt)"
 	[[ -n "$PAYLOAD" ]] || die "could not read the built payload digest"
 }
@@ -41,6 +42,10 @@ copy_upatch_to_vm() {
 		mkdir -p "$dir"
 		cp /results/upatch/*.upatch "$dir/"
 	'
+}
+
+run_nobody() {
+	vm_ssh "su -s /bin/sh nobody -c 'python3 $1'"
 }
 
 # Run the complete behavioural and attestation proof on an already-booted VM.
@@ -55,10 +60,6 @@ proof_vm() {
 	log "running the proof on VM $vm"
 	sysctl_out="$(vm_ssh 'sysctl -w crypto.af_alg_restrict=0')"
 	assert_contains "$sysctl_out" "crypto.af_alg_restrict = 0" "unprivileged AF_ALG is enabled"
-
-	run_nobody() {
-		vm_ssh "su -s /bin/sh nobody -c 'python3 $1'"
-	}
 
 	before_repro="$(run_nobody "$REPRO")"
 	before_state="$(printf '%s\n' "$before_repro" | grep -E '^(SAFE|BROKEN)$' | tail -1 || true)"

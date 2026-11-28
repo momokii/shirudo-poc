@@ -41,9 +41,9 @@ make e2e-multi E2E_VM_NAMES="poc-fleet-canary poc-fleet-prod-1 poc-fleet-prod-2"
 make e2e-multi KEEP_VMS=0
 ```
 
-The target uses its own fleet names and does not touch `poc`, `quickstart`, or
-`poc-e2e`. It resets any VM whose name it is about to reuse, including a
-hand-created VM that happens to use a fleet name.
+With the default names, the target uses its own fleet names and does not touch
+`poc`, `quickstart`, or `poc-e2e`. It resets any VM whose name it is about to
+reuse, including a hand-created VM that happens to use a fleet name.
 
 Resource use `[inference]`: each test VM is configured with 4 vCPUs and 4 GB.
 Two VMs need about 8 GB; three need about 12 GB. Stop unused lab VMs first:
@@ -91,8 +91,9 @@ Check that the VMs produced distinct TPM identities `[inference]`:
 jq -r .ak.name results/multi/*-ev.json | sort | uniq -c
 ```
 
-Each VM should have its own AK name. The payload digest should be identical
-across all VMs, because they loaded the same signed artifact:
+Each VM should have its own AK name `[inference]`. The payload digest should be
+identical across all VMs, because they loaded the same signed artifact
+`[inference]`:
 
 ```bash
 grep -H 'verdict: ok' results/multi/*-verify.txt
@@ -114,7 +115,7 @@ guest's `/mnt/shirudo-out` is the shared result directory for that VM.
 
 - **No registry path.** The script copies the `.upatch` file; it does not run
   `bpm push`, `bpm repo update`, `bpm install`, or an OCI pull. The registry and
-  package path are covered by the upstream tests, not by this lab `[inference]`.
+  package path are outside this lab `[inference]`.
 - **No independent operators.** All VMs trust the same test key and the same
   build. This does not test key rotation or per-team keys `[inference]`.
 - **No real canary routing.** `poc-fleet-canary` is a name, not a traffic

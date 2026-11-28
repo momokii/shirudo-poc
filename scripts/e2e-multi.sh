@@ -26,8 +26,11 @@ else
 fi
 
 (( ${#VM_NAMES[@]} >= 2 )) || die "E2E_VM_NAMES must name at least two VMs"
+seen=" "
 for vm in "${VM_NAMES[@]}"; do
 	[[ "$vm" =~ ^[A-Za-z0-9._-]+$ ]] || die "invalid VM name: $vm"
+	[[ "$seen" != *" $vm "* ]] || die "duplicate VM name: $vm"
+	seen+="$vm "
 done
 
 mkdir -p "$RESULTS_DIR/multi"
