@@ -7,10 +7,21 @@ UPATCH_NAME="${UPATCH_NAME:-cve-2026-31431-alg-splice-block}"
 REPRO="${REPRO:-/workspace/shirudo/upatches/kernel-cve/sources/cve-2026-31431-crypto-algif-aead-copy-fail/reproducer/cve-2026-31431-repro.py}"
 PROBE="${PROBE:-/workspace/shirudo/upatches/kernel-cve/sources/cve-2026-31431-crypto-algif-aead-copy-fail/reproducer/cve-2026-31431-splice-probe.py}"
 PAYLOAD=""
+PROOF_BEFORE_STATE=""
+PROOF_AFTER_STATE=""
+PROOF_UNLOAD_STATE=""
+PROOF_TPM=""
+VM_LABEL=""
+# Read by the single- and multi-VM summaries after proof_vm returns.
+export PROOF_BEFORE_STATE PROOF_AFTER_STATE PROOF_UNLOAD_STATE PROOF_TPM
+
+vm_log() {
+	log "[$VM_LABEL] $*"
+}
 
 build_upatch() {
 	mkdir -p "$RESULTS_DIR/upatch"
-	log "building and signing the CVE upatch"
+	log "build: signing the CVE upatch once for every target"
 	docker exec -e UPATCH_NAME="$UPATCH_NAME" "$CONTAINER" bash -lc '
 		cd /workspace/shirudo
 		export PATH="$PWD:$PWD/tools/shirudo-build:$PATH"
@@ -42,6 +53,7 @@ copy_upatch_to_vm() {
 		mkdir -p "$dir"
 		cp /results/upatch/*.upatch "$dir/"
 	'
+	log "[$vm] artifact: copied the same signed upatch into the VM share"
 }
 
 run_nobody() {
@@ -55,45 +67,60 @@ proof_vm() {
 	local vm="$1"
 	local prefix="$2"
 	VM_NAME="$vm"
+	VM_LABEL="$vm"
 	export VM_NAME
 
-	log "running the proof on VM $vm"
+	log "================ VM: $vm ================"
+	vm_log "target: independent VM with its own boot, kernel, vTPM, and TPM evidence"
+	vm_log "goal: show the vulnerable path is open BEFORE, denied WITH the shield, and open again AFTER unload"
+
+	vm_log "PHASE 1/4 - BEFORE SHIELD: the vulnerable kernel path should be reachable"
 	sysctl_out="$(vm_ssh 'sysctl -w crypto.af_alg_restrict=0')"
-	assert_contains "$sysctl_out" "crypto.af_alg_restrict = 0" "unprivileged AF_ALG is enabled"
+	assert_contains "$sysctl_out" "crypto.af_alg_restrict = 0" "[$vm] setup: unprivileged AF_ALG is enabled for this demo"
 
 	before_repro="$(run_nobody "$REPRO")"
 	before_state="$(printf '%s\n' "$before_repro" | grep -E '^(SAFE|BROKEN)$' | tail -1 || true)"
 	case "$before_state" in
-	SAFE | BROKEN) log "ok: reproducer reaches the path before load ($before_state)" ;;
-	*) die "reproducer before load: expected SAFE or BROKEN, got: $before_repro" ;;
+	SAFE)
+		vm_log "before: SAFE - the path was reachable; this run did not modify the page cache"
+		;;
+	BROKEN)
+		vm_log "before: BROKEN - the path was reachable and this run modified the page cache"
+		;;
+	*)
+		die "reproducer before load on $vm: expected SAFE or BROKEN, got: $before_repro"
+		;;
 	esac
 
 	before_probe="$(vm_ssh "su -s /bin/sh nobody -c 'python3 $PROBE'")"
-	assert_contains "$before_probe" "SPLICE_OK" "splice is allowed before load"
+	assert_contains "$before_probe" "SPLICE_OK" "[$vm] before: SPLICE_OK means the zero-copy splice is allowed"
 
+	vm_log "PHASE 2/4 - LOAD: install the signed shield"
 	load_out="$(vm_ssh "shirudo-runtime upatch load /mnt/shirudo-out/$UPATCH_NAME.upatch")"
-	assert_contains "$load_out" "signed loader accepted" "signed loader accepted"
-	assert_contains "$load_out" "measured" "load is measured into the TPM"
+	assert_contains "$load_out" "signed loader accepted" "[$vm] load: signed loader accepted"
+	assert_contains "$load_out" "measured" "[$vm] load: the load was measured into the TPM"
 
+	vm_log "PHASE 3/4 - AFTER LOAD: the same unprivileged attempts must be refused"
 	after_repro="$(run_nobody "$REPRO")"
-	assert_contains "$after_repro" "BLOCKED" "reproducer is blocked after load"
+	assert_contains "$after_repro" "BLOCKED" "[$vm] after: BLOCKED means the AF_ALG path was refused"
 
 	after_probe="$(vm_ssh "su -s /bin/sh nobody -c 'python3 $PROBE'")"
-	assert_contains "$after_probe" "SPLICE_BLOCKED" "zero-copy splice is blocked after load"
+	assert_contains "$after_probe" "SPLICE_BLOCKED" "[$vm] after: SPLICE_BLOCKED means sendmsg works but the splice is refused"
 
+	vm_log "PHASE 4/4 - UNLOAD: remove the shield and restore the original state"
 	unload_out="$(vm_ssh "shirudo-runtime upatch unload /mnt/shirudo-out/$UPATCH_NAME.unload.upatch")"
-	assert_contains "$unload_out" "measured" "unload is measured into the TPM"
+	assert_contains "$unload_out" "measured" "[$vm] unload: the unload was measured into the TPM"
 
 	after_unload_repro="$(run_nobody "$REPRO")"
 	after_unload_state="$(printf '%s\n' "$after_unload_repro" | grep -E '^(SAFE|BROKEN)$' | tail -1 || true)"
 	[[ "$after_unload_state" == "$before_state" ]] ||
-		die "reproducer after unload: expected $before_state, got: $after_unload_repro"
-	log "ok: reproducer returns to $before_state after unload"
+		die "reproducer after unload on $vm: expected $before_state, got: $after_unload_repro"
+	vm_log "unload: $after_unload_state - matches the before state ($before_state); no residual difference"
 
 	after_unload_probe="$(vm_ssh "su -s /bin/sh nobody -c 'python3 $PROBE'")"
-	assert_contains "$after_unload_probe" "SPLICE_OK" "splice is allowed after unload"
+	assert_contains "$after_unload_probe" "SPLICE_OK" "[$vm] unload: SPLICE_OK means the path is open again"
 
-	log "collecting TPM evidence on $vm and verifying it offline"
+	vm_log "TPM: collecting evidence and verifying it offline"
 	NONCE="$(openssl rand -hex 16)"
 	vm_ssh "shirudo-runtime attest --nonce=$NONCE --output=/mnt/shirudo-out/attest-ev.json" >/dev/null
 
@@ -117,8 +144,14 @@ proof_vm() {
 		cp /tmp/verify.txt "/results/${PREFIX}-verify.txt"
 		cat /tmp/verify.txt
 	' 2>&1)"
-	assert_contains "$attest_out" "verdict: ok" "TPM attestation verdict on $vm"
+	assert_contains "$attest_out" "verdict: ok" "[$vm] TPM: verdict ok"
 	docker exec "$CONTAINER" chmod 644 \
 		"/results/${prefix}-ev.json" "/results/${prefix}-predict.txt" "/results/${prefix}-verify.txt"
-	log "ok: VM $vm proof PASS"
+
+	PROOF_BEFORE_STATE="$before_state"
+	PROOF_AFTER_STATE="BLOCKED"
+	PROOF_UNLOAD_STATE="$after_unload_state"
+	PROOF_TPM="ok"
+	vm_log "RESULT: before=$before_state | loaded=BLOCKED | unloaded=$after_unload_state | tpm=ok"
+	log "================ VM: $vm proof PASS ================"
 }

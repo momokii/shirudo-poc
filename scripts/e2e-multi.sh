@@ -52,6 +52,7 @@ log "memory preflight: ${mem_available_gb}G available, ${need_gb}G required"
 
 mkdir -p "$RESULTS_DIR/multi"
 log "multi-VM targets: ${VM_NAMES[*]}"
+MULTI_LINES=()
 
 for vm in "${VM_NAMES[@]}"; do
 	VM_NAME="$vm"
@@ -66,6 +67,7 @@ build_upatch
 for vm in "${VM_NAMES[@]}"; do
 	copy_upatch_to_vm "$vm"
 	proof_vm "$vm" "multi/$vm"
+	MULTI_LINES+=("vm: $vm result: before=$PROOF_BEFORE_STATE -> loaded=$PROOF_AFTER_STATE -> unloaded=$PROOF_UNLOAD_STATE -> tpm=$PROOF_TPM")
 done
 
 {
@@ -74,8 +76,9 @@ done
 	printf 'upstream: %s\n' "$(upstream_head)"
 	printf 'vm_count: %s\n' "${#VM_NAMES[@]}"
 	printf 'payload: %s\n' "$PAYLOAD"
-	for vm in "${VM_NAMES[@]}"; do
-		printf 'vm: %s attestation=ok\n' "$vm"
+	printf 'meaning: before=path reachable; loaded=attack denied; unloaded=path restored\n'
+	for line in "${MULTI_LINES[@]}"; do
+		printf '%s\n' "$line"
 	done
 } | tee "$RESULTS_DIR/multi-summary.txt"
 

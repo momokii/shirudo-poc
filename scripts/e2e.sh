@@ -34,9 +34,12 @@ proof_vm "$VM_NAME" "e2e"
 	printf 'Shirudo PoC E2E: PASS\n'
 	printf 'date: %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 	printf 'vm: %s\n' "$VM_NAME"
+	printf 'result: before=%s -> loaded=%s -> unloaded=%s -> tpm=%s\n' \
+		"$PROOF_BEFORE_STATE" "$PROOF_AFTER_STATE" "$PROOF_UNLOAD_STATE" "$PROOF_TPM"
+	printf 'meaning: before=path reachable; loaded=attack denied; unloaded=path restored\n'
 	printf 'upstream: %s\n' "$(upstream_head)"
 	printf 'payload: %s\n' "$PAYLOAD"
-	printf 'attestation: verdict ok\n'
+	printf 'attestation: verdict %s\n' "$PROOF_TPM"
 } | tee "$RESULTS_DIR/e2e-summary.txt"
 
 log "E2E PASS; evidence is in results/"

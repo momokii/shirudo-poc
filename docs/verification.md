@@ -1,8 +1,10 @@
 # Verification
 
 > If you are new, read [Shirudo explained simply](explained-simply.md) first.
-> The [glossary](glossary.md) defines every output word. This page is the exact
-> test contract.
+> The [glossary](glossary.md) defines every output word. For a line-by-line
+> explanation of the log, including which VM owns each line, read
+> [Reading the E2E log](reading-the-e2e-log.md). This page is the exact test
+> contract.
 
 The lab ships one acceptance test: `make e2e`. It boots a fresh VM, builds and
 signs an upatch, runs the CVE-2026-31431 reproducer from an unprivileged

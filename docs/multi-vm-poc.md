@@ -175,6 +175,18 @@ The multi-VM harness itself is a lab tool, not a Shirudo command `[inference]`.
 It deliberately uses a direct file copy instead of an OCI registry; the
 production delivery path is outside this proof `[inference]`.
 
+## Reading the output
+
+Each VM gets a banner and every proof line is prefixed with its name. The summary
+uses one line per VM:
+
+```text
+vm: poc-fleet-canary result: before=SAFE -> loaded=BLOCKED -> unloaded=SAFE -> tpm=ok
+```
+
+For the meaning of `SAFE`, `BROKEN`, `BLOCKED`, and `SPLICE_*`, and which VM owns
+which line, read [Reading the E2E log](reading-the-e2e-log.md).
+
 ## Related
 
 - [Verification](verification.md) — the single-VM contract and manual checks

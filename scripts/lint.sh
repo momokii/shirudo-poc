@@ -36,6 +36,7 @@ for required in \
 	"$ROOT/docs/shirudo-context.md" \
 	"$ROOT/docs/agent-workflow.md" \
 	"$ROOT/docs/verification.md" \
+	"$ROOT/docs/reading-the-e2e-log.md" \
 	"$ROOT/docs/operations.md" \
 	"$ROOT/docs/host-baseline.md" \
 	"$ROOT/docs/security.md" \

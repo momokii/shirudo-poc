@@ -167,7 +167,7 @@ Use `shirudo-runtime` explicitly in non-interactive commands.
 
 | If you are... | Start here |
 |---|---|
-| New to Shirudo or security | [Explained simply](docs/explained-simply.md) → [Glossary](docs/glossary.md) → [Verification](docs/verification.md) |
+| New to Shirudo or security | [Explained simply](docs/explained-simply.md) → [Glossary](docs/glossary.md) → [Reading the E2E log](docs/reading-the-e2e-log.md) → [Verification](docs/verification.md) |
 | Ready to run the lab | [Quick start](#quick-start) → [Operations](docs/operations.md) |
 | Reviewing security | [Security](docs/security.md) → [Architecture](docs/architecture.md) → upstream threat model |
 | Want the real deployment model | [Using Shirudo in a real deployment](docs/using-shirudo.md) → [Components](docs/components.md) → [official checklist](https://docs.shirudo.dev/operate/deploy/deployment-checklist.html) |
@@ -226,6 +226,7 @@ Start at the layer you need.
 - [Shirudo context](docs/shirudo-context.md) — what Shirudo is and what it is not
 - [Agent workflow](docs/agent-workflow.md) — where AI agents fit and where humans stay in control
 - [Verification](docs/verification.md) — the exact E2E contract and expected outputs
+- [Reading the E2E log](docs/reading-the-e2e-log.md) — plain-language meaning of SAFE/BROKEN/BLOCKED and which VM each line belongs to
 - [Operations](docs/operations.md) — container and VM lifecycle, common errors
 - [Security](docs/security.md) — scope, test keys, privileged container, supply chain
 - [Troubleshooting](docs/troubleshooting.md) — known issues and fixes
