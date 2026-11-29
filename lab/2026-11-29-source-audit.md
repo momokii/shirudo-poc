@@ -86,6 +86,6 @@ fleet scale, and no multi-architecture run.
 
 ## Verification
 
-- 52 external URLs checked; all returned HTTP 200.
+- 55 external URLs checked; all returned HTTP 200.
 - `make e2e` and `make e2e-multi VM_COUNT=3 KEEP_VMS=0` passed after the fixes.
 - `make lint` passed.

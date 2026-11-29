@@ -1,0 +1,10 @@
+id	cve	kind	status	upatch	notes
+cve-2026-31431	CVE-2026-31431	mitigation	full-e2e	cve-2026-31431-alg-splice-block	Precise: refuses AF_ALG MSG_SPLICE_PAGES; ordinary copying AF_ALG remains; expected after-probe SPLICE_BLOCKED
+cve-2026-31431-broad	CVE-2026-31431	mitigation	full-e2e	cve-2026-31431-af-alg-block	Broad: refuses every AF_ALG socket; expected after-probe UNSUPPORTED because no AF_ALG interface remains
+cve-2025-71093	CVE-2025-71093	detector	catalog-only	cve-2025-71093-e1000-tbi-detector	Counts e1000 TBI frames of length 0; no reproducer in this lab; source-derived unvalidated predicate
+cve-2026-31675	CVE-2026-31675	detector	catalog-only	cve-2026-31675-netem-detector	Counts netem packets with an empty linear head; no reproducer in this lab
+cve-2026-63984	CVE-2026-63984	detector	catalog-only	cve-2026-63984-rpl-detector	Counts RPL source routing headers with n + 1 > 127; no reproducer in this lab
+java-base64	CVE-2026-114938	java-agent	catalog-only	java-base64	Java agent mitigation for the x64 AVX-512 Base64 tail-underflow; needs a JVM, not this kernel E2E
+java-sql-inj	-	java-agent	catalog-only	java-sql-inj	Java agent that blocks structural SQL injection before JDBC; needs the Java demo environment
+app-sandbox	CVE-2026-109618,CVE-2026-109619	sandbox	catalog-only	app-sandbox	Apache/PHP-FPM policy sandbox; contains PHP2Shell impact but does not close the PHP hole
+kernel-obs	-	observability	catalog-only	kernel-obs	Exec/net/DNS/privilege/file observation; enforces nothing

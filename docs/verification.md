@@ -7,9 +7,13 @@
 > contract.
 
 The lab ships one acceptance test: `make e2e`. It boots a fresh VM, builds and
-signs an upatch, runs the CVE-2026-31431 reproducer from an unprivileged
-account, unloads the shield, and verifies the TPM evidence. It exits non-zero
-if any assertion fails.
+signs an upatch, runs the selected reproducer from an unprivileged account,
+unloads the shield, and verifies the TPM evidence. It exits non-zero if any
+assertion fails.
+
+The default is `CASE=cve-2026-31431`. See [Selectable CVE/vuln cases](cases.md)
+for the precise and broad AF_ALG cases and for the catalog-only detectors/Java
+demos that are not presented as full proofs.
 
 ## What you are watching
 

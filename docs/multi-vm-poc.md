@@ -41,6 +41,9 @@ make e2e-multi E2E_VM_NAMES="poc-fleet-canary poc-fleet-prod-1 poc-fleet-prod-2"
 
 # Free the VMs after the proof; evidence stays in results/
 make e2e-multi KEEP_VMS=0
+
+# Choose another full-E2E case
+make e2e-multi CASE=cve-2026-31431-broad VM_COUNT=2
 ```
 
 `htop` can show much less than 4 GB per VM because QEMU allocates host pages

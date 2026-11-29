@@ -19,6 +19,7 @@ for required in \
 	"$ROOT/SECURITY.md" \
 	"$ROOT/LICENSE" \
 	"$ROOT/Makefile" \
+	"$ROOT/cases/cases.tsv" \
 	"$ROOT/docs/explained-simply.md" \
 	"$ROOT/docs/concepts.md" \
 	"$ROOT/docs/glossary.md" \
@@ -31,6 +32,7 @@ for required in \
 	"$ROOT/docs/setup-and-scaling.md" \
 	"$ROOT/docs/multi-vm-poc.md" \
 	"$ROOT/docs/memory-policy.md" \
+	"$ROOT/docs/cases.md" \
 	"$ROOT/docs/agent-authoring.md" \
 	"$ROOT/docs/architecture.md" \
 	"$ROOT/docs/shirudo-context.md" \

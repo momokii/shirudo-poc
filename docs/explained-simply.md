@@ -160,8 +160,10 @@ still the kernel update.
 | `measured` | The load or unload extended the TPM register and appended an eventlog record. |
 | `verdict: ok` | The operator's offline check passed: nonce, attestation key, quote, register, eventlog replay, and state. |
 
-`SAFE` before the shield is not a failure. It means the attack path is reachable.
-`BLOCKED` only appears after the signed shield is loaded.
+`SAFE` before the shield is not a failure, and it is not a claim that the VM is
+safe. It means this run reached the vulnerable path without changing the page
+cache; `SPLICE_OK` is what proves the path is reachable. `BLOCKED` only appears
+after the signed shield is loaded.
 
 ## What this proves, and what it does not
 
@@ -200,6 +202,7 @@ the container is `--privileged` for `libguestfs`. See
 - [How Shirudo works end to end](end-to-end-process.md) — ownership, open-source rules, sources, and diagrams.
 - [Concepts](concepts.md) — BPF, the verifier, LSM, fmod_ret, TPM, and measured boot, with diagrams.
 - [Reading the E2E log](reading-the-e2e-log.md) — what “before unsafe, after safe” looks like, line by line.
+- [Selectable cases](cases.md) — precise, broad, detector, Java, and sandbox cases, with honest status.
 - [Use cases and security boundaries](use-cases-and-security-boundaries.md) — what it is for, when it is not a fit, and where it stops.
 - [Multi-VM E2E lab](multi-vm-poc.md) — prove the same upatch on several targets.
 - [Components](components.md) — every piece of a Shirudo deployment and what it does.

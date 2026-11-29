@@ -41,3 +41,5 @@ Recent records:
   allocation, guest cap vs RSS, and the 4 GB/VM + 2 GB preflight.
 - [`2026-11-29-mermaid-validation.md`](2026-11-29-mermaid-validation.md) — the
   sequence-diagram parse error and full Mermaid validation.
+- [`2026-11-29-case-catalog.md`](2026-11-29-case-catalog.md) — selectable CVE
+  cases, full-E2E vs catalog-only, and the broad-AF_ALG result.

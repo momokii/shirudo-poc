@@ -109,10 +109,14 @@ reachable bug:
 - `SAFE`: this run did not corrupt the page cache.
 - `BROKEN`: this run did corrupt it.
 
-The important pre-load signal is **`SPLICE_OK`**: the vulnerable primitive was
-accepted. The E2E does not require `BROKEN`; it requires the path to be
-reachable before and refused after. After unload, the state must match the
-before state exactly.
+**`SAFE` is not a claim that the VM is not vulnerable or cannot be attacked.**
+It is the reproducer's page-cache result for that run. The reachability proof is
+**`SPLICE_OK`**: the zero-copy splice was accepted. A kernel can return `SAFE`
+because the failed decrypt did not write back in that run, while the vulnerable
+path is still present.
+
+The E2E does not require `BROKEN`; it requires the path to be reachable before
+and refused after. After unload, the state must match the before state exactly.
 
 ### Why `SPLICE_BLOCKED` is the precise result
 
@@ -134,6 +138,7 @@ A representative single-VM run:
 [poc] [poc-e2e] PHASE 1/4 - BEFORE SHIELD: establish that the vulnerable kernel path is reachable without the fix
 [poc] ok: [poc-e2e] setup: unprivileged AF_ALG is enabled for this demo
 [poc] [poc-e2e] before: SAFE - the path was reachable; this run did not modify the page cache
+[poc] [poc-e2e] note: SAFE is the reproducer's page-cache result, not a claim that the VM is not vulnerable; SPLICE_OK below proves the path is reachable
 [poc] ok: [poc-e2e] before: SPLICE_OK means the zero-copy splice is allowed
 [poc] [poc-e2e] PHASE 2/4 - LOAD: apply the signed fix and record it in the TPM
 [poc] ok: [poc-e2e] load: signed loader accepted

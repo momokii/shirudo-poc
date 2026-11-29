@@ -37,6 +37,16 @@ done
 # A failed or refused run must not leave a stale PASS summary or old evidence.
 docker exec "$CONTAINER" bash -lc 'rm -f /results/multi-summary.txt /results/multi/*'
 
+# Reset this run's own fleet BEFORE the memory preflight. Otherwise VMs left
+# by a previous e2e-multi run still consume RAM and make the next run refuse
+# to start, even though this run would reset them a few lines later.
+MULTI_LINES=()
+for vm in "${VM_NAMES[@]}"; do
+	VM_NAME="$vm"
+	log "resetting fleet VM $VM_NAME"
+	vm_clean
+done
+
 per_vm_gb="${MEM_PER_VM_GB:-4}"
 reserve_gb="${MEM_RESERVE_GB:-2}"
 [[ "$per_vm_gb" =~ ^[0-9]+$ ]] || die "MEM_PER_VM_GB must be an integer"
@@ -52,12 +62,9 @@ log "memory preflight: ${mem_available_gb}G available, ${need_gb}G required"
 
 mkdir -p "$RESULTS_DIR/multi"
 log "multi-VM targets: ${VM_NAMES[*]}"
-MULTI_LINES=()
 
 for vm in "${VM_NAMES[@]}"; do
 	VM_NAME="$vm"
-	log "resetting fleet VM $VM_NAME"
-	vm_clean
 	vm_boot
 	log "VM $VM_NAME is ready"
 done
@@ -67,17 +74,19 @@ build_upatch
 for vm in "${VM_NAMES[@]}"; do
 	copy_upatch_to_vm "$vm"
 	proof_vm "$vm" "multi/$vm"
-	MULTI_LINES+=("vm: $vm result: before=$PROOF_BEFORE_STATE -> loaded=$PROOF_AFTER_STATE -> unloaded=$PROOF_UNLOAD_STATE -> tpm=$PROOF_TPM")
+	MULTI_LINES+=("vm: $vm result: before=$PROOF_BEFORE_STATE -> loaded=$PROOF_AFTER_STATE (probe=$PROOF_AFTER_PROBE) -> unloaded=$PROOF_UNLOAD_STATE -> tpm=$PROOF_TPM")
 done
 
+printf '\n'
 {
 	printf 'Shirudo PoC multi-VM E2E: PASS\n'
 	printf 'date: %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 	printf 'upstream: %s\n' "$(upstream_head)"
 	printf 'vm_count: %s\n' "${#VM_NAMES[@]}"
 	printf 'payload: %s\n' "$PAYLOAD"
-	printf 'experiment: CVE-2026-31431 AF_ALG zero-copy splice page-cache corruption\n'
-	printf 'fix: signed BPF LSM %s (one artifact, independent targets)\n' "$UPATCH_NAME"
+	printf 'case: %s (%s, %s)\n' "$CASE" "$CASE_CVE" "$CASE_KIND"
+	printf 'experiment: %s\n' "$CASE_EXPERIMENT"
+	printf 'fix: %s\n' "$CASE_FIX"
 	printf 'meaning: before=path reachable; loaded=attack denied; unloaded=path restored\n'
 	for line in "${MULTI_LINES[@]}"; do
 		printf '%s\n' "$line"

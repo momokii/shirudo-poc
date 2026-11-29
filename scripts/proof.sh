@@ -3,17 +3,17 @@
 # shellcheck shell=bash
 set -euo pipefail
 
-UPATCH_NAME="${UPATCH_NAME:-cve-2026-31431-alg-splice-block}"
-REPRO="${REPRO:-/workspace/shirudo/upatches/kernel-cve/sources/cve-2026-31431-crypto-algif-aead-copy-fail/reproducer/cve-2026-31431-repro.py}"
-PROBE="${PROBE:-/workspace/shirudo/upatches/kernel-cve/sources/cve-2026-31431-crypto-algif-aead-copy-fail/reproducer/cve-2026-31431-splice-probe.py}"
+source "$(dirname "${BASH_SOURCE[0]}")/case-config.sh"
+
 PAYLOAD=""
 PROOF_BEFORE_STATE=""
 PROOF_AFTER_STATE=""
 PROOF_UNLOAD_STATE=""
 PROOF_TPM=""
+PROOF_AFTER_PROBE=""
 VM_LABEL=""
 # Read by the single- and multi-VM summaries after proof_vm returns.
-export PROOF_BEFORE_STATE PROOF_AFTER_STATE PROOF_UNLOAD_STATE PROOF_TPM
+export PROOF_BEFORE_STATE PROOF_AFTER_STATE PROOF_UNLOAD_STATE PROOF_TPM PROOF_AFTER_PROBE
 
 vm_log() {
 	log "[$VM_LABEL] $*"
@@ -21,16 +21,19 @@ vm_log() {
 
 build_upatch() {
 	mkdir -p "$RESULTS_DIR/upatch"
-	log "experiment: CVE-2026-31431 - an unprivileged AF_ALG zero-copy splice can make a failed decrypt write into page cache it does not own"
-	log "fix under test: signed BPF LSM upatch that refuses AF_ALG MSG_SPLICE_PAGES while leaving ordinary copying AF_ALG working"
+	log_blank
+	log "case: $CASE ($CASE_CVE, $CASE_KIND)"
+	log "experiment: $CASE_EXPERIMENT"
+	log "fix under test: $CASE_FIX"
 	log "build: signing the upatch once for every target"
-	docker exec -e UPATCH_NAME="$UPATCH_NAME" "$CONTAINER" bash -lc '
+	log_blank
+	docker exec -e UPATCH_NAME="$UPATCH_NAME" -e UPATCH_SRC="$UPATCH_SRC" "$CONTAINER" bash -lc '
 		cd /workspace/shirudo
 		export PATH="$PWD:$PWD/tools/shirudo-build:$PATH"
 		KEYS="/tmp/shirudo-test-vm-private-$(id -u)/operator-keys/keys"
 		OUT="build/tutorial/${UPATCH_NAME}.upatch"
 		UNLOAD="build/tutorial/${UPATCH_NAME}.unload.upatch"
-		SRC="upatches/kernel-cve/sources/cve-2026-31431-crypto-algif-aead-copy-fail/mitigation/cve-2026-31431-alg-splice-block.bpf.c"
+		SRC="$UPATCH_SRC"
 		mkdir -p build/tutorial /results/upatch
 		rm -f "$OUT" "$UNLOAD"
 		shirudo build "$SRC" --name "$UPATCH_NAME" \
@@ -72,12 +75,16 @@ proof_vm() {
 	VM_LABEL="$vm"
 	export VM_NAME
 
+	log_blank
 	log "================ VM: $vm ================"
+	log_blank
 	vm_log "target: independent VM with its own boot, kernel, vTPM, and TPM evidence"
-	vm_log "experiment: CVE-2026-31431 - the failed-decrypt write-back is reachable only when foreign page-cache pages are aliased into an AF_ALG socket by a zero-copy splice"
+	vm_log "case: $CASE ($CASE_CVE, $CASE_KIND)"
+	vm_log "experiment: $CASE_EXPERIMENT"
 	vm_log "what we try: before the shield, run the unprivileged reproducer and probe; the path should be reachable (SAFE/BROKEN and SPLICE_OK)"
-	vm_log "fix under test: signed BPF LSM upatch $UPATCH_NAME refuses AF_ALG MSG_SPLICE_PAGES; ordinary copying sendmsg stays allowed"
-	vm_log "success: with the shield loaded the same attack is BLOCKED; after unload the before state returns; the TPM measures both changes"
+	vm_log "fix under test: $CASE_FIX"
+	vm_log "success: $CASE_SUCCESS"
+	log_blank
 
 	vm_log "PHASE 1/4 - BEFORE SHIELD: establish that the vulnerable kernel path is reachable without the fix"
 	sysctl_out="$(vm_ssh 'sysctl -w crypto.af_alg_restrict=0')"
@@ -88,6 +95,7 @@ proof_vm() {
 	case "$before_state" in
 	SAFE)
 		vm_log "before: SAFE - the path was reachable; this run did not modify the page cache"
+		vm_log "note: SAFE is the reproducer's page-cache result, not a claim that the VM is not vulnerable; SPLICE_OK below proves the path is reachable"
 		;;
 	BROKEN)
 		vm_log "before: BROKEN - the path was reachable and this run modified the page cache"
@@ -100,18 +108,21 @@ proof_vm() {
 	before_probe="$(vm_ssh "su -s /bin/sh nobody -c 'python3 $PROBE'")"
 	assert_contains "$before_probe" "SPLICE_OK" "[$vm] before: SPLICE_OK means the zero-copy splice is allowed"
 
+	log_blank
 	vm_log "PHASE 2/4 - LOAD: apply the signed fix and record it in the TPM"
 	load_out="$(vm_ssh "shirudo-runtime upatch load /mnt/shirudo-out/$UPATCH_NAME.upatch")"
 	assert_contains "$load_out" "signed loader accepted" "[$vm] load: signed loader accepted"
 	assert_contains "$load_out" "measured" "[$vm] load: the load was measured into the TPM"
 
+	log_blank
 	vm_log "PHASE 3/4 - AFTER LOAD: the same unprivileged attempts must be refused by the fix"
 	after_repro="$(run_nobody "$REPRO")"
 	assert_contains "$after_repro" "BLOCKED" "[$vm] after: BLOCKED means the AF_ALG path was refused"
 
 	after_probe="$(vm_ssh "su -s /bin/sh nobody -c 'python3 $PROBE'")"
-	assert_contains "$after_probe" "SPLICE_BLOCKED" "[$vm] after: SPLICE_BLOCKED means sendmsg works but the splice is refused"
+	assert_contains "$after_probe" "$EXPECT_AFTER_PROBE" "[$vm] after: expected $EXPECT_AFTER_PROBE from the case probe"
 
+	log_blank
 	vm_log "PHASE 4/4 - UNLOAD: remove the fix and prove the original state returns"
 	unload_out="$(vm_ssh "shirudo-runtime upatch unload /mnt/shirudo-out/$UPATCH_NAME.unload.upatch")"
 	assert_contains "$unload_out" "measured" "[$vm] unload: the unload was measured into the TPM"
@@ -125,6 +136,7 @@ proof_vm() {
 	after_unload_probe="$(vm_ssh "su -s /bin/sh nobody -c 'python3 $PROBE'")"
 	assert_contains "$after_unload_probe" "SPLICE_OK" "[$vm] unload: SPLICE_OK means the path is open again"
 
+	log_blank
 	vm_log "TPM: collecting evidence and verifying it offline"
 	NONCE="$(openssl rand -hex 16)"
 	vm_ssh "shirudo-runtime attest --nonce=$NONCE --output=/mnt/shirudo-out/attest-ev.json" >/dev/null
@@ -157,6 +169,9 @@ proof_vm() {
 	PROOF_AFTER_STATE="BLOCKED"
 	PROOF_UNLOAD_STATE="$after_unload_state"
 	PROOF_TPM="ok"
-	vm_log "RESULT: before=$before_state | loaded=BLOCKED | unloaded=$after_unload_state | tpm=ok"
+	PROOF_AFTER_PROBE="$after_probe"
+	log_blank
+	vm_log "RESULT: before=$before_state | loaded=BLOCKED (probe=$EXPECT_AFTER_PROBE) | unloaded=$after_unload_state | tpm=ok"
 	log "================ VM: $vm proof PASS ================"
+	log_blank
 }
