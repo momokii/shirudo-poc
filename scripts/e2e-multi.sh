@@ -37,7 +37,7 @@ done
 # A failed or refused run must not leave a stale PASS summary or old evidence.
 docker exec "$CONTAINER" bash -lc 'rm -f /results/multi-summary.txt /results/multi/*'
 
-per_vm_gb="${MEM_PER_VM_GB:-5}"
+per_vm_gb="${MEM_PER_VM_GB:-4}"
 reserve_gb="${MEM_RESERVE_GB:-2}"
 [[ "$per_vm_gb" =~ ^[0-9]+$ ]] || die "MEM_PER_VM_GB must be an integer"
 [[ "$reserve_gb" =~ ^[0-9]+$ ]] || die "MEM_RESERVE_GB must be an integer"

@@ -177,6 +177,7 @@ Use `shirudo-runtime` explicitly in non-interactive commands.
 | What Shirudo is for / where it stops | [Use cases and security boundaries](docs/use-cases-and-security-boundaries.md) |
 | How BPF, LSM, TPM, and measured boot work | [Concepts](docs/concepts.md) |
 | Testing several targets at once | [Multi-VM E2E lab](docs/multi-vm-poc.md) |
+| Why VMs use less RAM than `-m 4G` | [Memory policy](docs/memory-policy.md) |
 | Building an agent | [Agent workflow](docs/agent-workflow.md) → [Authoring with an agent](docs/agent-authoring.md) → [Contributing](docs/contributing.md) |
 | Debugging a run | [Troubleshooting](docs/troubleshooting.md) → [Operations](docs/operations.md) |
 
@@ -219,6 +220,7 @@ Start at the layer you need.
 - [Using Shirudo in a real deployment](docs/using-shirudo.md) — operator/target/app roles, control, and the production checklist
 - [Setup, usage patterns, and multiple targets](docs/setup-and-scaling.md) — what to set up, multiple VMs, capacity, canary rollout
 - [Multi-VM E2E lab](docs/multi-vm-poc.md) — boot several independent targets and verify each TPM separately
+- [Memory policy](docs/memory-policy.md) — guest cap vs QEMU RSS, and the 4 GB/VM + 2 GB preflight
 - [Deployment environments and readiness](docs/environments.md) — bare metal, VM/cloud, Kubernetes, container, edge, and readiness checks
 - [Authoring with an agent](docs/agent-authoring.md) — the agent authoring loop, commands, and human approval
 - [Shirudo context](docs/shirudo-context.md) — what Shirudo is and what it is not

@@ -8,12 +8,12 @@ E2E_VM_NAME ?= poc-e2e
 VM_COUNT ?= 2
 E2E_VM_NAMES ?=
 KEEP_VMS ?= 1
-MEM_PER_VM_GB ?= 5
+MEM_PER_VM_GB ?= 4
 MEM_RESERVE_GB ?= 2
 
 export IMAGE CONTAINER VM_NAME E2E_VM_NAME VM_COUNT E2E_VM_NAMES KEEP_VMS MEM_PER_VM_GB MEM_RESERVE_GB
 
-.PHONY: help bootstrap image up down vm vm-reset vm-list shell e2e e2e-multi test lint clean distclean
+.PHONY: help bootstrap image up down vm vm-reset vm-list shell e2e e2e-multi mem-report test lint clean distclean
 
 help:
 	@printf '%s\n' \
@@ -29,6 +29,7 @@ help:
 	  '  make shell       Open an interactive shell in the running VM' \
 	  '  make e2e         Run the complete proof (fresh VM, attestation)' \
 	  '  make e2e-multi   Prove the same upatch on VM_COUNT VMs (default 2)' \
+	  '  make mem-report   Show host, VM cap, and QEMU resident-memory use' \
 	  '  make test        Alias for make e2e' \
 	  '  make lint        Shell syntax and repository checks' \
 	  '  make clean       Remove container, volume, image, results (CONFIRM=1)' \
@@ -68,6 +69,9 @@ e2e: bootstrap image up
 e2e-multi: bootstrap image up
 	@VM_COUNT="$(VM_COUNT)" E2E_VM_NAMES="$(E2E_VM_NAMES)" KEEP_VMS="$(KEEP_VMS)" \
 		MEM_PER_VM_GB="$(MEM_PER_VM_GB)" MEM_RESERVE_GB="$(MEM_RESERVE_GB)" scripts/e2e-multi.sh
+
+mem-report:
+	@MEM_PER_VM_GB="$(MEM_PER_VM_GB)" MEM_RESERVE_GB="$(MEM_RESERVE_GB)" scripts/memory-report.sh
 
 test: e2e
 

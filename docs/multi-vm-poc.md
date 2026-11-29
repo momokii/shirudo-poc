@@ -43,6 +43,11 @@ make e2e-multi E2E_VM_NAMES="poc-fleet-canary poc-fleet-prod-1 poc-fleet-prod-2"
 make e2e-multi KEEP_VMS=0
 ```
 
+`htop` can show much less than 4 GB per VM because QEMU allocates host pages
+lazily; the guest cap is not the resident set. That is expected. See
+[Memory policy](memory-policy.md), and use `make mem-report` to inspect the
+configured cap, guest use, and QEMU RSS.
+
 If the preflight refuses, it is protecting the run: a previous 3-VM attempt
 under memory pressure lost a VM and left a stale PASS summary. The current
 harness clears old summary/evidence before any work, so a refused or failed run
@@ -53,10 +58,9 @@ With the default names, the target uses its own fleet names and does not touch
 reuse, including a hand-created VM that happens to use a fleet name.
 
 Resource use `[inference]`: each test VM is configured with 4 vCPUs and 4 GB.
-The harness refuses to start unless the host has about **5 GB per VM plus a
-2 GB reserve** available: 12 GB for two VMs, 17 GB for three. The test VM itself
-is configured at 4 GB; the extra covers QEMU overhead. Stop unused lab VMs
-first:
+The harness reserves **4 GB per VM plus a 2 GB host reserve**: 10 GB for two VMs,
+14 GB for three. The 4 GB matches the configured guest cap; the reserve covers
+QEMU overhead. Stop unused lab VMs first:
 
 ```bash
 docker exec -e VM_NAME=poc-e2e shirudo-poc bash -lc \

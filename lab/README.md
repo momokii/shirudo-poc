@@ -37,3 +37,5 @@ Recent records:
   audit, including the Java upatch correction.
 - [`2026-11-29-stale-vm-state.md`](2026-11-29-stale-vm-state.md) — the
   "VM_NAME already has state" error and the `vm_clean` guard.
+- [`2026-11-29-memory-policy.md`](2026-11-29-memory-policy.md) — QEMU lazy
+  allocation, guest cap vs RSS, and the 4 GB/VM + 2 GB preflight.

@@ -30,6 +30,7 @@ for required in \
 	"$ROOT/docs/environments.md" \
 	"$ROOT/docs/setup-and-scaling.md" \
 	"$ROOT/docs/multi-vm-poc.md" \
+	"$ROOT/docs/memory-policy.md" \
 	"$ROOT/docs/agent-authoring.md" \
 	"$ROOT/docs/architecture.md" \
 	"$ROOT/docs/shirudo-context.md" \

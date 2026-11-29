@@ -51,8 +51,13 @@ left a stale PASS file.
    (12 GB for two VMs, 17 GB for three);
 3. refuses with a clear message instead of booting into memory pressure.
 
-The 5 GB figure is deliberately above the 4 GB guest size to cover QEMU
+The 5 GB figure was deliberately above the 4 GB guest size to cover QEMU
 overhead; it is an `[inference]`, not a Shirudo product requirement.
+
+A later measurement showed that QEMU allocates the guest RAM lazily: the guest
+cap is 4 GB, but an idle guest used about 280 MB and QEMU RSS was about 0.85–1.2
+GB. The default was therefore aligned to the configured cap: **4 GB/VM + 2 GB
+reserve**. See [Memory policy](../docs/memory-policy.md) for the QEMU/KSM evidence.
 
 `make e2e-multi` also keeps `MEM_PER_VM_GB` and `MEM_RESERVE_GB` configurable,
 but lowering them is an explicit operator choice.
