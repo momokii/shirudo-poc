@@ -94,8 +94,21 @@ vm_running() {
 }
 
 vm_clean() {
-	docker exec -e VM_NAME="$VM_NAME" "$CONTAINER" bash -lc \
-		'cd /workspace/shirudo && make -C testing vm-clean' >/dev/null 2>&1 || true
+	# A named VM state directory is enough for the upstream vm target to
+	# refuse a boot. Do not hide a failed clean: report it, then verify the
+	# directory is gone before the caller tries to boot.
+	if ! vm_state_exists; then
+		return 0
+	fi
+	local out
+	if ! out="$(docker exec -e VM_NAME="$VM_NAME" "$CONTAINER" bash -lc \
+		'cd /workspace/shirudo && make -C testing vm-clean' 2>&1)"; then
+		printf '%s\n' "$out" >&2
+		die "could not clean VM $VM_NAME; stop it manually with 'make -C testing vm-stop VM_NAME=$VM_NAME' and retry"
+	fi
+	if vm_state_exists; then
+		die "VM state still exists after clean: $VM_NAME (check for a concurrent run or a running QEMU)"
+	fi
 }
 
 vm_boot() {

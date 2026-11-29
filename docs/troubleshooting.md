@@ -43,6 +43,11 @@ make vm-reset VM_NAME=quickstart      # destructive
 make vm VM_NAME=quickstart-new        # keep the old state
 ```
 
+For `make e2e-multi`, the harness cleans its own `poc-fleet-*` names first. If
+it still reports this, a concurrent run or a failed clean is holding the state;
+the script now prints the clean failure and refuses to hide it. Stop the other
+run, then use `vm-stop`/`vm-reset` on the named fleet VM.
+
 ## `systemd-pcrphase-initrd.service` is missing
 
 **Symptom**

@@ -88,6 +88,9 @@ sensitive host paths.
 
 The test-VM framework does not overwrite an existing disk and TPM state. Use
 `make vm-reset VM_NAME=<name>` to recreate it, or choose a new name.
+`make e2e-multi` cleans its own `poc-fleet-*` names first; if it still reports
+the error, another run is using the state or the clean failed, and the script
+now reports that failure instead of suppressing it.
 
 ## The error says `VM 'quickstart' is not running`
 

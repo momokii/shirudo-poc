@@ -47,7 +47,10 @@ or create the requested VM:
 make vm VM_NAME=quickstart
 ```
 
-The E2E test avoids this class of error by using its own name, `poc-e2e`.
+The single-VM E2E uses its own name, `poc-e2e`. The multi-VM E2E uses
+`poc-fleet-*` names and cleans those names before booting. If a clean fails, it
+now reports the failure instead of hiding it; do not run two fleet runs
+concurrently.
 
 ## Existing VM state
 

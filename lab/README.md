@@ -35,3 +35,5 @@ Recent records:
   preflight/cleanup fix.
 - [`2026-11-29-source-audit.md`](2026-11-29-source-audit.md) — the official-source
   audit, including the Java upatch correction.
+- [`2026-11-29-stale-vm-state.md`](2026-11-29-stale-vm-state.md) — the
+  "VM_NAME already has state" error and the `vm_clean` guard.
