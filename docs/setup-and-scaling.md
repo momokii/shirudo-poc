@@ -390,6 +390,7 @@ The lab has a local version of the canary + production pattern:
 ```bash
 make e2e-multi                 # two VMs
 make e2e-multi VM_COUNT=3     # canary + two production VMs
+make e2e-multi CASE=cve-2026-31431-broad VM_COUNT=2
 ```
 
 It builds and signs the upatch once, boots each VM with its own vTPM, runs the

@@ -1,70 +1,118 @@
 # Expected output
 
 The exact keyring ID, register value, nonce, and timing vary per run. The
-strings below are the ones `scripts/e2e.sh` asserts. A real run prints more
-lines from the VM build and `attest verify`.
+strings below are the ones the scripts assert. A real run prints more lines from
+the VM build and `attest verify`.
+
+The default case is `cve-2026-31431`; see [Selectable cases](../docs/cases.md)
+and [Reading the E2E log](../docs/reading-the-e2e-log.md).
+
+## `make cases`
+
+```text
+id                           cve                kind           status        upatch
+cve-2026-31431               CVE-2026-31431     mitigation     full-e2e      cve-2026-31431-alg-splice-block
+cve-2026-31431-broad         CVE-2026-31431     mitigation     full-e2e      cve-2026-31431-af-alg-block
+cve-2025-71093               CVE-2025-71093     detector       catalog-only  cve-2025-71093-e1000-tbi-detector
+...
+```
+
+`make case-info CASE=cve-2026-31431-broad` prints one row with its notes.
 
 ## `make e2e`
 
 ```text
-[poc] resetting E2E VM poc-e2e
-...
-[test-vm] VM ready: name=poc-e2e ...
-[poc] VM poc-e2e is ready
-[poc] building and signing the CVE upatch
-wrote build/tutorial/cve-2026-31431-alg-splice-block.upatch ...
-wrote build/tutorial/cve-2026-31431-alg-splice-block.unload.upatch ...
-[poc] ok: unprivileged AF_ALG is enabled
-SAFE
-[poc] ok: reproducer reaches the path before load
-SPLICE_OK
-[poc] ok: splice is allowed before load
-upatch load: signed loader accepted, keyring ...
-upatch load: ... measured, register ...
-[poc] ok: signed loader accepted
-[poc] ok: load is measured into the TPM
-BLOCKED
-[poc] ok: reproducer is blocked after load
-SPLICE_BLOCKED
-[poc] ok: zero-copy splice is blocked after load
-upatch unload: ... measured, register ...
-upatch unload: ... detached and unpinned
-[poc] ok: unload is measured into the TPM
-SAFE
-[poc] ok: reproducer reaches the path after unload
-SPLICE_OK
-[poc] ok: splice is allowed after unload
-...
-OK    eventlog: 3 records replay to the certified value
-OK    state: register equals the expected value
-NOTE  event after boot: upatch_load cve-2026-31431-alg-splice-block
-NOTE  event after boot: upatch_unload cve-2026-31431-alg-splice-block
-verdict: ok
-[poc] ok: TPM attestation verdict
+[poc] case: cve-2026-31431 (CVE-2026-31431, mitigation)
+[poc] experiment: CVE-2026-31431 - the failed-decrypt write-back is reachable only when foreign page-cache pages are aliased into an AF_ALG socket by a zero-copy splice
+[poc] fix under test: precise signed BPF LSM upatch cve-2026-31431-alg-splice-block refuses AF_ALG MSG_SPLICE_PAGES; ordinary copying sendmsg stays allowed
+
+[poc] ================ VM: poc-e2e ================
+[poc] [poc-e2e] PHASE 1/4 - BEFORE SHIELD: establish that the vulnerable kernel path is reachable without the fix
+[poc] [poc-e2e] before: SAFE - the path was reachable; this run did not modify the page cache
+[poc] [poc-e2e] note: SAFE is the reproducer's page-cache result, not a claim that the VM is not vulnerable; SPLICE_OK below proves the path is reachable
+[poc] ok: [poc-e2e] before: SPLICE_OK means the zero-copy splice is allowed
+
+[poc] [poc-e2e] PHASE 2/4 - LOAD: apply the signed fix and record it in the TPM
+[poc] ok: [poc-e2e] load: signed loader accepted
+[poc] ok: [poc-e2e] load: the load was measured into the TPM
+
+[poc] [poc-e2e] PHASE 3/4 - AFTER LOAD: the same unprivileged attempts must be refused by the fix
+[poc] ok: [poc-e2e] after: BLOCKED means the AF_ALG path was refused
+[poc] ok: [poc-e2e] after: expected SPLICE_BLOCKED from the case probe
+
+[poc] [poc-e2e] PHASE 4/4 - UNLOAD: remove the fix and prove the original state returns
+[poc] ok: [poc-e2e] unload: the unload was measured into the TPM
+[poc] [poc-e2e] unload: SAFE - matches the before state (SAFE); no residual difference
+[poc] ok: [poc-e2e] unload: SPLICE_OK means the path is open again
+
+[poc] [poc-e2e] TPM: collecting evidence and verifying it offline
+[poc] ok: [poc-e2e] TPM: verdict ok
+[poc] [poc-e2e] RESULT: before=SAFE | loaded=BLOCKED (probe=SPLICE_BLOCKED) | unloaded=SAFE | tpm=ok
+[poc] ================ VM: poc-e2e proof PASS ================
+
 Shirudo PoC E2E: PASS
-date: ...
-vm: poc-e2e
-upstream: 4973f9b
-payload: 8be0...
+case: cve-2026-31431 (CVE-2026-31431, mitigation)
+result: before=SAFE -> loaded=BLOCKED (probe=SPLICE_BLOCKED) -> unloaded=SAFE -> tpm=ok
+meaning: before=path reachable; loaded=attack denied; unloaded=path restored
 attestation: verdict ok
 ```
 
-## What the output means
+## `make e2e CASE=cve-2026-31431-broad`
 
-| Output | Meaning |
-|---|---|
-| `SAFE` | The reproducer reached the decrypt path and the page cache was not corrupted. The `SPLICE_OK` line is the proof that the vulnerable primitive was accepted. |
-| `BLOCKED` | The shield refused the AF_ALG/splice path. |
-| `signed loader accepted` | The kernel verified the signed loader against the sealed `.bpf` keyring. |
-| `measured` | The load or unload extended the TPM register and appended an eventlog record. |
-| `verdict: ok` | The operator's offline verification passed: nonce, attestation key, quote, register, eventlog replay, and state. |
+The broad case loads `cve-2026-31431-af-alg-block`, which refuses every AF_ALG
+socket. Its expected result is intentionally different:
+
+```text
+case: cve-2026-31431-broad (CVE-2026-31431, mitigation)
+result: before=SAFE -> loaded=BLOCKED (probe=UNSUPPORTED) -> unloaded=SAFE -> tpm=ok
+```
+
+`UNSUPPORTED` means the probe could not create an AF_ALG interface because the
+broad fix removed it. The precise case expects `SPLICE_BLOCKED` instead.
+
+## `make e2e-multi`
+
+```text
+Shirudo PoC multi-VM E2E: PASS
+vm_count: 3
+case: cve-2026-31431 (CVE-2026-31431, mitigation)
+meaning: before=path reachable; loaded=attack denied; unloaded=path restored
+vm: poc-fleet-canary result: before=SAFE -> loaded=BLOCKED (probe=SPLICE_BLOCKED) -> unloaded=SAFE -> tpm=ok
+vm: poc-fleet-prod-1 result: before=SAFE -> loaded=BLOCKED (probe=SPLICE_BLOCKED) -> unloaded=SAFE -> tpm=ok
+vm: poc-fleet-prod-2 result: before=SAFE -> loaded=BLOCKED (probe=SPLICE_BLOCKED) -> unloaded=SAFE -> tpm=ok
+```
+
+Each VM gets its own banner and result. The names are lab labels, not a traffic
+splitter. See [Multi-VM E2E](../docs/multi-vm-poc.md).
+
+## `make mem-report`
+
+```text
+host:
+  MemTotal: ...
+  MemAvailable: ...
+  overcommit_memory=0
+  ksm_run=0
+policy:
+  per_vm_gb=4 reserve_gb=2
+  two_vms=10G three_vms=14G
+vms:
+  vm=poc-fleet-canary state=running
+    configured_memory=4G
+    qemu_vmrss_kb=...
+    guest_mem_total_kb=...
+    guest_mem_used_kb=...
+```
+
+A 4 GB guest does not mean 4 GB of resident host memory; QEMU allocates pages
+lazily. See [Memory policy](../docs/memory-policy.md).
 
 ## `make vm-list`
 
 ```text
 poc-e2e                  running
+poc-fleet-canary         stopped
 quickstart2              running
-quickstart               stopped
 ```
 
 Use the running name for `make shell`:
@@ -79,6 +127,19 @@ make shell VM_NAME=quickstart2
 lint: PASS
 ```
 
-If `shellcheck` is installed, `make lint` also runs it. The repository checks
-verify that all documented files exist, that scripts parse, and that no obvious
-secret pattern is present.
+## Meaning of the key words
+
+| Word | Meaning |
+|---|---|
+| `SAFE` | The reproducer reached the decrypt path and the page cache was not corrupted. `SPLICE_OK` is the proof that the path is reachable. |
+| `BROKEN` | The reproducer reached the path and the page cache was modified. |
+| `BLOCKED` | The fix refused the AF_ALG/splice path. |
+| `SPLICE_OK` | The ordinary copy and the zero-copy splice were both allowed. |
+| `SPLICE_BLOCKED` | The ordinary copy worked; only the zero-copy splice was refused. |
+| `UNSUPPORTED` | The probe could not create an AF_ALG interface (as in the broad case). |
+| `signed loader accepted` | The kernel verified the signed loader against the sealed `.bpf` keyring. |
+| `measured` | The load or unload extended the TPM register and appended an eventlog record. |
+| `verdict: ok` | The offline verification passed: nonce, attestation key, quote, register, eventlog replay, and state. |
+
+`SAFE` is not a security verdict. The reachability proof is `SPLICE_OK`; the
+mitigation proof is `BLOCKED` + the case-specific probe result.

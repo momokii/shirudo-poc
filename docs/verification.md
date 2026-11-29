@@ -6,7 +6,7 @@
 > [Reading the E2E log](reading-the-e2e-log.md). This page is the exact test
 > contract.
 
-The lab ships one acceptance test: `make e2e`. It boots a fresh VM, builds and
+The lab's default acceptance test is `make e2e`. It boots a fresh VM, builds and
 signs an upatch, runs the selected reproducer from an unprivileged account,
 unloads the shield, and verifies the TPM evidence. It exits non-zero if any
 assertion fails.

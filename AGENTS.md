@@ -56,7 +56,8 @@ Every factual claim about Shirudo in this repository must carry one of these mar
 - Push this repository to `origin` at
   <https://github.com/momokii/shirudo-poc.git> after the commit. This is the
   public POC repository.
-- Do not force-push. Run `make lint` and `make e2e` before claiming completion.
+- Do not force-push. Run `make lint` and `make e2e` (plus `make e2e-multi` when
+  the change affects multiple targets) before claiming completion.
 - `src/` and `results/` are ignored and must never be pushed.
 
 ## Verification
@@ -66,7 +67,10 @@ Before claiming a change works:
 ```bash
 make lint
 make e2e
+make e2e CASE=cve-2026-31431-broad
+make e2e-multi CASE=cve-2026-31431 VM_COUNT=2 KEEP_VMS=0
 ```
 
-`make e2e` boots a fresh VM, runs the signed-upatch proof, verifies the TPM evidence, and
-exits non-zero if any assertion fails. A passing run writes evidence to `results/`.
+`make e2e` boots a fresh VM, runs the selected signed-upatch proof, verifies the
+TPM evidence, and exits non-zero if any assertion fails. A passing run writes
+evidence to `results/`. `make cases` lists the selectable cases.

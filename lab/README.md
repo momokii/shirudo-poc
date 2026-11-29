@@ -43,3 +43,5 @@ Recent records:
   sequence-diagram parse error and full Mermaid validation.
 - [`2026-11-29-case-catalog.md`](2026-11-29-case-catalog.md) — selectable CVE
   cases, full-E2E vs catalog-only, and the broad-AF_ALG result.
+- [`2026-11-29-docs-usage-audit.md`](2026-11-29-docs-usage-audit.md) — audit of
+  stale commands/output and the current-version documentation fixes.

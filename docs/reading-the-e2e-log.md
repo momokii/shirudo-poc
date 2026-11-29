@@ -84,7 +84,7 @@ VM.
 |---|---|---|---|
 | **BEFORE** | Reproducer and splice probe as `nobody` | `SAFE` or `BROKEN`; `SPLICE_OK` | The kernel path is reachable; no shield is active |
 | **LOAD** | Signed upatch load | `signed loader accepted`; `measured` | The artifact is authentic and the TPM recorded the load |
-| **AFTER** | The same reproducer and probe | `BLOCKED`; `SPLICE_BLOCKED` | The path is refused while the signed shield is active |
+| **AFTER** | The same reproducer and probe | `BLOCKED`; `SPLICE_BLOCKED` (or `UNSUPPORTED` for the broad case) | The path is refused while the signed shield is active |
 | **UNLOAD** | Signed unload | `measured`; before state; `SPLICE_OK` | The shield is removed and the original behavior is restored |
 
 ## What the words mean
@@ -123,6 +123,10 @@ and refused after. After unload, the state must match the before state exactly.
 `SPLICE_BLOCKED` means the shield did not break ordinary copying. It refused
 only the zero-copy splice. `COPY_BLOCKED` would be too broad and is not accepted
 by this proof.
+
+The alternative `CASE=cve-2026-31431-broad` intentionally expects `UNSUPPORTED`
+instead: its `socket_create` fix removes AF_ALG entirely, so the probe cannot
+create an interface. See [Selectable cases](cases.md).
 
 ## Annotated example
 

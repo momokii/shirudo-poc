@@ -89,7 +89,8 @@ the Docker socket or sensitive host directories into the container.
 - A user in the `docker` group (or equivalent Docker access)
 - Network access for the upstream checkout, apt packages, the bpf-next kernel
   artifact, and the Ubuntu cloud image
-- About 20 GB free disk and 8 GB free RAM for the image, volumes, and VM
+- About 20 GB free disk; 8 GB free RAM for a single VM, 10 GB for two, and 14 GB
+  for three (the harness checks `MemAvailable`; actual QEMU RSS is lower)
 
 Tested on Ubuntu 24.04 with Docker 29.3.1, kernel `7.0.0-43-generic`.
 The host baseline is documented in [`docs/host-baseline.md`](docs/host-baseline.md).
@@ -100,12 +101,21 @@ The host baseline is documented in [`docs/host-baseline.md`](docs/host-baseline.
 make bootstrap   # clone the pinned upstream checkout
 make image       # build the Docker image (~10-20 minutes)
 make up          # start the lab container
-make e2e         # boot a fresh VM and run the complete proof
+make e2e         # boot a fresh VM and run the default proof
+```
+
+Optional, after the first run:
+
+```bash
+make cases                              # list selectable CVE/vuln cases
+make e2e CASE=cve-2026-31431-broad      # broad AF_ALG comparison case
+make e2e-multi VM_COUNT=3 KEEP_VMS=0    # three independent targets; clean after
+make mem-report                         # guest cap vs QEMU RSS vs host memory
 ```
 
 `make e2e` uses a dedicated VM named `poc-e2e`, so it never touches an
 interactive VM. It exits non-zero if any assertion fails and writes evidence to
-`results/`.
+`results/`. `CASE` defaults to `cve-2026-31431`; see [Selectable cases](docs/cases.md).
 
 > **CI:** GitHub Actions runs `make lint`. The E2E test needs `/dev/kvm` and a
 > privileged Docker container, so it is not part of hosted CI. Run `make e2e`
@@ -114,18 +124,24 @@ interactive VM. It exits non-zero if any assertion fails and writes evidence to
 Expected output (key lines; keyring and register values vary):
 
 ```text
-SAFE
-SPLICE_OK
-upatch load: signed loader accepted ...
-upatch load: ... measured ...
-BLOCKED
-SPLICE_BLOCKED
-upatch unload: ... measured ...
-SAFE
-SPLICE_OK
-OK    state: register equals the expected value
-verdict: ok
+experiment: CVE-2026-31431 - ...
+fix under test: precise signed BPF LSM upatch ...
+================ VM: poc-e2e ================
+PHASE 1/4 - BEFORE SHIELD: ...
+before: SAFE - the path was reachable; ...
+SPLICE_OK means the zero-copy splice is allowed
+PHASE 2/4 - LOAD: ...
+load: signed loader accepted
+load: the load was measured into the TPM
+PHASE 3/4 - AFTER LOAD: ...
+BLOCKED means the AF_ALG path was refused
+SPLICE_BLOCKED ...
+PHASE 4/4 - UNLOAD: ...
+unload: SAFE - matches the before state ...
+TPM: verdict ok
+RESULT: before=SAFE | loaded=BLOCKED (probe=SPLICE_BLOCKED) | unloaded=SAFE | tpm=ok
 Shirudo PoC E2E: PASS
+result: before=SAFE -> loaded=BLOCKED (probe=SPLICE_BLOCKED) -> unloaded=SAFE -> tpm=ok
 ```
 
 ## Interactive lab

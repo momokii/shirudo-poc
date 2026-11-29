@@ -15,7 +15,11 @@ and cleanup.
 | `make vm-reset` | Delete and recreate a VM |
 | `make vm-list` | List VMs and whether QEMU is running |
 | `make shell` | Open an interactive shell in a running VM |
-| `make e2e` | Run the complete proof on a fresh `poc-e2e` VM |
+| `make e2e` | Run the complete proof on a fresh `poc-e2e` VM; `CASE=<id>` selects a full case |
+| `make e2e-multi` | Run the same proof on independent targets; `VM_COUNT`, `KEEP_VMS` |
+| `make cases` | List selectable CVE/vuln cases and status |
+| `make case-info` | Show one case: `CASE=<id>` |
+| `make mem-report` | Show host memory, guest cap, and QEMU RSS |
 | `make lint` | Shell syntax and repository checks |
 | `make clean` | Remove container, volume, image, results; needs `CONFIRM=1` |
 | `make distclean` | Also remove `src/`; needs `CONFIRM=1` |

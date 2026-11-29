@@ -47,8 +47,10 @@ left a stale PASS file.
 
 1. removes `results/multi-summary.txt` and `results/multi/*` **before** the
    preflight and before booting any VM;
-2. checks `MemAvailable` and requires about **5 GB per VM + 2 GB reserve**
-   (12 GB for two VMs, 17 GB for three);
+2. checks `MemAvailable` and originally required **5 GB per VM + 2 GB reserve**
+   (12 GB for two VMs, 17 GB for three); the later measurement reduced the
+   default to **4 GB + 2 GB** (10 GB for two, 14 GB for three), see
+   [Memory policy](../docs/memory-policy.md);
 3. refuses with a clear message instead of booting into memory pressure.
 
 The 5 GB figure was deliberately above the 4 GB guest size to cover QEMU

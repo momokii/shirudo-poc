@@ -36,6 +36,8 @@ reproducible, safe, and honest about what it proves.
 ```bash
 make lint
 make e2e
+make e2e CASE=cve-2026-31431-broad
+make e2e-multi CASE=cve-2026-31431 VM_COUNT=2 KEEP_VMS=0
 ```
 
 5. Report the exact commands and their output. A passing E2E writes
@@ -49,12 +51,14 @@ To add a new CVE or shield:
    `src/shirudo/upatches/kernel-cve/sources/`; do not invent an exploit.
 2. Add the asset to the lab image or build it in the E2E script.
 3. Run the attack path as an unprivileged user where possible.
-4. Add assertions to `scripts/e2e.sh` for the before, loaded, and unloaded
-   states.
-5. Add the expected output and limitations to `docs/verification.md`.
-6. Update the lab record in `lab/` with actual output, not a summary from
+4. Add a row to `cases/cases.tsv` and the full-E2E details to
+   `scripts/case-config.sh`; see [Selectable cases](cases.md).
+5. Add assertions for the before, loaded, and unloaded states.
+6. Add the expected output and limitations to `docs/verification.md` and
+   `examples/expected-output.md`.
+7. Update the lab record in `lab/` with actual output, not a summary from
    memory.
-7. Verify the TPM evidence for the exact event sequence you ran.
+8. Verify the TPM evidence for the exact event sequence you ran.
 
 If the new proof requires a registry or tree, keep it in a separate script and
 document the additional services. Do not make the first proof depend on the

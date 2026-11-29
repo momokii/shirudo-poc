@@ -67,7 +67,7 @@ the security page keeps it outside the lab boundary.
 
 A three-VM run under memory pressure lost the canary VM and left an older
 two-VM `multi-summary.txt` visible. The harness now clears the summary/evidence
-before the preflight and requires about 5 GB per VM plus a 2 GB reserve. The
+before the preflight and requires about 4 GB per VM plus a 2 GB reserve. The
 failure and fix are recorded in
 [`2026-11-29-multi-vm-resource-failure.md`](2026-11-29-multi-vm-resource-failure.md).
 

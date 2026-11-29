@@ -44,15 +44,32 @@ turns both into `BLOCKED` and `SPLICE_BLOCKED`.
 
 ## Why does it print UNSUPPORTED?
 
-A fresh VM boots with `crypto.af_alg_restrict=1`, so an unprivileged user cannot
-open the AF_ALG interface. Set it to `0` as root inside the test guest:
+There are two common reasons:
+
+1. A fresh VM boots with `crypto.af_alg_restrict=1`, so an unprivileged user
+   cannot open the AF_ALG interface. The E2E script sets it to `0`
+   automatically; for a manual run, do it as root inside the guest:
+
+   ```bash
+   sysctl -w crypto.af_alg_restrict=0
+   ```
+
+2. You selected `CASE=cve-2026-31431-broad`. That case loads a broad
+   `socket_create` fix that removes AF_ALG entirely, so the probe cannot create
+   an interface. `UNSUPPORTED` is the expected result for that case, not a
+   failure. See [Selectable cases](cases.md).
+
+## How do I choose another CVE or vulnerability case?
 
 ```bash
-sysctl -w crypto.af_alg_restrict=0
+make cases                                  # list
+make case-info CASE=cve-2026-31431-broad    # details
+make e2e CASE=cve-2026-31431-broad          # full E2E
 ```
 
-The E2E script does this automatically. This is a test-VM setting, not a Shirudo
-change.
+Only `full-e2e` cases can be selected; detector, Java, and sandbox entries are
+`catalog-only` because they do not have a deterministic kernel reproducer in
+this lab. See [Selectable cases](cases.md).
 
 ## Why run the reproducer as nobody?
 
@@ -208,6 +225,8 @@ tree, labels, rollout, and monitoring. The kernel and TPM enforce the result
 
 - [Shirudo explained simply](explained-simply.md)
 - [Glossary](glossary.md)
+- [Reading the E2E log](reading-the-e2e-log.md)
+- [Selectable cases](cases.md)
 - [Verification](verification.md)
 - [Architecture](architecture.md)
 - [Operations](operations.md)
