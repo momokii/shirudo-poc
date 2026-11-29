@@ -41,7 +41,20 @@ docker exec "$CONTAINER" bash -lc 'rm -f /results/multi-summary.txt /results/mul
 # by a previous e2e-multi run still consume RAM and make the next run refuse
 # to start, even though this run would reset them a few lines later.
 MULTI_LINES=()
-for vm in "${VM_NAMES[@]}"; do
+CLEAN_VMS=("${VM_NAMES[@]}")
+if [[ -z "${E2E_VM_NAMES:-}" ]]; then
+	# A previous run with a larger VM_COUNT leaves extra poc-fleet-* names.
+	# In default-name mode, sweep them too so they cannot hold RAM or fail
+	# the next preflight. Explicit E2E_VM_NAMES only touches the named VMs.
+	while IFS= read -r existing; do
+		[[ -n "$existing" ]] && CLEAN_VMS+=("$existing")
+	done < <(docker exec "$CONTAINER" bash -lc \
+		'find /workspace/shirudo/build/test-vm/vms -maxdepth 1 -type d -name "poc-fleet-*" -printf "%f\n" 2>/dev/null' || true)
+fi
+seen=" "
+for vm in "${CLEAN_VMS[@]}"; do
+	[[ "$seen" == *" $vm "* ]] && continue
+	seen+="$vm "
 	VM_NAME="$vm"
 	log "resetting fleet VM $VM_NAME"
 	vm_clean
@@ -84,7 +97,7 @@ printf '\n'
 	printf 'upstream: %s\n' "$(upstream_head)"
 	printf 'vm_count: %s\n' "${#VM_NAMES[@]}"
 	printf 'payload: %s\n' "$PAYLOAD"
-	printf 'case: %s (%s, %s)\n' "$CASE" "$CASE_CVE" "$CASE_KIND"
+	printf 'case: %s (%s, %s, %s)\n' "$CASE" "$CASE_CVE" "$CASE_KIND" "$CASE_STATUS"
 	printf 'experiment: %s\n' "$CASE_EXPERIMENT"
 	printf 'fix: %s\n' "$CASE_FIX"
 	printf 'meaning: before=path reachable; loaded=attack denied; unloaded=path restored\n'

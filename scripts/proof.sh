@@ -79,7 +79,7 @@ proof_vm() {
 	log "================ VM: $vm ================"
 	log_blank
 	vm_log "target: independent VM with its own boot, kernel, vTPM, and TPM evidence"
-	vm_log "case: $CASE ($CASE_CVE, $CASE_KIND)"
+	vm_log "case: $CASE ($CASE_CVE, $CASE_KIND, $CASE_STATUS)"
 	vm_log "experiment: $CASE_EXPERIMENT"
 	vm_log "what we try: before the shield, run the unprivileged reproducer and probe; the path should be reachable (SAFE/BROKEN and SPLICE_OK)"
 	vm_log "fix under test: $CASE_FIX"
@@ -169,7 +169,7 @@ proof_vm() {
 	PROOF_AFTER_STATE="BLOCKED"
 	PROOF_UNLOAD_STATE="$after_unload_state"
 	PROOF_TPM="ok"
-	PROOF_AFTER_PROBE="$after_probe"
+	PROOF_AFTER_PROBE="$EXPECT_AFTER_PROBE"
 	log_blank
 	vm_log "RESULT: before=$before_state | loaded=BLOCKED (probe=$EXPECT_AFTER_PROBE) | unloaded=$after_unload_state | tpm=ok"
 	log "================ VM: $vm proof PASS ================"

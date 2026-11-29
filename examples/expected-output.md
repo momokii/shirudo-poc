@@ -22,7 +22,7 @@ cve-2025-71093               CVE-2025-71093     detector       catalog-only  cve
 ## `make e2e`
 
 ```text
-[poc] case: cve-2026-31431 (CVE-2026-31431, mitigation)
+[poc] case: cve-2026-31431 (CVE-2026-31431, mitigation, full-e2e)
 [poc] experiment: CVE-2026-31431 - the failed-decrypt write-back is reachable only when foreign page-cache pages are aliased into an AF_ALG socket by a zero-copy splice
 [poc] fix under test: precise signed BPF LSM upatch cve-2026-31431-alg-splice-block refuses AF_ALG MSG_SPLICE_PAGES; ordinary copying sendmsg stays allowed
 
@@ -51,7 +51,7 @@ cve-2025-71093               CVE-2025-71093     detector       catalog-only  cve
 [poc] ================ VM: poc-e2e proof PASS ================
 
 Shirudo PoC E2E: PASS
-case: cve-2026-31431 (CVE-2026-31431, mitigation)
+case: cve-2026-31431 (CVE-2026-31431, mitigation, full-e2e)
 result: before=SAFE -> loaded=BLOCKED (probe=SPLICE_BLOCKED) -> unloaded=SAFE -> tpm=ok
 meaning: before=path reachable; loaded=attack denied; unloaded=path restored
 attestation: verdict ok
@@ -63,7 +63,7 @@ The broad case loads `cve-2026-31431-af-alg-block`, which refuses every AF_ALG
 socket. Its expected result is intentionally different:
 
 ```text
-case: cve-2026-31431-broad (CVE-2026-31431, mitigation)
+case: cve-2026-31431-broad (CVE-2026-31431, mitigation, full-e2e)
 result: before=SAFE -> loaded=BLOCKED (probe=UNSUPPORTED) -> unloaded=SAFE -> tpm=ok
 ```
 
@@ -75,7 +75,7 @@ broad fix removed it. The precise case expects `SPLICE_BLOCKED` instead.
 ```text
 Shirudo PoC multi-VM E2E: PASS
 vm_count: 3
-case: cve-2026-31431 (CVE-2026-31431, mitigation)
+case: cve-2026-31431 (CVE-2026-31431, mitigation, full-e2e)
 meaning: before=path reachable; loaded=attack denied; unloaded=path restored
 vm: poc-fleet-canary result: before=SAFE -> loaded=BLOCKED (probe=SPLICE_BLOCKED) -> unloaded=SAFE -> tpm=ok
 vm: poc-fleet-prod-1 result: before=SAFE -> loaded=BLOCKED (probe=SPLICE_BLOCKED) -> unloaded=SAFE -> tpm=ok

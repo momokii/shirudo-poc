@@ -45,3 +45,6 @@ Recent records:
   cases, full-E2E vs catalog-only, and the broad-AF_ALG result.
 - [`2026-11-29-docs-usage-audit.md`](2026-11-29-docs-usage-audit.md) — audit of
   stale commands/output and the current-version documentation fixes.
+- [`2026-11-29-fleet-cleanup-sweep.md`](2026-11-29-fleet-cleanup-sweep.md) —
+  leftover `poc-fleet-*` VMs from a larger run and the cleanup-before-preflight
+  sweep.

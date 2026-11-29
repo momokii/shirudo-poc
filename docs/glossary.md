@@ -137,6 +137,13 @@ corruption. The upstream test accepts `SAFE` or `BROKEN` as "path reachable".
 **`SPLICE_BLOCKED`** — The precise probe was refused, while the ordinary copying
 `sendmsg` path still worked.
 
+**`COPY_BLOCKED`** — Even the ordinary copying `sendmsg` was refused; that is too
+broad for the precise case.
+
+**`UNSUPPORTED`** — The probe could not create an AF_ALG interface. This can be
+the test-VM sysctl or the expected result of the broad
+`cve-2026-31431-broad` case; it is not a silent failure.
+
 ## Documentation markers
 
 **`[docs]`** — A claim from the official Shirudo documentation.

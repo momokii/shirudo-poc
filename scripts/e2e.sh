@@ -35,7 +35,7 @@ printf '\n'
 	printf 'Shirudo PoC E2E: PASS\n'
 	printf 'date: %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 	printf 'vm: %s\n' "$VM_NAME"
-	printf 'case: %s (%s, %s)\n' "$CASE" "$CASE_CVE" "$CASE_KIND"
+	printf 'case: %s (%s, %s, %s)\n' "$CASE" "$CASE_CVE" "$CASE_KIND" "$CASE_STATUS"
 	printf 'experiment: %s\n' "$CASE_EXPERIMENT"
 	printf 'fix: %s\n' "$CASE_FIX"
 	printf 'result: before=%s -> loaded=%s (probe=%s) -> unloaded=%s -> tpm=%s\n' \
