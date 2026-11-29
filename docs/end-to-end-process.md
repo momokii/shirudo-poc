@@ -126,8 +126,9 @@ your key, and does not push to your targets `[docs]`. The operator host is
 
 ### Enforcement: kernel + TPM
 
-The target does not "decide" to trust an upatch. The kernel verifies the signed
-loader against the sealed keyring, and the TPM records the change `[docs]`. The
+The target does not "decide" to trust an upatch. For a BPF upatch the kernel
+verifies the signed loader against the sealed keyring; for a Java agent upatch
+the target verifies the jar in userspace. The TPM records the change `[docs]`. The
 target is agentless and has no listening socket `[docs]`.
 
 ## 4. The operator host is yours

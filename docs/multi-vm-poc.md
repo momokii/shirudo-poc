@@ -22,8 +22,10 @@ flowchart LR
 ```
 
 Each VM has its own QEMU process, disk, vTPM state, boot, kernel, and
-`shirudo init` instance. The artifact is built and signed **once**; the proof is
-run **per VM**; each VM's TPM evidence is verified separately.
+`shirudo init` instance `[repo]`. The artifact is built and signed **once**; the
+proof is run **per VM**; each VM's TPM evidence is verified separately `[repo]`.
+Production gives every target its own TPM state; a cloned vTPM must receive
+fresh state, never a copy of another target's TPM `[docs]`.
 
 ## Run it
 
@@ -41,12 +43,20 @@ make e2e-multi E2E_VM_NAMES="poc-fleet-canary poc-fleet-prod-1 poc-fleet-prod-2"
 make e2e-multi KEEP_VMS=0
 ```
 
+If the preflight refuses, it is protecting the run: a previous 3-VM attempt
+under memory pressure lost a VM and left a stale PASS summary. The current
+harness clears old summary/evidence before any work, so a refused or failed run
+cannot display an earlier success.
+
 With the default names, the target uses its own fleet names and does not touch
 `poc`, `quickstart`, or `poc-e2e`. It resets any VM whose name it is about to
 reuse, including a hand-created VM that happens to use a fleet name.
 
 Resource use `[inference]`: each test VM is configured with 4 vCPUs and 4 GB.
-Two VMs need about 8 GB; three need about 12 GB. Stop unused lab VMs first:
+The harness refuses to start unless the host has about **5 GB per VM plus a
+2 GB reserve** available: 12 GB for two VMs, 17 GB for three. The test VM itself
+is configured at 4 GB; the extra covers QEMU overhead. Stop unused lab VMs
+first:
 
 ```bash
 docker exec -e VM_NAME=poc-e2e shirudo-poc bash -lc \
@@ -58,7 +68,8 @@ docker exec -e VM_NAME=poc-e2e shirudo-poc bash -lc \
 For **each** VM, in order:
 
 1. The VM boots fresh with its own vTPM.
-2. `crypto.af_alg_restrict=0` is set for the demo.
+2. `crypto.af_alg_restrict=0` is set for the demo. This is a **test-only**
+   weakening; never disable that restriction in production `[inference]`.
 3. The unprivileged reproducer is `SAFE` or `BROKEN` before the shield.
 4. The splice probe returns `SPLICE_OK`.
 5. The signed loader is accepted and the load is measured.
@@ -141,6 +152,24 @@ These are planned, not implemented `[inference]`:
 3. Add a negative case: a VM with a stale/unloaded state must fail verification.
 4. Add a second architecture or a second kernel build.
 5. Automate the summary as a CI job on a self-hosted KVM runner.
+
+## Official background
+
+The lab follows these product rules:
+
+- Every target has its own TPM and evidence; the operator keeps no fleet state
+  and has no push channel
+  ([Scalability](https://docs.shirudo.dev/operate/plan/scalability.html)).
+- A target is provisioned and tested against the deployment checklist
+  ([Deployment checklist](https://docs.shirudo.dev/operate/deploy/deployment-checklist.html)).
+- Evidence is verified offline with the expected AK, PCR binding, and state
+  ([Attest](https://docs.shirudo.dev/operate/run/attest.html)).
+- The target platform requirements include TPM 2.0 and the bpf-next kernel
+  ([System requirements](https://docs.shirudo.dev/operate/plan/system-requirements.html)).
+
+The multi-VM harness itself is a lab tool, not a Shirudo command `[inference]`.
+It deliberately uses a direct file copy instead of an OCI registry; the
+production delivery path is outside this proof `[inference]`.
 
 ## Related
 

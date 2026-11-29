@@ -29,4 +29,9 @@ Recent records:
 - [`2026-11-28-public-clone-verification.md`](2026-11-28-public-clone-verification.md)
   — fresh-clone verification.
 - [`2026-11-28-multi-vm-e2e.md`](2026-11-28-multi-vm-e2e.md) — the same upatch
-  on two independent VMs with separate TPM evidence.
+  on independent VMs with separate TPM evidence.
+- [`2026-11-29-multi-vm-resource-failure.md`](2026-11-29-multi-vm-resource-failure.md)
+  — a three-VM run that hit memory pressure, the stale-summary risk, and the
+  preflight/cleanup fix.
+- [`2026-11-29-source-audit.md`](2026-11-29-source-audit.md) — the official-source
+  audit, including the Java upatch correction.

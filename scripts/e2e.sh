@@ -16,6 +16,11 @@ ensure_checkout
 ensure_container
 container_running || die "container $CONTAINER is not running; run 'make up'"
 
+# Remove a previous PASS summary before any new work, so a failed run can
+# never leave an old success file looking current.
+docker exec "$CONTAINER" bash -lc \
+	'rm -f /results/e2e-summary.txt /results/e2e-ev.json /results/e2e-predict.txt /results/e2e-verify.txt /results/e2e-payload.txt'
+
 log "resetting E2E VM $VM_NAME"
 vm_clean
 vm_boot

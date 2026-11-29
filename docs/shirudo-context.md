@@ -36,7 +36,7 @@ Shirudo therefore provides two things at once:
 
 | Term | Meaning |
 |---|---|
-| **upatch** | A signed BPF unit: a loader plus payload programs, maps, attach metadata, and optional decoders `[docs]`. |
+| **upatch** | A signed container: a BPF upatch carries a loader, payload programs, maps, attach metadata, and optional decoders; a Java upatch carries a jar and no loader `[docs]`. |
 | **operator** | The host with the private signing key. It builds, signs, publishes, and verifies TPM evidence offline; it keeps no target inventory `[docs]`. |
 | **target** | A Linux machine with TPM 2.0 that runs the Shirudo binary from an authenticated image, enforces signatures, and measures its BPF state `[docs]`. |
 | **signed loader** | A small `BPF_PROG_TYPE_SYSCALL` program that performs the load in kernel context. Signing the loader covers the instructions and payload data the kernel verifies `[docs]`. |
@@ -67,7 +67,7 @@ These are statements from the project `[docs]`:
   was not tampered with; it does not judge whether the program mitigates the bug.
 - It does not run an LLM or perform inference on the target. The agentic work is
   outside the product, where engineers or agents author upatches.
-- It does not ship an attack-signature database. Each upatch is a program, not a
+- It does not ship an attack-signature database. Each upatch carries code, not a
   pattern.
 - It does not run a daemon or listening socket. Every target operation is a
   one-shot CLI command or a timer.

@@ -56,8 +56,9 @@ authenticated image, enforces signatures, and measures its BPF state `[docs]`.
 **TPM 2.0** — A discrete or firmware/software security chip that can hold
 measurements and sign quotes. The lab uses the software emulator `swtpm`.
 
-**upatch** — A signed BPF unit: a loader plus payload programs, maps, attach
-metadata, and optional decoders `[docs]`. The name is short for
+**upatch** — A signed container. A BPF upatch carries a loader, payload
+programs, maps, attach metadata, and optional decoders; a Java agent upatch
+carries a jar and no loader `[docs]`. The name is short for
 "micropatch"/"µpatch".
 
 **upatch tree** — A signed, ordered set of operations with selectors that decide

@@ -14,9 +14,10 @@ used for and where it stops, see
 The Linux kernel can run small programs that userspace hands it at run time,
 without a kernel module and without a reboot. This mechanism is **BPF** (often
 called eBPF, for extended Berkeley Packet Filter; the official docs call it
-BPF). Shirudo uses it twice: its own enforcement is a set of BPF
-programs, and every upatch is one `[docs]`. A **TPM** is a separate security
-chip that records measurements in append-only registers and signs evidence about
+BPF). Shirudo uses it twice: its own enforcement is a set of BPF programs, and
+every **BPF upatch** is one. A **Java agent upatch** is the exception: it carries
+a signed `.jar` and no loader `[docs]`. A **TPM** is a separate security chip
+that records measurements in append-only registers and signs evidence about
 them. Shirudo uses the TPM to record every change to the loaded BPF set and to
 let an operator verify that record offline `[docs]`. The **boot chain** ties the
 two together: Secure Boot and a UKI authenticate the kernel and initrd, the
@@ -149,22 +150,28 @@ them with libbpf, attaches each program to its hook, and pins every link under
 runs no daemon that could hold descriptors instead, so the pins are what keep
 enforcement attached after init exits `[docs]`.
 
-A upatch carries a **signed loader**: a `BPF_PROG_TYPE_SYSCALL` program whose
-instructions make the `bpf()` calls that create maps and load payload programs.
-The builder signs `loader_insns || data` with ML-DSA-87 as a detached CMS
-signature; the payload programs' instructions are part of that signed data
+A **BPF upatch** carries a **signed loader**: a `BPF_PROG_TYPE_SYSCALL` program
+whose instructions make the `bpf()` calls that create maps and load payload
+programs. The builder signs `loader_insns || data` with ML-DSA-87 as a detached
+CMS signature; the payload programs' instructions are part of that signed data
 `[docs]`. The kernel verifies the signature on the loader, then the loader's
 nested calls reach `bpf()` with the kernel flag set and are allowed `[docs]`.
 The resulting links are pinned under
 `/run/shirudo/bpffs/upatches/<name>/` `[docs]`.
 
+A **Java agent upatch** never takes that path. It carries a jar with a
+`Premain-Class`, and the target verifies its signature in userspace rather than
+the kernel; the kernel never sees the payload `[docs]`. It is loaded and
+unloaded by signed artifacts, measured into the register, and restored at boot
+`[docs]`. The rest of this section describes the BPF path used by the lab.
+
 ## 3. TPM 2.0
 
 ### What a TPM is
 
-A TPM is a separate security chip. It keeps keys and registers in shielded
-memory that only its own commands can reach, and it never releases a private key
-it holds `[docs]`. A **vTPM** is a virtual TPM presented to a VM. The lab uses `swtpm`, a software
+A TPM is a security component: a discrete chip, a firmware TPM, or a virtual
+TPM `[inference]`. It keeps keys and registers in shielded memory that only its
+own commands can reach, and it never releases a private key it holds `[docs]`. A **vTPM** is a virtual TPM presented to a VM. The lab uses `swtpm`, a software
 TPM, as that vTPM `[repo]`. A vTPM's guarantees depend on the hypervisor and the
 host that runs it `[inference]`.
 
@@ -356,5 +363,7 @@ application's behaviour `[docs]`.
 - [Boot process and measured boot](https://docs.shirudo.dev/concepts/background/boot.html)
 - [dm-verity](https://docs.shirudo.dev/concepts/background/dm-verity.html)
 - [OCI registries](https://docs.shirudo.dev/concepts/background/oci.html)
+- [Java agent upatches](https://docs.shirudo.dev/upatches/write/java-agents.html)
+- [upatch format](https://docs.shirudo.dev/reference/formats/upatch-format.html)
 - [Signed loader path](https://docs.shirudo.dev/internals/signed-loader.html)
 - [Use cases and security boundaries](use-cases-and-security-boundaries.md)

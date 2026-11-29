@@ -242,6 +242,12 @@ test `bpm push`/`bpm install`, an OCI registry, a canary traffic splitter, a
 physical TPM, a production UKI, or fleet scale. See
 [Multi-VM E2E lab](multi-vm-poc.md).
 
+Official background for the lab's assumptions:
+[Scalability](https://docs.shirudo.dev/operate/plan/scalability.html) (one
+operator, many targets, no fleet state), [Attest](https://docs.shirudo.dev/operate/run/attest.html)
+(offline evidence verification), and the
+[deployment checklist](https://docs.shirudo.dev/operate/deploy/deployment-checklist.html).
+
 ## What is not proven
 
 - A production UKI, a physical TPM, or a production kernel.

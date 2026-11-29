@@ -67,7 +67,7 @@ a target `[docs]`.
 
 | Artifact | Produced by | Purpose |
 |---|---|---|
-| `.upatch` | `shirudo build` | A signed loader plus payload, maps, attach metadata, decoders |
+| `.upatch` | `shirudo build` | A signed container: BPF carries a loader plus payload; Java carries a jar |
 | Unload directive | `shirudo build --unload` | Signed artifact that removes one payload |
 | `.bee` package | `shirudo bpm build` | Versioned package with upatch, unload directive, README, certificate, build record |
 | Signed index | `shirudo bpm push` | Registry index that targets verify |
@@ -175,7 +175,7 @@ These are common misconceptions, not shipped pieces `[docs]`:
 
 - **No LLM or inference on the target.** The agentic work is on the operator
   side; see [Authoring with an agent](agent-authoring.md).
-- **No attack-signature database.** Each upatch is a program, not a pattern.
+- **No attack-signature database.** Each upatch carries code, not a pattern.
 - **No daemon or listening socket.** Every operation is a one-shot command.
 - **No fleet manager or push transport.** Targets pull from a registry.
 - **No per-application sidecar.** Shirudo is a target-level kernel and boot

@@ -65,9 +65,10 @@ flowchart LR
 ```
 
 The private key never reaches the target. The target holds only public
-certificates and enforces the signature in the kernel `[docs]`. The upatch is a
-signed loader plus payload; signing the loader covers the instructions the
-kernel actually verifies `[docs]`.
+certificates and enforces the signature in the kernel for a BPF upatch `[docs]`.
+A BPF upatch is a signed loader plus payload; signing the loader covers the
+instructions the kernel actually verifies. A Java agent upatch is different: it
+carries a jar, and the target verifies its signature in userspace `[docs]`.
 
 The repository is untrusted in a production design: it can withhold or replay
 packages, but cannot forge them `[docs]`. This lab uses a local file/9p share

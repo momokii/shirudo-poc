@@ -8,8 +8,10 @@ E2E_VM_NAME ?= poc-e2e
 VM_COUNT ?= 2
 E2E_VM_NAMES ?=
 KEEP_VMS ?= 1
+MEM_PER_VM_GB ?= 5
+MEM_RESERVE_GB ?= 2
 
-export IMAGE CONTAINER VM_NAME E2E_VM_NAME VM_COUNT E2E_VM_NAMES KEEP_VMS
+export IMAGE CONTAINER VM_NAME E2E_VM_NAME VM_COUNT E2E_VM_NAMES KEEP_VMS MEM_PER_VM_GB MEM_RESERVE_GB
 
 .PHONY: help bootstrap image up down vm vm-reset vm-list shell e2e e2e-multi test lint clean distclean
 
@@ -33,7 +35,8 @@ help:
 	  '  make distclean   Also remove src/ (CONFIRM=1)' \
 	  '' \
 	  'Variables: VM_NAME=$(VM_NAME) E2E_VM_NAME=$(E2E_VM_NAME)' \
-	  '           VM_COUNT=$(VM_COUNT) E2E_VM_NAMES="$(E2E_VM_NAMES)" KEEP_VMS=$(KEEP_VMS)'
+	  '           VM_COUNT=$(VM_COUNT) E2E_VM_NAMES="$(E2E_VM_NAMES)" KEEP_VMS=$(KEEP_VMS)' \
+	  '           MEM_PER_VM_GB=$(MEM_PER_VM_GB) MEM_RESERVE_GB=$(MEM_RESERVE_GB)'
 
 bootstrap:
 	@scripts/bootstrap.sh
@@ -63,7 +66,8 @@ e2e: bootstrap image up
 	@E2E_VM_NAME="$(E2E_VM_NAME)" scripts/e2e.sh
 
 e2e-multi: bootstrap image up
-	@VM_COUNT="$(VM_COUNT)" E2E_VM_NAMES="$(E2E_VM_NAMES)" KEEP_VMS="$(KEEP_VMS)" scripts/e2e-multi.sh
+	@VM_COUNT="$(VM_COUNT)" E2E_VM_NAMES="$(E2E_VM_NAMES)" KEEP_VMS="$(KEEP_VMS)" \
+		MEM_PER_VM_GB="$(MEM_PER_VM_GB)" MEM_RESERVE_GB="$(MEM_RESERVE_GB)" scripts/e2e-multi.sh
 
 test: e2e
 

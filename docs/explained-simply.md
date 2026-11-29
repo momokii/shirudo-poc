@@ -26,9 +26,11 @@ update is still being rolled out `[docs]`.
 
 ### 1. A small patch, not a new kernel
 
-The unit is called an **upatch**. It is a small BPF program plus a loader and
-some metadata, packed and signed `[docs]`. You can think of it as a signed
-parcel:
+The unit is called an **upatch**. In the lab it is a small BPF program plus a
+loader and some metadata, packed and signed `[docs]`. Shirudo also supports Java
+agent upatches, which carry a jar and no loader; they are signed and measured
+too `[docs]`. This guide describes the BPF path. You can think of an upatch as
+a signed parcel:
 
 - the **operator** writes the program and signs it;
 - the **target** receives it and checks the signature;

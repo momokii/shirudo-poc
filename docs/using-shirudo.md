@@ -127,8 +127,9 @@ Delivery is **pull-based** `[docs]`:
    signed upatch tree.
 2. The target's timers fetch the index/tree and verify signatures against the
    certificates in its signed config image.
-3. The target loads matching upatches; the kernel verifies the signed loader and
-   the TPM records the change.
+3. The target loads matching upatches. For a BPF upatch the kernel verifies the
+   signed loader; for a Java agent upatch the target verifies the jar's
+   signature in userspace. The TPM records the change `[docs]`.
 4. There is no push channel, no SSH integration, and no fleet state on the
    operator `[docs]`.
 

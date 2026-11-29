@@ -80,7 +80,7 @@ It is also **not** a substitute for these `[docs]`:
 | Not this | Why |
 |---|---|
 | Attack detection / EDR / antivirus | It does not judge what a upatch does; a signature proves origin, not correctness |
-| Signature database | There is no pattern database; each upatch is a program |
+| Signature database | There is no pattern database; each upatch carries code |
 | Vulnerability scanner / inventory | It does not know which hosts run which vulnerable packages |
 | Kernel update or kernel hardening | It covers the gap; the kernel still needs the real fix |
 | Fleet manager / control plane | The target is agentless; delivery is pull-based |

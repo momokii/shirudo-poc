@@ -18,6 +18,7 @@ if [[ -n "${E2E_VM_NAMES:-}" ]]; then
 else
 	count="${VM_COUNT:-2}"
 	[[ "$count" =~ ^[0-9]+$ ]] || die "VM_COUNT must be an integer"
+	count=$((10#$count))
 	((count >= 2)) || die "VM_COUNT must be at least 2 for a multi-VM proof"
 	VM_NAMES=("poc-fleet-canary")
 	for ((i = 1; i < count; i++)); do
@@ -32,6 +33,22 @@ for vm in "${VM_NAMES[@]}"; do
 	[[ "$seen" != *" $vm "* ]] || die "duplicate VM name: $vm"
 	seen+="$vm "
 done
+
+# A failed or refused run must not leave a stale PASS summary or old evidence.
+docker exec "$CONTAINER" bash -lc 'rm -f /results/multi-summary.txt /results/multi/*'
+
+per_vm_gb="${MEM_PER_VM_GB:-5}"
+reserve_gb="${MEM_RESERVE_GB:-2}"
+[[ "$per_vm_gb" =~ ^[0-9]+$ ]] || die "MEM_PER_VM_GB must be an integer"
+[[ "$reserve_gb" =~ ^[0-9]+$ ]] || die "MEM_RESERVE_GB must be an integer"
+((per_vm_gb >= 1)) || die "MEM_PER_VM_GB must be at least 1"
+mem_available_kb="$(awk '/^MemAvailable:/ {print $2}' /proc/meminfo)"
+mem_available_gb=$((mem_available_kb / 1024 / 1024))
+need_gb=$(( ${#VM_NAMES[@]} * per_vm_gb + reserve_gb ))
+if ((mem_available_gb < need_gb)); then
+	die "need about ${need_gb}G available for ${#VM_NAMES[@]} VMs (${per_vm_gb}G each + ${reserve_gb}G reserve), but only ${mem_available_gb}G is available; stop unused VMs or lower MEM_PER_VM_GB/MEM_RESERVE_GB only if you know the overhead"
+fi
+log "memory preflight: ${mem_available_gb}G available, ${need_gb}G required"
 
 mkdir -p "$RESULTS_DIR/multi"
 log "multi-VM targets: ${VM_NAMES[*]}"
