@@ -179,14 +179,14 @@ sequenceDiagram
     participant P as TPM
 
     U->>O: source, docs, kernel patches, license
-    O->>O: install operator package; create keys
+    O->>O: install operator package, create keys
     O->>O: build runtime/config images and UKI inputs
     O->>R: publish signed packages, index, tree
     T->>T: boot signed UKI + initrd
     T->>T: shirudo init: enroll, seal, bind register
     T->>R: timers pull signed index/tree
     R-->>T: packages and tree operations
-    T->>T: verify signature; load signed loader; attach LSM
+    T->>T: verify signature, load signed loader, attach LSM
     T->>P: extend NV register
     P-->>O: quote + certification
     O->>O: attest predict + verify offline

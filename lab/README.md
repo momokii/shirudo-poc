@@ -39,3 +39,5 @@ Recent records:
   "VM_NAME already has state" error and the `vm_clean` guard.
 - [`2026-11-29-memory-policy.md`](2026-11-29-memory-policy.md) — QEMU lazy
   allocation, guest cap vs RSS, and the 4 GB/VM + 2 GB preflight.
+- [`2026-11-29-mermaid-validation.md`](2026-11-29-mermaid-validation.md) — the
+  sequence-diagram parse error and full Mermaid validation.
