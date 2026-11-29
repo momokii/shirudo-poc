@@ -68,5 +68,5 @@ This matches `TEST_VM_MEMORY=4G` and leaves room for QEMU overhead. The old
 ## Verification
 
 `make e2e-multi VM_COUNT=3 KEEP_VMS=0` passed with the 4/2 policy at
-`2026-11-29T02:23:59Z`; all three `verdict: ok`. The earlier 4/2 attempt failed
+`2026-11-29T02:44:18Z`; all three `verdict: ok`. The earlier 4/2 attempt failed
 only because the canary had an extra load/unload eventlog; a fresh state passed.

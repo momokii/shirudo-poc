@@ -34,6 +34,8 @@ proof_vm "$VM_NAME" "e2e"
 	printf 'Shirudo PoC E2E: PASS\n'
 	printf 'date: %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 	printf 'vm: %s\n' "$VM_NAME"
+	printf 'experiment: CVE-2026-31431 AF_ALG zero-copy splice page-cache corruption\n'
+	printf 'fix: signed BPF LSM %s (denies MSG_SPLICE_PAGES; copying AF_ALG remains)\n' "$UPATCH_NAME"
 	printf 'result: before=%s -> loaded=%s -> unloaded=%s -> tpm=%s\n' \
 		"$PROOF_BEFORE_STATE" "$PROOF_AFTER_STATE" "$PROOF_UNLOAD_STATE" "$PROOF_TPM"
 	printf 'meaning: before=path reachable; loaded=attack denied; unloaded=path restored\n'

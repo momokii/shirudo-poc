@@ -76,6 +76,8 @@ done
 	printf 'upstream: %s\n' "$(upstream_head)"
 	printf 'vm_count: %s\n' "${#VM_NAMES[@]}"
 	printf 'payload: %s\n' "$PAYLOAD"
+	printf 'experiment: CVE-2026-31431 AF_ALG zero-copy splice page-cache corruption\n'
+	printf 'fix: signed BPF LSM %s (one artifact, independent targets)\n' "$UPATCH_NAME"
 	printf 'meaning: before=path reachable; loaded=attack denied; unloaded=path restored\n'
 	for line in "${MULTI_LINES[@]}"; do
 		printf '%s\n' "$line"

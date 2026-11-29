@@ -105,6 +105,26 @@ the foundation is the host's. Shirudo needs a different foundation, so the lab
 boots a small virtual machine with its own kernel. Docker is used as the
 workshop and the place that runs QEMU, not as the target.
 
+## What the experiment tests
+
+This is a **mitigation test**, not a kernel upgrade. The target is
+CVE-2026-31431: a failed `algif_aead` decrypt can write back into page-cache
+pages it does not own when those pages arrive through a zero-copy splice
+`[repo]`. The signed upatch under test refuses that specific
+`MSG_SPLICE_PAGES` path while leaving ordinary copying AF_ALG use working `[repo]`.
+
+In plain terms:
+
+```text
+before:  the vulnerable path is reachable
+loaded:  the signed fix refuses that path
+unload:  the path is reachable again
+```
+
+That is why the log says “before / loaded / unloaded”, not simply “unsafe /
+safe”. The fix is temporary mitigation for a running kernel; the real fix is
+still the kernel update.
+
 ## What this PoC does, step by step
 
 1. **Build the workshop.** A Docker image gets the compiler, OpenSSL, QEMU,

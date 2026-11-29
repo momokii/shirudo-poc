@@ -26,6 +26,33 @@ stateDiagram-v2
 The lab is not testing whether the exploit is "nice". It is testing a
 **transition**: reachable → refused → reachable again.
 
+## The experiment and the fix
+
+The target is **CVE-2026-31431** `[repo]`. An `algif_aead` failed-decrypt path
+writes back into source pages it does not own. The bug is reachable when foreign
+page-cache pages are aliased into an AF_ALG socket by a **zero-copy splice**
+(`MSG_SPLICE_PAGES`); it is not reached by an ordinary copying `sendmsg` `[repo]`.
+
+The fix under test is a **signed BPF LSM upatch**, not a kernel patch `[repo]`:
+
+- it attaches to the `socket_sendmsg` LSM hook;
+- it refuses `MSG_SPLICE_PAGES` on an `AF_ALG` socket;
+- it leaves ordinary copying AF_ALG use working.
+
+That precision is why the probe expects `SPLICE_BLOCKED`, not `COPY_BLOCKED`.
+A broad `socket_create` block would remove AF_ALG entirely and is not the
+mitigation this proof loads `[repo]`.
+
+The experiment is therefore:
+
+1. **Before** — show the vulnerable path is reachable without the fix.
+2. **Load** — apply the signed fix and measure it in the TPM.
+3. **After** — show the same unprivileged attempts are refused.
+4. **Unload** — show the original behavior comes back, with the unload measured.
+
+This is a mitigation test for a running kernel; a fixed kernel update is still
+the real fix.
+
 ## Which VM is which
 
 | Name | What it is |
@@ -100,18 +127,21 @@ A representative single-VM run:
 ```text
 [poc] ================ VM: poc-e2e ================
 [poc] [poc-e2e] target: independent VM with its own boot, kernel, vTPM, and TPM evidence
-[poc] [poc-e2e] goal: show the vulnerable path is open BEFORE, denied WITH the shield, and open again AFTER unload
-[poc] [poc-e2e] PHASE 1/4 - BEFORE SHIELD: the vulnerable kernel path should be reachable
+[poc] [poc-e2e] experiment: CVE-2026-31431 - the failed-decrypt write-back is reachable only when foreign page-cache pages are aliased into an AF_ALG socket by a zero-copy splice
+[poc] [poc-e2e] what we try: before the shield, run the unprivileged reproducer and probe; the path should be reachable (SAFE/BROKEN and SPLICE_OK)
+[poc] [poc-e2e] fix under test: signed BPF LSM upatch cve-2026-31431-alg-splice-block refuses AF_ALG MSG_SPLICE_PAGES; ordinary copying sendmsg stays allowed
+[poc] [poc-e2e] success: with the shield loaded the same attack is BLOCKED; after unload the before state returns; the TPM measures both changes
+[poc] [poc-e2e] PHASE 1/4 - BEFORE SHIELD: establish that the vulnerable kernel path is reachable without the fix
 [poc] ok: [poc-e2e] setup: unprivileged AF_ALG is enabled for this demo
 [poc] [poc-e2e] before: SAFE - the path was reachable; this run did not modify the page cache
 [poc] ok: [poc-e2e] before: SPLICE_OK means the zero-copy splice is allowed
-[poc] [poc-e2e] PHASE 2/4 - LOAD: install the signed shield
+[poc] [poc-e2e] PHASE 2/4 - LOAD: apply the signed fix and record it in the TPM
 [poc] ok: [poc-e2e] load: signed loader accepted
 [poc] ok: [poc-e2e] load: the load was measured into the TPM
-[poc] [poc-e2e] PHASE 3/4 - AFTER LOAD: the same unprivileged attempts must be refused
+[poc] [poc-e2e] PHASE 3/4 - AFTER LOAD: the same unprivileged attempts must be refused by the fix
 [poc] ok: [poc-e2e] after: BLOCKED means the AF_ALG path was refused
 [poc] ok: [poc-e2e] after: SPLICE_BLOCKED means sendmsg works but the splice is refused
-[poc] [poc-e2e] PHASE 4/4 - UNLOAD: remove the shield and restore the original state
+[poc] [poc-e2e] PHASE 4/4 - UNLOAD: remove the fix and prove the original state returns
 [poc] ok: [poc-e2e] unload: the unload was measured into the TPM
 [poc] [poc-e2e] unload: SAFE - matches the before state (SAFE); no residual difference
 [poc] ok: [poc-e2e] unload: SPLICE_OK means the path is open again

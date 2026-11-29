@@ -21,7 +21,9 @@ vm_log() {
 
 build_upatch() {
 	mkdir -p "$RESULTS_DIR/upatch"
-	log "build: signing the CVE upatch once for every target"
+	log "experiment: CVE-2026-31431 - an unprivileged AF_ALG zero-copy splice can make a failed decrypt write into page cache it does not own"
+	log "fix under test: signed BPF LSM upatch that refuses AF_ALG MSG_SPLICE_PAGES while leaving ordinary copying AF_ALG working"
+	log "build: signing the upatch once for every target"
 	docker exec -e UPATCH_NAME="$UPATCH_NAME" "$CONTAINER" bash -lc '
 		cd /workspace/shirudo
 		export PATH="$PWD:$PWD/tools/shirudo-build:$PATH"
@@ -72,9 +74,12 @@ proof_vm() {
 
 	log "================ VM: $vm ================"
 	vm_log "target: independent VM with its own boot, kernel, vTPM, and TPM evidence"
-	vm_log "goal: show the vulnerable path is open BEFORE, denied WITH the shield, and open again AFTER unload"
+	vm_log "experiment: CVE-2026-31431 - the failed-decrypt write-back is reachable only when foreign page-cache pages are aliased into an AF_ALG socket by a zero-copy splice"
+	vm_log "what we try: before the shield, run the unprivileged reproducer and probe; the path should be reachable (SAFE/BROKEN and SPLICE_OK)"
+	vm_log "fix under test: signed BPF LSM upatch $UPATCH_NAME refuses AF_ALG MSG_SPLICE_PAGES; ordinary copying sendmsg stays allowed"
+	vm_log "success: with the shield loaded the same attack is BLOCKED; after unload the before state returns; the TPM measures both changes"
 
-	vm_log "PHASE 1/4 - BEFORE SHIELD: the vulnerable kernel path should be reachable"
+	vm_log "PHASE 1/4 - BEFORE SHIELD: establish that the vulnerable kernel path is reachable without the fix"
 	sysctl_out="$(vm_ssh 'sysctl -w crypto.af_alg_restrict=0')"
 	assert_contains "$sysctl_out" "crypto.af_alg_restrict = 0" "[$vm] setup: unprivileged AF_ALG is enabled for this demo"
 
@@ -95,19 +100,19 @@ proof_vm() {
 	before_probe="$(vm_ssh "su -s /bin/sh nobody -c 'python3 $PROBE'")"
 	assert_contains "$before_probe" "SPLICE_OK" "[$vm] before: SPLICE_OK means the zero-copy splice is allowed"
 
-	vm_log "PHASE 2/4 - LOAD: install the signed shield"
+	vm_log "PHASE 2/4 - LOAD: apply the signed fix and record it in the TPM"
 	load_out="$(vm_ssh "shirudo-runtime upatch load /mnt/shirudo-out/$UPATCH_NAME.upatch")"
 	assert_contains "$load_out" "signed loader accepted" "[$vm] load: signed loader accepted"
 	assert_contains "$load_out" "measured" "[$vm] load: the load was measured into the TPM"
 
-	vm_log "PHASE 3/4 - AFTER LOAD: the same unprivileged attempts must be refused"
+	vm_log "PHASE 3/4 - AFTER LOAD: the same unprivileged attempts must be refused by the fix"
 	after_repro="$(run_nobody "$REPRO")"
 	assert_contains "$after_repro" "BLOCKED" "[$vm] after: BLOCKED means the AF_ALG path was refused"
 
 	after_probe="$(vm_ssh "su -s /bin/sh nobody -c 'python3 $PROBE'")"
 	assert_contains "$after_probe" "SPLICE_BLOCKED" "[$vm] after: SPLICE_BLOCKED means sendmsg works but the splice is refused"
 
-	vm_log "PHASE 4/4 - UNLOAD: remove the shield and restore the original state"
+	vm_log "PHASE 4/4 - UNLOAD: remove the fix and prove the original state returns"
 	unload_out="$(vm_ssh "shirudo-runtime upatch unload /mnt/shirudo-out/$UPATCH_NAME.unload.upatch")"
 	assert_contains "$unload_out" "measured" "[$vm] unload: the unload was measured into the TPM"
 
