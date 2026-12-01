@@ -17,6 +17,8 @@ and cleanup.
 | `make shell` | Open an interactive shell in a running VM |
 | `make e2e` | Run the complete proof on a fresh `poc-e2e` VM; `CASE=<id>` selects a full case |
 | `make e2e-multi` | Run the same proof on independent targets; `VM_COUNT`, `KEEP_VMS` |
+| `make e2e-registry` | Build/push/install through the local OCI registry fixture |
+| `make registry-up` / `registry-down` / `registry-status` | Manage the local registry fixture |
 | `make cases` | List selectable CVE/vuln cases and status |
 | `make case-info` | Show one case: `CASE=<id>` |
 | `make mem-report` | Show host memory, guest cap, and QEMU RSS |

@@ -190,7 +190,7 @@ The `make e2e` lab uses a deliberately small subset:
 | Production component | Lab shortcut |
 |---|---|
 | Operator host | The same container, with a throwaway test key |
-| Registry/index/tree | Direct file copy into a 9p share |
+| Registry/index/tree | Direct file copy into a 9p share; `make e2e-registry` adds a direct OCI tag install |
 | Physical TPM | `swtpm` software TPM |
 | Signed UKI + measured boot | Test initrd and QEMU boot |
 | Target hardware | Disposable QEMU guest |

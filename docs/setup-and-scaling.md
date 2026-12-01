@@ -395,8 +395,11 @@ make e2e-multi CASE=cve-2026-31431-broad VM_COUNT=2
 
 It builds and signs the upatch once, boots each VM with its own vTPM, runs the
 same behavioural assertions on every target, and verifies each target's
-evidence offline. It copies the artifact over a 9p share; it does not use an OCI
-registry or a real traffic splitter. See [Multi-VM E2E lab](multi-vm-poc.md).
+evidence offline. It copies the artifact over a 9p share; it does not use a real
+traffic splitter. A separate `make e2e-registry` proof adds a direct OCI tag
+install from a local registry fixture; signed-index subscription is still
+outside the lab. See [Multi-VM E2E lab](multi-vm-poc.md) and
+[Local OCI registry E2E](registry-e2e.md).
 
 ## 14. References
 

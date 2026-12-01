@@ -48,3 +48,5 @@ Recent records:
 - [`2026-11-29-fleet-cleanup-sweep.md`](2026-11-29-fleet-cleanup-sweep.md) —
   leftover `poc-fleet-*` VMs from a larger run and the cleanup-before-preflight
   sweep.
+- [`2026-12-01-registry-e2e.md`](2026-12-01-registry-e2e.md) — package build,
+  OCI push, two-target install, uninstall, and TPM evidence.

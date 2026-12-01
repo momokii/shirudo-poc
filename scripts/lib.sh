@@ -94,6 +94,54 @@ vm_running() {
 	docker exec "$CONTAINER" pgrep -f "qemu-system.*vms/$VM_NAME/" >/dev/null 2>&1
 }
 
+REGISTRY_PORT="${REGISTRY_PORT:-5055}"
+REGISTRY_ROOT="${REGISTRY_ROOT:-/results/registry}"
+REGISTRY_PID="/results/registry.pid"
+REGISTRY_READY="/results/registry.ready"
+REGISTRY_LOG="/results/registry.log"
+export REGISTRY_PORT REGISTRY_ROOT REGISTRY_PID REGISTRY_READY REGISTRY_LOG
+
+registry_running() {
+	docker exec "$CONTAINER" test -f "$REGISTRY_PID" >/dev/null 2>&1 &&
+		docker exec "$CONTAINER" kill -0 "$(docker exec "$CONTAINER" cat "$REGISTRY_PID" 2>/dev/null)" >/dev/null 2>&1
+}
+
+registry_start() {
+	container_running || die "container $CONTAINER is not running; run 'make up'"
+	registry_stop
+	docker exec -e REGISTRY_PORT="$REGISTRY_PORT" -e REGISTRY_ROOT="$REGISTRY_ROOT" \
+		-e REGISTRY_PID="$REGISTRY_PID" -e REGISTRY_READY="$REGISTRY_READY" \
+		-e REGISTRY_LOG="$REGISTRY_LOG" "$CONTAINER" bash -lc '
+		set -e
+		rm -rf "$REGISTRY_ROOT"
+		mkdir -p "$REGISTRY_ROOT"
+		nohup python3 /workspace/shirudo/testing/helper/test-oci-registry.py \
+			--root "$REGISTRY_ROOT" --host 0.0.0.0 --port "$REGISTRY_PORT" \
+			--writable --log "$REGISTRY_LOG" --ready-file "$REGISTRY_READY" \
+			>/tmp/shirudo-registry.out 2>&1 &
+		echo $! >"$REGISTRY_PID"
+	'
+	for _ in $(seq 1 50); do
+		docker exec "$CONTAINER" test -f "$REGISTRY_READY" >/dev/null 2>&1 && break
+		sleep 0.1
+	done
+	docker exec "$CONTAINER" test -f "$REGISTRY_READY" >/dev/null 2>&1 ||
+		die "local OCI registry did not become ready on port $REGISTRY_PORT"
+	local code
+	code="$(docker exec "$CONTAINER" curl -sS -o /dev/null -w '%{http_code}' "http://127.0.0.1:$REGISTRY_PORT/v2/" 2>/dev/null || true)"
+	[[ "$code" == 200 ]] || die "local OCI registry health check failed (HTTP $code)"
+	log "local OCI registry ready on port $REGISTRY_PORT (HTTP, no auth; lab only)"
+}
+
+registry_stop() {
+	local pid
+	pid="$(docker exec "$CONTAINER" cat "$REGISTRY_PID" 2>/dev/null || true)"
+	if [[ -n "$pid" ]]; then
+		docker exec "$CONTAINER" kill "$pid" >/dev/null 2>&1 || true
+	fi
+	docker exec "$CONTAINER" rm -f "$REGISTRY_PID" "$REGISTRY_READY" >/dev/null 2>&1 || true
+}
+
 vm_clean() {
 	# A named VM state directory is enough for the upstream vm target to
 	# refuse a boot. Do not hide a failed clean: report it, then verify the

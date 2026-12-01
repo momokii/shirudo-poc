@@ -72,7 +72,9 @@ carries a jar, and the target verifies its signature in userspace `[docs]`.
 
 The repository is untrusted in a production design: it can withhold or replay
 packages, but cannot forge them `[docs]`. This lab uses a local file/9p share
-for the first proof, so registry and tree delivery are outside its scope.
+for the first proof. `make e2e-registry` adds a direct OCI tag install from a
+local registry fixture; signed-index subscription and tree delivery remain
+outside that proof.
 
 ## 3. Upatch lifecycle
 

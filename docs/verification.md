@@ -243,10 +243,12 @@ jq -r .ak.name results/multi/*-ev.json | sort | uniq -c
 grep -H 'verdict: ok' results/multi/*-verify.txt
 ```
 
-The multi-VM run still copies the `.upatch` file over a 9p share. It does **not**
-test `bpm push`/`bpm install`, an OCI registry, a canary traffic splitter, a
-physical TPM, a production UKI, or fleet scale. See
-[Multi-VM E2E lab](multi-vm-poc.md).
+The multi-VM run still copies the `.upatch` file over a 9p share. The separate
+`make e2e-registry` proof covers a direct OCI tag install from the local
+registry fixture; it does **not** cover signed-index subscription, TLS/auth,
+a canary traffic splitter, a physical TPM, a production UKI, or fleet scale.
+See [Multi-VM E2E lab](multi-vm-poc.md) and
+[Local OCI registry E2E](registry-e2e.md).
 
 Official background for the lab's assumptions:
 [Scalability](https://docs.shirudo.dev/operate/plan/scalability.html) (one
@@ -254,11 +256,27 @@ operator, many targets, no fleet state), [Attest](https://docs.shirudo.dev/opera
 (offline evidence verification), and the
 [deployment checklist](https://docs.shirudo.dev/operate/deploy/deployment-checklist.html).
 
+## Registry E2E
+
+The default proof copies the artifact over a 9p share. The registry proof adds
+the OCI delivery path:
+
+```bash
+make e2e-registry                    # two targets
+make e2e-registry REGISTRY_VM_COUNT=1
+```
+
+It builds a signed `.bee`, pushes the package and signed index to a local OCI
+fixture, has each target `bpm install` it, checks block/uninstall, and verifies
+TPM evidence. The target uses a direct OCI tag install; signed-index
+subscription is not exercised. See [Local OCI registry E2E](registry-e2e.md).
+
 ## What is not proven
 
 - A production UKI, a physical TPM, or a production kernel.
 - A full exploit chain, privilege escalation, or a workload-wide guarantee.
-- Fleet delivery through an OCI registry or upatch tree.
+- Signed-index subscription, upatch-tree delivery, and a production OCI
+  registry. The direct OCI tag install is covered by `make e2e-registry`.
 - Long-running stability or performance under load.
 - Correctness of the mitigation beyond the tested primitive. Shirudo proves
   provenance, not correctness `[docs]`.

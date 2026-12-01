@@ -283,7 +283,7 @@ The lab is a shortcut through the same phases:
 | Upstream | Pinned checkout `4973f9b` |
 | Operator | Same container, throwaway test key |
 | Build | Builds with the test kernel/BTF |
-| Publish | Direct 9p file copy; no registry/tree |
+| Publish | Direct 9p copy; `make e2e-registry` adds a direct OCI tag install |
 | Target | QEMU guest, CI bpf-next kernel, `swtpm` |
 | Boot | Test initrd; no production UKI/Secure Boot |
 | Load | Direct `shirudo-runtime upatch load` |

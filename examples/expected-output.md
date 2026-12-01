@@ -85,6 +85,21 @@ vm: poc-fleet-prod-2 result: before=SAFE -> loaded=BLOCKED (probe=SPLICE_BLOCKED
 Each VM gets its own banner and result. The names are lab labels, not a traffic
 splitter. See [Multi-VM E2E](../docs/multi-vm-poc.md).
 
+## `make e2e-registry`
+
+```text
+Shirudo PoC registry E2E: PASS
+vm_count: 2
+delivery: oci-direct-tag
+registry: 10.0.2.2:5055 (lab fixture, HTTP, no auth)
+package: shirudo/cve-2026-31431-alg-splice-block:1.0.0
+vm: poc-registry-1 result: before=SAFE -> installed=BLOCKED/SPLICE_BLOCKED -> uninstalled=SAFE -> tpm=ok
+vm: poc-registry-2 result: before=SAFE -> installed=BLOCKED/SPLICE_BLOCKED -> uninstalled=SAFE -> tpm=ok
+```
+
+The target uses a direct OCI tag install. The signed index is pushed and
+served, but not consumed by this target. See [Registry E2E](../docs/registry-e2e.md).
+
 ## `make mem-report`
 
 ```text

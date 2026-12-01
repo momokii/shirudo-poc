@@ -32,6 +32,7 @@ for required in \
 	"$ROOT/docs/setup-and-scaling.md" \
 	"$ROOT/docs/multi-vm-poc.md" \
 	"$ROOT/docs/memory-policy.md" \
+	"$ROOT/docs/registry-e2e.md" \
 	"$ROOT/docs/cases.md" \
 	"$ROOT/docs/agent-authoring.md" \
 	"$ROOT/docs/architecture.md" \

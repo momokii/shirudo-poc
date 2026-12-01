@@ -177,8 +177,9 @@ vm: poc-fleet-prod-1 result: before=SAFE -> loaded=BLOCKED -> unloaded=SAFE -> t
 ## What this does not show
 
 - It is one CVE primitive on a disposable VM, not a full exploit chain.
-- It is not a production UKI, physical TPM, OCI registry rollout, or traffic
-  split.
+- It is not a production UKI, physical TPM, or traffic split. The separate
+  `make e2e-registry` proof adds a direct OCI tag install; signed-index
+  subscription and production registry security are not covered.
 - It proves the path is blocked and the TPM measured the loaded set; it does not
   prove the application is correct or that the mitigation is free of
   side effects.

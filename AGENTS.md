@@ -40,7 +40,7 @@ Every factual claim about Shirudo in this repository must carry one of these mar
 - `docs/` — plain-language guide, concepts (BPF/TPM), end-to-end process, use
   cases and limits, components, production deployment model, deployment
   environments, multiple targets, multi-VM E2E lab, memory policy, selectable
-  cases, agent authoring,
+  cases, local OCI registry E2E, agent authoring,
   architecture, Shirudo context, verification, E2E log reading, operations,
   security, troubleshooting, contributing
 - `scripts/` — idempotent entry points used by the Makefile
@@ -69,6 +69,7 @@ make lint
 make e2e
 make e2e CASE=cve-2026-31431-broad
 make e2e-multi CASE=cve-2026-31431 VM_COUNT=2 KEEP_VMS=0
+make e2e-registry
 ```
 
 `make e2e` boots a fresh VM, runs the selected signed-upatch proof, verifies the

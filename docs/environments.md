@@ -245,7 +245,7 @@ a practical recovery path `[inference]`.
 | Operator | Same container, throwaway test key |
 | Target | QEMU guest, CI bpf-next kernel, `swtpm` |
 | Boot | Test initrd, no production UKI/Secure Boot |
-| Delivery | Local 9p share, no registry/tree |
+| Delivery | Local 9p share; `make e2e-registry` adds direct OCI tag install |
 | Application | Upstream CVE reproducer |
 | Attestation | Test nonce/certificates, `verdict: ok` |
 

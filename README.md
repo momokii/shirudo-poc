@@ -69,7 +69,8 @@ flowchart TB
     end
     Host --> Container
     Operator -->|"build + sign"| Upatch[".upatch"]
-    Upatch -->|"local 9p share"| Target
+    Upatch -->|"local 9p share (default)"| Target
+    Upatch -.->|"make e2e-registry: OCI"| Target
     Target --> Kernel
     Target --> TPM
     TPM -.->|"quote + certification"| Operator
@@ -110,6 +111,7 @@ Optional, after the first run:
 make cases                              # list selectable CVE/vuln cases
 make e2e CASE=cve-2026-31431-broad      # broad AF_ALG comparison case
 make e2e-multi VM_COUNT=3 KEEP_VMS=0    # three independent targets; clean after
+make e2e-registry                       # build -> push -> target OCI install -> TPM
 make mem-report                         # guest cap vs QEMU RSS vs host memory
 ```
 
@@ -239,6 +241,7 @@ Start at the layer you need.
 - [Multi-VM E2E lab](docs/multi-vm-poc.md) — boot several independent targets and verify each TPM separately
 - [Selectable CVE/vuln cases](docs/cases.md) — full-E2E cases, detector/Java/sandbox catalog, and how to add one
 - [Memory policy](docs/memory-policy.md) — guest cap vs QEMU RSS, and the 4 GB/VM + 2 GB preflight
+- [Local OCI registry E2E](docs/registry-e2e.md) — build/push/install through a lab registry, and its limits
 - [Deployment environments and readiness](docs/environments.md) — bare metal, VM/cloud, Kubernetes, container, edge, and readiness checks
 - [Authoring with an agent](docs/agent-authoring.md) — the agent authoring loop, commands, and human approval
 - [Shirudo context](docs/shirudo-context.md) — what Shirudo is and what it is not

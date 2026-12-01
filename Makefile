@@ -7,14 +7,16 @@ VM_NAME ?= poc
 E2E_VM_NAME ?= poc-e2e
 CASE ?= cve-2026-31431
 VM_COUNT ?= 2
+REGISTRY_PORT ?= 5055
+REGISTRY_VM_COUNT ?= 2
 E2E_VM_NAMES ?=
 KEEP_VMS ?= 1
 MEM_PER_VM_GB ?= 4
 MEM_RESERVE_GB ?= 2
 
-export IMAGE CONTAINER VM_NAME E2E_VM_NAME CASE VM_COUNT E2E_VM_NAMES KEEP_VMS MEM_PER_VM_GB MEM_RESERVE_GB
+export IMAGE CONTAINER VM_NAME E2E_VM_NAME CASE VM_COUNT E2E_VM_NAMES KEEP_VMS MEM_PER_VM_GB MEM_RESERVE_GB REGISTRY_PORT REGISTRY_VM_COUNT
 
-.PHONY: help bootstrap image up down vm vm-reset vm-list shell e2e e2e-multi cases case-info mem-report test lint clean distclean
+.PHONY: help bootstrap image up down vm vm-reset vm-list shell e2e e2e-multi e2e-registry registry-up registry-down registry-status cases case-info mem-report test lint clean distclean
 
 help:
 	@printf '%s\n' \
@@ -30,6 +32,9 @@ help:
 	  '  make shell       Open an interactive shell in the running VM' \
 	  '  make e2e         Run the complete proof (fresh VM, attestation)' \
 	  '  make e2e-multi   Prove the same upatch on VM_COUNT VMs (default 2)' \
+	  '  make e2e-registry Prove build -> push -> target OCI install -> TPM' \
+	  '  make registry-up  Start the local OCI registry fixture' \
+	  '  make registry-down Stop the local OCI registry fixture' \
 	  '  make cases       List selectable CVE/vuln cases and their status' \
 	  '  make case-info   Show one case: make case-info CASE=<id>' \
 	  '  make mem-report   Show host, VM cap, and QEMU resident-memory use' \
@@ -40,6 +45,7 @@ help:
 	  '' \
 	  'Variables: VM_NAME=$(VM_NAME) E2E_VM_NAME=$(E2E_VM_NAME) CASE=$(CASE)' \
 	  '           VM_COUNT=$(VM_COUNT) E2E_VM_NAMES="$(E2E_VM_NAMES)" KEEP_VMS=$(KEEP_VMS)' \
+	  '           REGISTRY_PORT=$(REGISTRY_PORT) REGISTRY_VM_COUNT=$(REGISTRY_VM_COUNT)' \
 	  '           MEM_PER_VM_GB=$(MEM_PER_VM_GB) MEM_RESERVE_GB=$(MEM_RESERVE_GB)'
 
 bootstrap:
@@ -72,6 +78,18 @@ e2e: bootstrap image up
 e2e-multi: bootstrap image up
 	@CASE="$(CASE)" VM_COUNT="$(VM_COUNT)" E2E_VM_NAMES="$(E2E_VM_NAMES)" KEEP_VMS="$(KEEP_VMS)" \
 		MEM_PER_VM_GB="$(MEM_PER_VM_GB)" MEM_RESERVE_GB="$(MEM_RESERVE_GB)" scripts/e2e-multi.sh
+
+registry-up:
+	@REGISTRY_PORT="$(REGISTRY_PORT)" scripts/registry.sh start
+
+registry-down:
+	@REGISTRY_PORT="$(REGISTRY_PORT)" scripts/registry.sh stop
+
+registry-status:
+	@REGISTRY_PORT="$(REGISTRY_PORT)" scripts/registry.sh status
+
+e2e-registry: bootstrap image up
+	@REGISTRY_PORT="$(REGISTRY_PORT)" REGISTRY_VM_COUNT="$(REGISTRY_VM_COUNT)" scripts/e2e-registry.sh
 
 cases:
 	@scripts/cases.sh
