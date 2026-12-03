@@ -1,0 +1,147 @@
+# `shirudo-lab`: one entry point
+
+`./shirudo-lab` is a thin wrapper around the existing Makefile and scripts. It
+does not reimplement the lab; it makes the supported workflows discoverable and
+passes the same variables to the same targets.
+
+```bash
+./shirudo-lab help
+./shirudo-lab help e2e-multi
+./shirudo-lab doctor
+```
+
+The Makefile remains the implementation interface. The wrapper exists so a
+person does not need to remember every target and variable.
+
+## Quick start
+
+```bash
+./shirudo-lab bootstrap
+./shirudo-lab image
+./shirudo-lab up
+./shirudo-lab e2e
+```
+
+## Command map
+
+| Command | Underlying target | Purpose |
+|---|---|---|
+| `bootstrap` | `make bootstrap` | Clone the pinned upstream checkout |
+| `image [--force]` | `make image` | Build the Docker image |
+| `up` / `down` | `make up` / `down` | Start/stop the lab container |
+| `vm [--vm-name]` | `make vm` | Boot/start a test VM |
+| `vm-reset [--vm-name]` | `make vm-reset` | Recreate a VM (destructive) |
+| `vm-list` | `make vm-list` | List test VMs |
+| `shell [--vm-name]` | `make shell` | Open a shell in a VM |
+| `e2e` | `make e2e` | Single-VM proof |
+| `e2e-multi` | `make e2e-multi` | Independent target VMs |
+| `e2e-registry` | `make e2e-registry` | OCI package push/pull proof |
+| `registry-up/down/status` | `make registry-*` | Local OCI fixture lifecycle |
+| `cases` | `make cases` | List selectable cases |
+| `case-info` | `make case-info` | Show one case |
+| `mem-report` | `make mem-report` | Memory policy/measurement |
+| `doctor` | local checks | Docker, KVM, tools, disk, memory, git |
+| `version` | local check | Commit, branch, working tree |
+| `lint` | `make lint` | Repository checks |
+| `clean --confirm` | `make clean` | Destructive cleanup |
+| `distclean --confirm` | `make distclean` | Also remove `src/` |
+
+## Examples
+
+### Single VM
+
+```bash
+./shirudo-lab e2e
+./shirudo-lab e2e --case cve-2026-31431
+./shirudo-lab e2e --case cve-2026-31431-broad
+./shirudo-lab e2e --vm-name my-e2e
+```
+
+### Multiple VMs
+
+```bash
+./shirudo-lab e2e-multi
+./shirudo-lab e2e-multi --count 3 --no-keep
+./shirudo-lab e2e-multi --case cve-2026-31431 --keep
+./shirudo-lab e2e-multi --names "canary prod-1" --no-keep
+./shirudo-lab e2e-multi --per-vm 5 --reserve 2
+```
+
+### Registry
+
+```bash
+./shirudo-lab registry-up
+./shirudo-lab e2e-registry
+./shirudo-lab e2e-registry --targets 1
+./shirudo-lab e2e-registry --targets 2 --port 5056
+./shirudo-lab e2e-registry --keep-vm --keep-registry
+./shirudo-lab registry-status
+./shirudo-lab registry-down
+```
+
+### Cases/memory
+
+```bash
+./shirudo-lab cases
+./shirudo-lab case-info --case cve-2026-31431-broad
+./shirudo-lab mem-report
+./shirudo-lab mem-report --per-vm 5 --reserve 2
+```
+
+### Dry run
+
+```bash
+./shirudo-lab --dry-run e2e-multi --count 3
+./shirudo-lab e2e --dry-run --case cve-2026-31431-broad
+LAB_DRY_RUN=1 ./shirudo-lab e2e-registry
+```
+
+Dry run prints the exact `make` invocation and changes nothing.
+
+### Safety
+
+```bash
+./shirudo-lab clean --confirm
+./shirudo-lab distclean --confirm
+```
+
+`clean`/`distclean` refuse without `--confirm`.
+
+### Diagnose
+
+```bash
+./shirudo-lab doctor
+./shirudo-lab version
+./shirudo-lab vm-list
+```
+
+`doctor` checks Docker daemon, `/dev/kvm`, required commands, disk, memory, and
+git. It does not start or modify the lab.
+
+## Design
+
+- **One door, no duplicate logic.** The wrapper calls `make`; the Makefile and
+  scripts remain the source of truth.
+- **Explicit options.** `--case`, `--count`, `--names`, `--keep`, `--per-vm`,
+  `--targets`, `--port`, and `--confirm` map directly to documented variables.
+- **Dry run.** `--dry-run` prints the command and exits; useful before a
+  destructive or long run.
+- **Doctor before run.** `doctor` catches missing Docker/KVM/tools early.
+- **No hidden state.** The wrapper does not write files; generated evidence
+  stays in `results/`.
+
+## What the wrapper does not do
+
+- It does not implement a control plane, registry auth, or production TPM.
+- It does not hide lab limitations: `e2e-registry` still uses direct OCI tag
+  install, not signed-index subscription.
+- It does not replace `docs/registry-e2e.md`, `docs/verification.md`, or the
+  official Shirudo docs.
+
+## Adding a command
+
+1. Add the Makefile target or script first.
+2. Add a `case` arm in `shirudo-lab`.
+3. Add the command to `usage`, `docs/cli.md`, and `README.md`.
+4. Run `./shirudo-lab --dry-run <command>` and the real command.
+5. Add it to `scripts/lint.sh` if it is a required entry point.

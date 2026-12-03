@@ -40,7 +40,7 @@ Every factual claim about Shirudo in this repository must carry one of these mar
 - `docs/` — plain-language guide, concepts (BPF/TPM), end-to-end process, use
   cases and limits, components, production deployment model, deployment
   environments, multiple targets, multi-VM E2E lab, memory policy, selectable
-  cases, local OCI registry E2E, agent authoring,
+  cases, CLI reference, local OCI registry E2E, agent authoring,
   architecture, Shirudo context, verification, E2E log reading, operations,
   security, troubleshooting, contributing
 - `scripts/` — idempotent entry points used by the Makefile
@@ -65,6 +65,8 @@ Every factual claim about Shirudo in this repository must carry one of these mar
 Before claiming a change works:
 
 ```bash
+./shirudo-lab help
+./shirudo-lab doctor
 make lint
 make e2e
 make e2e CASE=cve-2026-31431-broad

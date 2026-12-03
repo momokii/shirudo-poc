@@ -5,7 +5,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 fail=0
 
-for script in "$ROOT"/scripts/*.sh; do
+for script in "$ROOT"/scripts/*.sh "$ROOT/shirudo-lab"; do
 	if ! bash -n "$script"; then
 		printf 'lint: syntax error in %s\n' "${script#"$ROOT/"}" >&2
 		fail=1
@@ -19,6 +19,8 @@ for required in \
 	"$ROOT/SECURITY.md" \
 	"$ROOT/LICENSE" \
 	"$ROOT/Makefile" \
+	"$ROOT/shirudo-lab" \
+	"$ROOT/docs/cli.md" \
 	"$ROOT/cases/cases.tsv" \
 	"$ROOT/docs/explained-simply.md" \
 	"$ROOT/docs/concepts.md" \
@@ -53,16 +55,16 @@ for required in \
 done
 
 if command -v shellcheck >/dev/null 2>&1; then
-	if ! shellcheck -x -P "$ROOT/scripts" "$ROOT"/scripts/*.sh; then
+	if ! shellcheck -x -P "$ROOT/scripts" "$ROOT"/scripts/*.sh "$ROOT/shirudo-lab"; then
 		fail=1
 	fi
 elif command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
 	files=()
-	for script in "$ROOT"/scripts/*.sh; do
-		files+=("/scripts/$(basename "$script")")
+	for script in "$ROOT"/scripts/*.sh "$ROOT/shirudo-lab"; do
+		files+=("/repo/${script#"$ROOT/"}")
 	done
-	if ! docker run --rm -v "$ROOT/scripts:/scripts:ro" \
-		koalaman/shellcheck:stable -x -P /scripts "${files[@]}"; then
+	if ! docker run --rm -v "$ROOT:/repo:ro" -w /repo \
+		koalaman/shellcheck:stable -x -P /repo/scripts "${files[@]}"; then
 		fail=1
 	fi
 else

@@ -5,6 +5,9 @@ and cleanup.
 
 ## Command summary
 
+`./shirudo-lab` is the one entry point; see [CLI reference](cli.md). The Makefile
+targets remain the implementation interface.
+
 | Command | Purpose |
 |---|---|
 | `make bootstrap` | Clone the pinned upstream checkout |

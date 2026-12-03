@@ -100,21 +100,24 @@ The host baseline is documented in [`docs/host-baseline.md`](docs/host-baseline.
 ## Quick start
 
 ```bash
-make bootstrap   # clone the pinned upstream checkout
-make image       # build the Docker image (~10-20 minutes)
-make up          # start the lab container
-make e2e         # boot a fresh VM and run the default proof
+./shirudo-lab bootstrap   # clone the pinned upstream checkout
+./shirudo-lab image       # build the Docker image (~10-20 minutes)
+./shirudo-lab up          # start the lab container
+./shirudo-lab e2e         # boot a fresh VM and run the default proof
 ```
 
 Optional, after the first run:
 
 ```bash
-make cases                              # list selectable CVE/vuln cases
-make e2e CASE=cve-2026-31431-broad      # broad AF_ALG comparison case
-make e2e-multi VM_COUNT=3 KEEP_VMS=0    # three independent targets; clean after
-make e2e-registry                       # build -> push -> target OCI install -> TPM
-make mem-report                         # guest cap vs QEMU RSS vs host memory
+./shirudo-lab cases                              # list selectable CVE/vuln cases
+./shirudo-lab e2e --case cve-2026-31431-broad    # broad AF_ALG comparison case
+./shirudo-lab e2e-multi --count 3 --no-keep       # three targets; clean after
+./shirudo-lab e2e-registry                       # build -> push -> OCI install -> TPM
+./shirudo-lab mem-report                         # guest cap vs QEMU RSS
 ```
+
+`./shirudo-lab` is the single entry point; it calls the same Makefile targets.
+Use `./shirudo-lab help` or [CLI reference](docs/cli.md) for every option.
 
 `make e2e` uses a dedicated VM named `poc-e2e`, so it never touches an
 interactive VM. It exits non-zero if any assertion fails and writes evidence to
@@ -243,6 +246,7 @@ Start at the layer you need.
 - [Selectable CVE/vuln cases](docs/cases.md) — full-E2E cases, detector/Java/sandbox catalog, and how to add one
 - [Memory policy](docs/memory-policy.md) — guest cap vs QEMU RSS, and the 4 GB/VM + 2 GB preflight
 - [Local OCI registry E2E](docs/registry-e2e.md) — build/push/install through a lab registry, and its limits
+- [CLI reference](docs/cli.md) — one entry point for every lab workflow
 - [Deployment environments and readiness](docs/environments.md) — bare metal, VM/cloud, Kubernetes, container, edge, and readiness checks
 - [Authoring with an agent](docs/agent-authoring.md) — the agent authoring loop, commands, and human approval
 - [Shirudo context](docs/shirudo-context.md) — what Shirudo is and what it is not
