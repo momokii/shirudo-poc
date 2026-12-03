@@ -93,7 +93,7 @@ acceptance certificate.
 | “Shirudo patches the kernel” | It is a mitigation; the fixed kernel is still required `[docs]` |
 | “It stops all attacks” | It enforces the loaded policy, at the hooks it covers |
 | “It detects malware/EDR” | No signature database or general detection engine `[docs]` |
-| “It scans for vulnerable software” | No inventory or vulnerability scanner `[docs]` |
+| “It scans for vulnerable software” | Shirudo keeps no fleet inventory, and it does not scan package contents for vulnerabilities `[inference]` |
 | “It manages my fleet” | No push, no control plane, no inventory `[docs]` |
 | “It protects the application” | The app is separate; an app flaw remains an app flaw `[inference]` |
 | “Root cannot bypass it” | Root with kernel write, a trusted module, or a kernel exploit goes around every check `[docs]` |
