@@ -34,6 +34,16 @@ for vm in "${VM_NAMES[@]}"; do
 	seen+="$vm "
 done
 
+log_section "MULTI-VM E2E: one signed upatch on independent targets"
+log "what this test does:"
+log "  1. boot independent target VMs, each with its own kernel and vTPM"
+log "  2. copy the same signed upatch to every target over the lab share"
+log "  3. prove on each target: reachable -> blocked -> unloaded -> TPM evidence"
+log "what success looks like:"
+log "  every VM: before SAFE/BROKEN + SPLICE_OK -> BLOCKED/SPLICE_BLOCKED"
+log "            -> unloaded same as before -> tpm=ok"
+log "delivery: 9p share; use e2e-registry for the OCI delivery proof"
+
 # A failed or refused run must not leave a stale PASS summary or old evidence.
 docker exec "$CONTAINER" bash -lc 'rm -f /results/multi-summary.txt /results/multi/*'
 

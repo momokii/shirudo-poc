@@ -50,3 +50,5 @@ Recent records:
   sweep.
 - [`2026-12-01-registry-e2e.md`](2026-12-01-registry-e2e.md) — package build,
   OCI push, two-target install, uninstall, and TPM evidence.
+- [`2026-12-03-multi-vm-log-review.md`](2026-12-03-multi-vm-log-review.md) —
+  review of the three-target log and its readability.

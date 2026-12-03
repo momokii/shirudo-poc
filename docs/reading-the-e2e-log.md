@@ -174,6 +174,12 @@ vm: poc-fleet-canary result: before=SAFE -> loaded=BLOCKED -> unloaded=SAFE -> t
 vm: poc-fleet-prod-1 result: before=SAFE -> loaded=BLOCKED -> unloaded=SAFE -> tpm=ok
 ```
 
+## Multi-VM E2E has a top-level banner
+
+The multi-VM run starts with `MULTI-VM E2E: one signed upatch on independent
+targets`, then explains what success looks like before the boot logs. Each
+target then gets its own `================ VM: <name> ================` banner.
+
 ## Registry E2E has its own banners
 
 The registry proof adds `REGISTRY E2E`, `STEP 1/4` to `STEP 4/4`, and
