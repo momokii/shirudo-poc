@@ -41,6 +41,29 @@ vm: poc-registry-2 result: before=SAFE -> installed=BLOCKED/SPLICE_BLOCKED -> un
 
 Each target has its own `results/registry/<vm>-verify.txt` with `verdict: ok`.
 
+## Sectioned output
+
+The registry log now uses explicit banners:
+
+```text
+[poc] ============================================================
+[poc] REGISTRY E2E: signed package through OCI
+[poc] ============================================================
+[poc] what this test does: ...
+[poc] what success looks like: ...
+[poc] important limit: ...
+[poc] ============================================================
+[poc] STEP 1/4: build and sign the package
+...
+[poc] REGISTRY TARGET: poc-registry-1
+...
+[poc] [poc-registry-1] RESULT: before=SAFE | installed=BLOCKED/SPLICE_BLOCKED | uninstalled=SAFE | tpm=ok
+[poc] STEP 4/4: summary
+```
+
+A later one-target run after this change passed at
+`2026-12-03T14:56:35Z`: `verdict: ok`.
+
 ## What was exercised
 
 - `bpm build` produced a signed `.bee` package.

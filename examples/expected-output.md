@@ -88,6 +88,36 @@ splitter. See [Multi-VM E2E](../docs/multi-vm-poc.md).
 ## `make e2e-registry`
 
 ```text
+[poc] ============================================================
+[poc] REGISTRY E2E: signed package through OCI
+[poc] ============================================================
+[poc] what this test does:
+[poc]   1. build and sign a .bee package on the operator side
+[poc]   2. push the package and a signed repository index to a local OCI registry
+[poc]   3. boot target VMs and make each one pull the package
+[poc]   4. prove: attack blocked -> uninstall -> original state restored -> TPM verdict
+[poc] what success looks like:
+[poc]   each VM: before SAFE/BROKEN + SPLICE_OK -> installed BLOCKED/SPLICE_BLOCKED
+[poc]            -> uninstalled same as before -> tpm=ok
+[poc] important limit:
+[poc]   targets use a direct OCI tag install; signed-index subscription is not exercised
+[poc] ============================================================
+[poc] STEP 1/4: build and sign the package
+[poc] ============================================================
+[poc] ============================================================
+[poc] STEP 2/4: push package and signed index
+[poc] ============================================================
+[poc] ============================================================
+[poc] STEP 3/4: targets pull from the registry
+[poc] ============================================================
+[poc] ============================================================
+[poc] REGISTRY TARGET: poc-registry-1
+[poc] ============================================================
+[poc] [poc-registry-1] RESULT: before=SAFE | installed=BLOCKED/SPLICE_BLOCKED | uninstalled=SAFE | tpm=ok
+[poc] ============================================================
+[poc] STEP 4/4: summary
+[poc] ============================================================
+
 Shirudo PoC registry E2E: PASS
 vm_count: 2
 delivery: oci-direct-tag

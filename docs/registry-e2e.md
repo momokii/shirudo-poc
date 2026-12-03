@@ -7,6 +7,25 @@ OCI registry, and have a target install it through the registry**.
 It is still a lab. The registry is the upstream test fixture, served over
 HTTP with no authentication; it is not a production registry.
 
+## Reading the output
+
+The registry log is divided into labelled sections so it does not read as one
+mixed stream:
+
+| Banner | What it means |
+|---|---|
+| `REGISTRY E2E: signed package through OCI` | The purpose and success condition |
+| `STEP 1/4: build and sign the package` | Operator-side `.bee` build |
+| `STEP 2/4: push package and signed index` | Registry publish |
+| `STEP 3/4: targets pull from the registry` | Per-target pull proof starts |
+| `REGISTRY TARGET: <name>` | Which VM is being tested |
+| `RESULT: before=... installed=... uninstalled=... tpm=...` | One-line outcome |
+| `STEP 4/4: summary` | Final matrix |
+
+The `what this test does`, `what success looks like`, and `important limit`
+lines at the top are the plain-language contract. A normal reader can follow
+those five sections without reading the QEMU/boot lines above them.
+
 ## What it proves
 
 ```text

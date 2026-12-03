@@ -174,6 +174,13 @@ vm: poc-fleet-canary result: before=SAFE -> loaded=BLOCKED -> unloaded=SAFE -> t
 vm: poc-fleet-prod-1 result: before=SAFE -> loaded=BLOCKED -> unloaded=SAFE -> tpm=ok
 ```
 
+## Registry E2E has its own banners
+
+The registry proof adds `REGISTRY E2E`, `STEP 1/4` to `STEP 4/4`, and
+`REGISTRY TARGET: <vm>` banners. The target's one-line `RESULT` uses the same
+`SAFE/BROKEN -> BLOCKED -> restored -> tpm` idea. See
+[Local OCI registry E2E](registry-e2e.md).
+
 ## What this does not show
 
 - It is one CVE primitive on a disposable VM, not a full exploit chain.

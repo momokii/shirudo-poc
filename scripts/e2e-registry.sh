@@ -54,6 +54,18 @@ cleanup() {
 }
 trap cleanup EXIT
 
+log_section "REGISTRY E2E: signed package through OCI"
+log "what this test does:"
+log "  1. build and sign a .bee package on the operator side"
+log "  2. push the package and a signed repository index to a local OCI registry"
+log "  3. boot target VMs and make each one pull the package"
+log "  4. prove: attack blocked -> uninstall -> original state restored -> TPM verdict"
+log "what success looks like:"
+log "  each VM: before SAFE/BROKEN + SPLICE_OK -> installed BLOCKED/SPLICE_BLOCKED"
+log "           -> uninstalled same as before -> tpm=ok"
+log "important limit:"
+log "  targets use a direct OCI tag install; signed-index subscription is not exercised"
+
 mkdir -p "$RESULTS_DIR/registry"
 for vm in "${VM_NAMES[@]}"; do
 	VM_NAME="$vm"
@@ -71,7 +83,7 @@ for vm in "${VM_NAMES[@]}"; do
 	log "VM $VM_NAME is ready"
 done
 
-log "building and signing the package with bpm"
+log_section "STEP 1/4: build and sign the package"
 docker exec -e PACKAGE_NAME="$PACKAGE_NAME" -e PACKAGE_VERSION="$PACKAGE_VERSION" \
 	-e KEYS="$KEYS" "$CONTAINER" bash -lc '
 	set -e
@@ -96,7 +108,7 @@ docker exec -e PACKAGE_NAME="$PACKAGE_NAME" -e PACKAGE_VERSION="$PACKAGE_VERSION
 PAYLOAD="$(docker exec "$CONTAINER" cat /results/registry-payload.txt)"
 [[ -n "$PAYLOAD" ]] || die "could not read package payload digest"
 
-log "pushing the package and signed index to OCI registry"
+log_section "STEP 2/4: push package and signed index"
 docker exec -e PACKAGE_NAME="$PACKAGE_NAME" -e PACKAGE_REPO="$PACKAGE_REPO" \
 	-e REGISTRY_PORT="$REGISTRY_PORT" -e KEYS="$KEYS" "$CONTAINER" bash -lc '
 	set -e
@@ -113,6 +125,7 @@ for path in "$PACKAGE_REPO/manifests/$PACKAGE_VERSION" "shirudo/bpm-index/manife
 	[[ "$code" == 200 ]] || die "registry does not serve $path (HTTP $code)"
 done
 log "registry serves the package and signed index"
+log_section "STEP 3/4: targets pull from the registry"
 
 run_nobody() {
 	vm_ssh "su -s /bin/sh nobody -c 'python3 $1'"
@@ -122,7 +135,10 @@ prove_registry_vm() {
 	local vm="$1"
 	VM_NAME="$vm"
 	local prefix="registry/$vm"
-	log "proving registry delivery on VM $vm"
+	log_section "REGISTRY TARGET: $vm"
+	log "what happens on this VM:"
+	log "  before install -> bpm install from OCI -> blocked -> bpm uninstall -> restored -> TPM"
+	log "the target has its own boot, kernel, vTPM, and registry pull"
 	sysctl_out="$(vm_ssh 'sysctl -w crypto.af_alg_restrict=0')"
 	assert_contains "$sysctl_out" "crypto.af_alg_restrict = 0" "[$vm] unprivileged AF_ALG is enabled"
 
@@ -186,6 +202,7 @@ prove_registry_vm() {
 	docker exec "$CONTAINER" chmod 644 \
 		"/results/${prefix}-ev.json" "/results/${prefix}-predict.txt" "/results/${prefix}-verify.txt"
 	REGISTRY_LINES+=("vm: $vm result: before=$before_state -> installed=BLOCKED/SPLICE_BLOCKED -> uninstalled=$after_unload_state -> tpm=ok")
+	log "[$vm] RESULT: before=$before_state | installed=BLOCKED/SPLICE_BLOCKED | uninstalled=$after_unload_state | tpm=ok"
 	log "[$vm] registry proof PASS"
 }
 
@@ -193,6 +210,7 @@ for vm in "${VM_NAMES[@]}"; do
 	prove_registry_vm "$vm"
 done
 
+log_section "STEP 4/4: summary"
 {
 	printf 'Shirudo PoC registry E2E: PASS\n'
 	printf 'date: %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"

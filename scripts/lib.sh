@@ -15,6 +15,13 @@ SRC_DIR="$ROOT/src/shirudo"
 
 log() { printf '[poc] %s\n' "$*" >&2; }
 log_blank() { printf '\n' >&2; }
+log_section() {
+	log_blank
+	log "============================================================"
+	log "$*"
+	log "============================================================"
+	log_blank
+}
 die() { printf '[poc] error: %s\n' "$*" >&2; exit 1; }
 
 require_cmd() {
