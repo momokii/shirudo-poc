@@ -67,5 +67,6 @@ agentless `[docs]`. Treat the diagram as a workflow sketch `[inference]`.
 
 The lab's `AGENTS.md` tells coding agents how to work in this repository. The
 E2E script is the acceptance test: an agent may edit scripts or docs, but it must
-run `make lint` and `make e2e` and report the actual output. The lab never gives
-an agent a production key or a production target.
+run `make lint` and the matching proof (`make e2e`, `make e2e-multi`, or
+`make e2e-registry`) and report the actual output. The lab never gives an agent
+a production key or a production target.

@@ -38,6 +38,7 @@ make lint
 make e2e
 make e2e CASE=cve-2026-31431-broad
 make e2e-multi CASE=cve-2026-31431 VM_COUNT=2 KEEP_VMS=0
+make e2e-registry
 ```
 
 5. Report the exact commands and their output. A passing E2E writes
@@ -54,11 +55,13 @@ To add a new CVE or shield:
 4. Add a row to `cases/cases.tsv` and the full-E2E details to
    `scripts/case-config.sh`; see [Selectable cases](cases.md).
 5. Add assertions for the before, loaded, and unloaded states.
-6. Add the expected output and limitations to `docs/verification.md` and
+6. If the proof uses OCI delivery, add it to `scripts/e2e-registry.sh` or the
+   appropriate registry script and document the direct-tag/index limitation.
+7. Add the expected output and limitations to `docs/verification.md` and
    `examples/expected-output.md`.
-7. Update the lab record in `lab/` with actual output, not a summary from
+8. Update the lab record in `lab/` with actual output, not a summary from
    memory.
-8. Verify the TPM evidence for the exact event sequence you ran.
+9. Verify the TPM evidence for the exact event sequence you ran.
 
 If the new proof requires a registry or tree, keep it in a separate script and
 document the additional services. Do not make the first proof depend on the
