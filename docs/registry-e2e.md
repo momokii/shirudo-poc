@@ -7,6 +7,22 @@ OCI registry, and have a target install it through the registry**.
 It is still a lab. The registry is the upstream test fixture, served over
 HTTP with no authentication; it is not a production registry.
 
+## Topology and final VM count
+
+The registry proof prints `LAB TOPOLOGY` before boot:
+
+```text
+operator: Docker container shirudo-poc (not a target VM)
+registry: local OCI fixture inside the same container (not a separate VM)
+target VMs: 1 or 2 (poc-registry-*)
+target agent: none; each target runs bpm install/uninstall
+VM count at end: 0 (cleaned); registry stopped
+```
+
+At the end, `FINAL LAB STATE` confirms the actual result. With
+`--keep-vm`/`--keep-registry`, the counts are different; read the final block,
+not the initial intent.
+
 ## Reading the output
 
 The registry log is divided into labelled sections so it does not read as one

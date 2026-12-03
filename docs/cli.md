@@ -15,6 +15,10 @@ person does not need to remember every target and variable.
 
 `make test-cli` smoke-tests the command mapping without Docker, KVM, or a VM.
 
+Every proof prints `LAB TOPOLOGY` at the start and `FINAL LAB STATE` at the
+end. That is where to look for the actual VM count: the operator container and
+registry fixture are not target VMs.
+
 ## Quick start
 
 ```bash

@@ -21,6 +21,14 @@ container_running || die "container $CONTAINER is not running; run 'make up'"
 docker exec "$CONTAINER" bash -lc \
 	'rm -f /results/e2e-summary.txt /results/e2e-ev.json /results/e2e-predict.txt /results/e2e-verify.txt /results/e2e-payload.txt'
 
+log_section "LAB TOPOLOGY"
+log "operator: Docker container $CONTAINER (build and sign; not a target VM)"
+log "registry: not used; the artifact is copied over the 9p share"
+log "target VMs: 1 ($VM_NAME)"
+log "target agent: none; the target runs one-shot commands"
+log "application: the reproducer inside the target, not a separate VM"
+log "VM count at end: 1 target VM ($VM_NAME) left running by design"
+
 log "resetting E2E VM $VM_NAME"
 vm_clean
 vm_boot
@@ -46,4 +54,7 @@ printf '\n'
 	printf 'attestation: verdict %s\n' "$PROOF_TPM"
 } | tee "$RESULTS_DIR/e2e-summary.txt"
 
+log_section "FINAL LAB STATE"
+log "target VMs: 1 running ($VM_NAME)"
+log "operator: container $CONTAINER; registry: not used"
 log "E2E PASS; evidence is in results/"

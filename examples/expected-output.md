@@ -73,6 +73,13 @@ broad fix removed it. The precise case expects `SPLICE_BLOCKED` instead.
 ## `make e2e-multi`
 
 ```text
+LAB TOPOLOGY:
+  operator: Docker container shirudo-poc (not a target VM)
+  registry: not used; artifact copied over 9p
+  target VMs: 3 (poc-fleet-canary poc-fleet-prod-1 poc-fleet-prod-2)
+  target agent: none; one-shot commands/timers
+  VM count at end: 3 running (or 0 with --no-keep)
+
 Shirudo PoC multi-VM E2E: PASS
 vm_count: 3
 case: cve-2026-31431 (CVE-2026-31431, mitigation, full-e2e)
@@ -80,6 +87,10 @@ meaning: before=path reachable; loaded=attack denied; unloaded=path restored
 vm: poc-fleet-canary result: before=SAFE -> loaded=BLOCKED (probe=SPLICE_BLOCKED) -> unloaded=SAFE -> tpm=ok
 vm: poc-fleet-prod-1 result: before=SAFE -> loaded=BLOCKED (probe=SPLICE_BLOCKED) -> unloaded=SAFE -> tpm=ok
 vm: poc-fleet-prod-2 result: before=SAFE -> loaded=BLOCKED (probe=SPLICE_BLOCKED) -> unloaded=SAFE -> tpm=ok
+
+FINAL LAB STATE
+target VMs: 3 running (or 0 with --no-keep)
+operator: container shirudo-poc; registry: not used
 ```
 
 Each VM gets its own banner and result. The names are lab labels, not a traffic

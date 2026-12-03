@@ -35,6 +35,17 @@ for vm in "${VM_NAMES[@]}"; do
 done
 
 log_section "MULTI-VM E2E: one signed upatch on independent targets"
+log "LAB TOPOLOGY:"
+log "  operator: Docker container $CONTAINER (build and sign; not a target VM)"
+log "  registry: not used; the artifact is copied over the 9p share"
+log "  target VMs: ${#VM_NAMES[@]} (${VM_NAMES[*]})"
+log "  target agent: none; each target runs one-shot commands/timers"
+log "  application: the reproducer inside each target, not a separate VM"
+if [[ "${KEEP_VMS:-1}" == 0 ]]; then
+	log "  VM count at end: 0 target VMs (this run will clean them)"
+else
+	log "  VM count at end: ${#VM_NAMES[@]} target VMs left running (use --no-keep to clean)"
+fi
 log "what this test does:"
 log "  1. boot independent target VMs, each with its own kernel and vTPM"
 log "  2. copy the same signed upatch to every target over the lab share"
@@ -124,4 +135,11 @@ if [[ "${KEEP_VMS:-1}" == "0" ]]; then
 	done
 fi
 
+log_section "FINAL LAB STATE"
+if [[ "${KEEP_VMS:-1}" == "0" ]]; then
+	log "target VMs: 0 (cleaned)"
+else
+	log "target VMs: ${#VM_NAMES[@]} running (${VM_NAMES[*]})"
+fi
+log "operator: container $CONTAINER; registry: not used"
 log "multi-VM E2E PASS; evidence is in results/multi/"

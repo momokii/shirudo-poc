@@ -50,6 +50,17 @@ cleanup() {
 			vm_clean
 		done
 	fi
+	log_section "FINAL LAB STATE"
+	if [[ "${KEEP_VM:-0}" == 1 ]]; then
+		log "target VMs: ${#VM_NAMES[@]} kept (${VM_NAMES[*]})"
+	else
+		log "target VMs: 0 (cleaned)"
+	fi
+	if [[ "${KEEP_REGISTRY:-0}" == 1 ]]; then
+		log "registry: local fixture left running on port $REGISTRY_PORT"
+	else
+		log "registry: stopped"
+	fi
 	exit "$rc"
 }
 trap cleanup EXIT
@@ -65,6 +76,17 @@ log "  each VM: before SAFE/BROKEN + SPLICE_OK -> installed BLOCKED/SPLICE_BLOCK
 log "           -> uninstalled same as before -> tpm=ok"
 log "important limit:"
 log "  targets use a direct OCI tag install; signed-index subscription is not exercised"
+log "LAB TOPOLOGY:"
+log "  operator: Docker container $CONTAINER (build and sign; not a target VM)"
+log "  registry: local OCI fixture inside the same container (not a separate VM)"
+log "  target VMs: ${#VM_NAMES[@]} (${VM_NAMES[*]})"
+log "  target agent: none; each target runs bpm install/uninstall"
+log "  application: the reproducer inside each target, not a separate VM"
+if [[ "${KEEP_VM:-0}" == 1 ]]; then
+	log "  VM count at end: ${#VM_NAMES[@]} target VMs kept; registry kept only with --keep-registry"
+else
+	log "  VM count at end: 0 target VMs (cleaned); registry is stopped"
+fi
 
 mkdir -p "$RESULTS_DIR/registry"
 for vm in "${VM_NAMES[@]}"; do

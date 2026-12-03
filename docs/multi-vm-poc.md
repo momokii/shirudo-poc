@@ -72,6 +72,22 @@ docker exec -e VM_NAME=poc-e2e shirudo-poc bash -lc \
   'cd /workspace/shirudo && make -C testing vm-stop'
 ```
 
+## Topology and final VM count
+
+The multi-VM log starts with `LAB TOPOLOGY`:
+
+```text
+operator: Docker container shirudo-poc (not a target VM)
+registry: not used; artifact copied over 9p
+target VMs: 3 (poc-fleet-canary poc-fleet-prod-1 poc-fleet-prod-2)
+target agent: none; one-shot commands/timers
+VM count at end: 3 running (or 0 with --no-keep)
+```
+
+At the end it prints `FINAL LAB STATE`. The operator and registry are not extra
+VMs in this lab; they are the container and a 9p share. Only the `poc-fleet-*`
+names are QEMU targets.
+
 ## What it proves
 
 For **each** VM, in order:

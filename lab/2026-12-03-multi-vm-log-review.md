@@ -20,6 +20,13 @@ PASS.
 
 The final summary has the expected three `result` lines and `vm_count: 3`.
 
+## Lab topology and final count
+
+The log now prints `LAB TOPOLOGY` before boot and `FINAL LAB STATE` at the end.
+For `--count 3` without `--no-keep`, the end state is 3 target VMs running;
+with `--no-keep`, it is 0. The operator is the Docker container, not a VM; the
+registry is not used in this multi-VM proof.
+
 ## Readability
 
 The raw summary file is clean: one field per line (checked with `cat -A`). The

@@ -53,6 +53,41 @@ The experiment is therefore:
 This is a mitigation test for a running kernel; a fixed kernel update is still
 the real fix.
 
+## Lab topology and final VM count
+
+Every proof starts with a `LAB TOPOLOGY` block and ends with `FINAL LAB STATE`.
+This answers "how many VMs are there, and what remains after the run?"
+
+| Proof | Operator | Registry | Target VMs | Final state |
+|---|---|---|---|---|
+| `make e2e` | Docker container | Not used (9p copy) | 1: `poc-e2e` | 1 target left running |
+| `make e2e-multi` | Docker container | Not used (9p copy) | `N` fleet VMs | `N` left running by default; `0` with `--no-keep` |
+| `make e2e-registry` | Docker container | OCI fixture in the same container | `N` registry VMs | Targets cleaned; registry stopped by default |
+
+In this lab:
+
+- **operator is not a VM**; it is the `shirudo-poc` Docker container.
+- **registry is not a VM** in the registry proof; it is a Python fixture inside
+  that container.
+- **target VMs are the QEMU guests**.
+- The application runs inside the target; it is not a separate VM.
+
+The final line is authoritative for that run:
+
+```text
+FINAL LAB STATE
+target VMs: 3 running (poc-fleet-canary poc-fleet-prod-1 poc-fleet-prod-2)
+operator: container shirudo-poc; registry: not used
+```
+
+or, with cleanup:
+
+```text
+FINAL LAB STATE
+target VMs: 0 (cleaned)
+operator: container shirudo-poc; registry: not used
+```
+
 ## Which VM is which
 
 | Name | What it is |
