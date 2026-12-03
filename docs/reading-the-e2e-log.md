@@ -72,6 +72,10 @@ In this lab:
 - **target VMs are the QEMU guests**.
 - The application runs inside the target; it is not a separate VM.
 
+`registry: not used` in a multi-VM final state means **that proof used 9p**,
+not that the product never uses a registry. Run `e2e-registry` for the OCI
+delivery proof.
+
 The final line is authoritative for that run:
 
 ```text

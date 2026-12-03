@@ -56,3 +56,5 @@ Recent records:
   — ML-DSA-87 signing, builder behavior, non-PQ replacement, and rotation.
 - [`2026-12-04-expectations-research.md`](2026-12-04-expectations-research.md)
   — best-case conditions, non-guarantees, and the expectations page.
+- [`2026-12-04-multi-vm-registry-scope.md`](2026-12-04-multi-vm-registry-scope.md)
+  — why `e2e-multi` uses 9p and `registry: not used` is not a product claim.

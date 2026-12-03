@@ -84,9 +84,17 @@ target agent: none; one-shot commands/timers
 VM count at end: 3 running (or 0 with --no-keep)
 ```
 
-At the end it prints `FINAL LAB STATE`. The operator and registry are not extra
-VMs in this lab; they are the container and a 9p share. Only the `poc-fleet-*`
-names are QEMU targets.
+At the end it prints `FINAL LAB STATE`. `registry: not used` means **this
+proof** delivers over the 9p share; it is not a claim that Shirudo does not use
+a registry. OCI delivery is a separate proof:
+
+```bash
+./shirudo-lab e2e-registry --targets 3
+```
+
+The operator and registry are not extra VMs in this lab; they are the container
+and a 9p share for the multi-VM proof. Only the `poc-fleet-*` names are QEMU
+targets.
 
 ## What it proves
 

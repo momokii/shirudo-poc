@@ -37,7 +37,7 @@ done
 log_section "MULTI-VM E2E: one signed upatch on independent targets"
 log "LAB TOPOLOGY:"
 log "  operator: Docker container $CONTAINER (build and sign; not a target VM)"
-log "  registry: not used; the artifact is copied over the 9p share"
+log "  registry: not used for THIS proof; delivery is the 9p share"
 log "  target VMs: ${#VM_NAMES[@]} (${VM_NAMES[*]})"
 log "  target agent: none; each target runs one-shot commands/timers"
 log "  application: the reproducer inside each target, not a separate VM"
@@ -141,5 +141,6 @@ if [[ "${KEEP_VMS:-1}" == "0" ]]; then
 else
 	log "target VMs: ${#VM_NAMES[@]} running (${VM_NAMES[*]})"
 fi
-log "operator: container $CONTAINER; registry: not used"
+log "operator: container $CONTAINER; registry: not used for this proof (9p delivery)"
+log "OCI delivery is tested separately with: ./shirudo-lab e2e-registry"
 log "multi-VM E2E PASS; evidence is in results/multi/"
