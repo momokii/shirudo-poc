@@ -7,6 +7,12 @@ disposable target, not to provide a hardened production environment.
 > boundaries, and honest limits, read
 > [Use cases and security boundaries](use-cases-and-security-boundaries.md).
 
+## Signing keys
+
+Shirudo signs artifacts with ML-DSA-87. For setup, automatic builder behavior,
+the repository-certificate caveat, and safe key rotation, see
+[Post-quantum signing keys](post-quantum-keys.md).
+
 ## Registry fixture boundary
 
 `make e2e-registry` starts `testing/helper/test-oci-registry.py` inside the lab

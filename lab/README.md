@@ -52,3 +52,5 @@ Recent records:
   OCI push, two-target install, uninstall, and TPM evidence.
 - [`2026-12-03-multi-vm-log-review.md`](2026-12-03-multi-vm-log-review.md) —
   review of the three-target log and its readability.
+- [`2026-12-04-pq-signing-key-research.md`](2026-12-04-pq-signing-key-research.md)
+  — ML-DSA-87 signing, builder behavior, non-PQ replacement, and rotation.

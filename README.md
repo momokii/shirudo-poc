@@ -267,6 +267,7 @@ Start at the layer you need.
 - [Memory policy](docs/memory-policy.md) — guest cap vs QEMU RSS, and the 4 GB/VM + 2 GB preflight
 - [Local OCI registry E2E](docs/registry-e2e.md) — build/push/install through a lab registry, and its limits
 - [CLI reference](docs/cli.md) — one entry point for every lab workflow
+- [Post-quantum signing keys](docs/post-quantum-keys.md) — ML-DSA-87 setup, rotation, and the repository-certificate caveat
 - [Deployment environments and readiness](docs/environments.md) — bare metal, VM/cloud, Kubernetes, container, edge, and readiness checks
 - [Authoring with an agent](docs/agent-authoring.md) — the agent authoring loop, commands, and human approval
 - [Shirudo context](docs/shirudo-context.md) — what Shirudo is and what it is not
