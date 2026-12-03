@@ -78,7 +78,7 @@ These are legitimate uses only when you prove the condition:
 | Use | Condition that must hold | What can go wrong |
 |---|---|---|
 | CVE mitigation | The hook actually covers the vulnerable path | A different call path, variant, or kernel build bypasses it |
-| Sandbox | The policy covers the workload’s real operations | The app still has the original hole; sandbox limits impact only `[docs]` |
+| Sandbox | The policy covers the workload’s real operations | The app still has the original hole; sandbox limits impact only `[repo]` |
 | Observability | The chosen hook sees the events you need | Missing events or overhead; observation is not prevention |
 | Hardening | The removed operation is truly unnecessary | Breaks a legitimate workload or misses another path |
 | Fleet rollout | Targets can pull and be attested | No inventory, no push, no remote management `[docs]` |
@@ -184,4 +184,5 @@ and [Use cases and security boundaries](use-cases-and-security-boundaries.md).
 - [Interoperability](https://docs.shirudo.dev/operate/plan/interoperability.html)
 - [System requirements](https://docs.shirudo.dev/operate/plan/system-requirements.html)
 - [Use cases and security boundaries](use-cases-and-security-boundaries.md)
+- [App sandbox README](https://github.com/shirudo-dev/shirudo/blob/main/upatches/app-sandbox/README.md)
 - [Post-quantum keys](post-quantum-keys.md)
