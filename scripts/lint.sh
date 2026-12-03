@@ -22,6 +22,7 @@ for required in \
 	"$ROOT/shirudo-lab" \
 	"$ROOT/docs/cli.md" \
 	"$ROOT/docs/post-quantum-keys.md" \
+	"$ROOT/docs/expectations.md" \
 	"$ROOT/cases/cases.tsv" \
 	"$ROOT/docs/explained-simply.md" \
 	"$ROOT/docs/concepts.md" \

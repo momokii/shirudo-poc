@@ -54,3 +54,5 @@ Recent records:
   review of the three-target log and its readability.
 - [`2026-12-04-pq-signing-key-research.md`](2026-12-04-pq-signing-key-research.md)
   — ML-DSA-87 signing, builder behavior, non-PQ replacement, and rotation.
+- [`2026-12-04-expectations-research.md`](2026-12-04-expectations-research.md)
+  — best-case conditions, non-guarantees, and the expectations page.

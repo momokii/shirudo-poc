@@ -13,6 +13,9 @@ Shirudo signs artifacts with ML-DSA-87. For setup, automatic builder behavior,
 the repository-certificate caveat, and safe key rotation, see
 [Post-quantum signing keys](post-quantum-keys.md).
 
+For what a passing signature/evidence test does **not** prove, see
+[What Shirudo can and cannot protect](expectations.md).
+
 ## Registry fixture boundary
 
 `make e2e-registry` starts `testing/helper/test-oci-registry.py` inside the lab

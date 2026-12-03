@@ -11,6 +11,9 @@ and it must not be pointed at production systems.
 
 ## Purpose and non-goals
 
+For a practical expectation boundary after running the lab, read
+[What Shirudo can and cannot protect](docs/expectations.md).
+
 **Purpose**
 
 - Give engineers a reproducible way to see a signed upatch load, block a CVE
@@ -268,6 +271,7 @@ Start at the layer you need.
 - [Local OCI registry E2E](docs/registry-e2e.md) — build/push/install through a lab registry, and its limits
 - [CLI reference](docs/cli.md) — one entry point for every lab workflow
 - [Post-quantum signing keys](docs/post-quantum-keys.md) — ML-DSA-87 setup, rotation, and the repository-certificate caveat
+- [What Shirudo can and cannot protect](docs/expectations.md) — best case, conditional use, and non-guarantees
 - [Deployment environments and readiness](docs/environments.md) — bare metal, VM/cloud, Kubernetes, container, edge, and readiness checks
 - [Authoring with an agent](docs/agent-authoring.md) — the agent authoring loop, commands, and human approval
 - [Shirudo context](docs/shirudo-context.md) — what Shirudo is and what it is not

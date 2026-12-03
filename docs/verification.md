@@ -271,6 +271,9 @@ fixture, has each target `bpm install` it, checks block/uninstall, and verifies
 TPM evidence. The target uses a direct OCI tag install; signed-index
 subscription is not exercised. See [Local OCI registry E2E](registry-e2e.md).
 
+For the plain-language expectation boundary behind these limits, read
+[What Shirudo can and cannot protect](expectations.md).
+
 ## What is not proven
 
 - A production UKI, a physical TPM, or a production kernel.

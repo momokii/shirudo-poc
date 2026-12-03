@@ -80,6 +80,11 @@ Pinned source:
   overlap, then revoke the old key. `--force` in place is a documented way to
   strand a target that trusts only the old certificate.
 
+## Result
+
+The user-facing setup/rotation page is
+[`docs/post-quantum-keys.md`](../docs/post-quantum-keys.md).
+
 ## Verification
 
 - Source and official pages read as above.

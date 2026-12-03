@@ -1,5 +1,8 @@
 # Use cases and security boundaries
 
+> For a plain-language “what may I expect after the PoC?” page, read
+> [What Shirudo can and cannot protect](expectations.md).
+
 This page answers three practical questions:
 
 1. **What is Shirudo genuinely useful for?**
