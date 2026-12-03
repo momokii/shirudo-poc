@@ -6,7 +6,9 @@ several independent targets, and does each target produce its own valid TPM
 evidence?**
 
 This is still a lab. It copies the artifact to each VM over a 9p share; it does
-not use an OCI registry or a production rollout.
+not use an OCI registry or a production rollout. The separate
+[Local OCI registry E2E](registry-e2e.md) covers a direct OCI tag install from
+the lab registry fixture.
 
 ## Topology
 
@@ -131,9 +133,10 @@ guest's `/mnt/shirudo-out` is the shared result directory for that VM.
 
 ## What it does not prove
 
-- **No registry path.** The script copies the `.upatch` file; it does not run
-  `bpm push`, `bpm repo update`, `bpm install`, or an OCI pull. The registry and
-  package path are outside this lab `[inference]`.
+- **No registry path in this multi-VM script.** It copies the `.upatch` file; it
+  does not run `bpm push`, `bpm repo update`, `bpm install`, or an OCI pull.
+  The separate [registry E2E](registry-e2e.md) covers a direct OCI tag install;
+  signed-index subscription is still outside both proofs `[inference]`.
 - **No independent operators.** All VMs trust the same test key and the same
   build. This does not test key rotation or per-team keys `[inference]`.
 - **No real canary routing.** `poc-fleet-canary` is a name, not a traffic

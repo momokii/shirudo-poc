@@ -226,7 +226,8 @@ Do not use it yet when `[inference]`:
 
 ## 9. What the lab proves, and what it does not
 
-`make e2e` proves one CVE primitive on one disposable VM `[inference]`:
+`make e2e` proves one CVE primitive on one disposable VM; `make e2e-registry`
+adds a direct OCI tag install on two targets `[inference]`:
 
 - a signed upatch loads and is measured;
 - an unprivileged reproducer is blocked while the shield is loaded;
@@ -234,8 +235,8 @@ Do not use it yet when `[inference]`:
 - TPM evidence verifies offline.
 
 It does **not** prove every use case above, a production boot chain, a physical
-TPM, fleet behaviour, or that a shield is a correct mitigation. Use the official
-deployment and threat-model guidance for the rest.
+TPM, signed-index subscription, fleet behaviour, or that a shield is a correct
+mitigation. Use the official deployment and threat-model guidance for the rest.
 
 ## 10. Sources
 

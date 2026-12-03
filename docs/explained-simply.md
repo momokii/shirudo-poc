@@ -180,7 +180,8 @@ after the signed shield is loaded.
 
 - a production UKI, a physical TPM, or a production kernel;
 - a full exploit chain, privilege escalation, or workload-wide protection;
-- fleet delivery through an OCI registry or upatch tree;
+- fleet delivery through a production OCI registry or upatch tree; the lab's
+  `make e2e-registry` covers a direct OCI tag install from a local fixture;
 - long-running stability or performance;
 - that the shield is a correct mitigation. The signature proves origin and
   integrity, not correctness `[docs]`.

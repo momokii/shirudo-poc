@@ -7,6 +7,22 @@ disposable target, not to provide a hardened production environment.
 > boundaries, and honest limits, read
 > [Use cases and security boundaries](use-cases-and-security-boundaries.md).
 
+## Registry fixture boundary
+
+`make e2e-registry` starts `testing/helper/test-oci-registry.py` inside the lab
+container on port `5055`. The target reaches it through QEMU user networking at
+`10.0.2.2:5055`. The fixture:
+
+- serves OCI manifests/blobs over **HTTP**;
+- has **no authentication**;
+- stores files under `results/registry`;
+- is reachable only from the container/target network, not published to the
+  host.
+
+Do not put sensitive artifacts in it, and do not treat it as a production
+registry. The production path needs HTTPS/TLS, auth, storage/backup, and target
+credentials.
+
 ## Scope and non-goals
 
 - The target is the QEMU guest. Do not run the lab against staging or
@@ -82,7 +98,9 @@ The lab downloads:
 - the bpf-next kernel artifact from a pinned GitHub release;
 - the Ubuntu 26.04 cloud image;
 - apt packages and the LLVM repository;
-- (optionally) a Docker registry/backend stack if you extend the proof.
+- (optionally) the lab OCI registry fixture used by `make e2e-registry`.
+  It is HTTP, unauthenticated, and runs inside the lab container; its port is
+  not published to the host. It is not a production registry.
 
 It does not enable a target listener. Shirudo's target is agentless: no daemon,
 no listening socket, and no push channel `[docs]`.

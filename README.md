@@ -29,6 +29,7 @@ need basic Linux and Docker skills.
 | You get | Why it matters |
 |---|---|
 | **One-command proof** | `make e2e` boots a fresh VM, signs an upatch, runs the attack path as `nobody`, checks `BLOCKED`, and verifies TPM evidence. |
+| **OCI delivery proof** | `make e2e-registry` builds a signed `.bee`, pushes it to a local OCI fixture, and installs it on two targets through the registry. |
 | **Plain-language guide** | [Explained simply](docs/explained-simply.md) teaches the concepts with analogies and a glossary. |
 | **Reproducible environment** | Ubuntu 26.04 image, pinned upstream commit, pinned kernel artifact, no host package installs. |
 | **Diagrams** | System topology, trust chain, upatch lifecycle, and agent workflow. |

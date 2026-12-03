@@ -56,6 +56,10 @@ authenticated image, enforces signatures, and measures its BPF state `[docs]`.
 **TPM 2.0** — A discrete or firmware/software security chip that can hold
 measurements and sign quotes. The lab uses the software emulator `swtpm`.
 
+**OCI registry** — A service implementing the OCI Distribution API. It stores
+repositories, blobs, manifests, and tags. It is distribution/storage, not a
+control plane or a signer. The lab's registry fixture is HTTP-only.
+
 **upatch** — A signed container. A BPF upatch carries a loader, payload
 programs, maps, attach metadata, and optional decoders; a Java agent upatch
 carries a jar and no loader `[docs]`. The name is short for

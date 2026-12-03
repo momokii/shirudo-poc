@@ -80,7 +80,9 @@ arithmetic. The script now parses the count in base 10.
 
 The product claims marked `[docs]` are aligned with the official pages. The
 multi-VM harness is a lab tool, not a Shirudo feature, and its direct-copy scope
-is stated. The remaining gaps are the documented ones: no OCI registry path, no
+is stated. The remaining gaps are the documented ones: at the time of this
+audit, no OCI registry path; a later `make e2e-registry` adds a direct OCI tag
+install, but not signed-index subscription. Also no
 physical TPM, no production UKI/Secure Boot, no real canary traffic split, no
 fleet scale, and no multi-architecture run.
 

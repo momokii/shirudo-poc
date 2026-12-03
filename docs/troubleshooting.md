@@ -48,6 +48,59 @@ it still reports this, a concurrent run or a failed clean is holding the state;
 the script now prints the clean failure and refuses to hide it. Stop the other
 run, then use `vm-stop`/`vm-reset` on the named fleet VM.
 
+## `make e2e-registry` cannot start the registry
+
+**Symptom**
+
+```text
+[poc] error: local OCI registry did not become ready on port 5055
+```
+
+**Cause:** a previous fixture is still holding port 5055, or the fixture failed
+to start.
+
+**Fix**
+
+```bash
+make registry-status
+make registry-down
+make registry-up
+```
+
+The registry is the upstream test fixture over HTTP, not a production service.
+
+## The target cannot pull from `10.0.2.2:5055`
+
+**Cause:** QEMU user networking gateway changed, or the fixture is stopped.
+
+**Fix**
+
+```bash
+make registry-up
+```
+
+Then check from the guest with the target's network:
+
+```bash
+BPM_OCI_SCHEME=http NO_PROXY=10.0.2.2   shirudo-runtime bpm install oci://10.0.2.2:5055/...
+```
+
+The lab uses `10.0.2.2`, the QEMU host gateway. Do not expect the registry port
+to be published on the host.
+
+## `bpm install` returns 404 from the registry
+
+**Cause:** wrong repository/tag or the package was not pushed.
+
+**Fix**
+
+```bash
+make e2e-registry
+```
+
+The script rebuilds the package, pushes `shirudo/<name>:1.0.0`, and verifies the
+package and `shirudo/bpm-index:stable` are served before installing.
+
 ## `systemd-pcrphase-initrd.service` is missing
 
 **Symptom**

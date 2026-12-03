@@ -204,8 +204,25 @@ does not prove a shield is correct `[docs]`. The full list is in
 ## Can I test multiple VMs?
 
 Yes: `make e2e-multi` runs the same proof on independent VMs, each with its own
-vTPM and evidence. The lab copies the signed artifact; it does not test an OCI
-registry rollout. See [Multi-VM E2E lab](multi-vm-poc.md).
+vTPM and evidence. The multi-VM proof copies the artifact over 9p. A separate
+`make e2e-registry` builds a signed `.bee`, pushes it to a local OCI fixture,
+and has two targets install it. It uses a direct OCI tag install; signed-index
+subscription is not exercised. See [Multi-VM E2E lab](multi-vm-poc.md) and
+[Local OCI registry E2E](registry-e2e.md).
+
+## Does `make e2e-registry` prove the signed index works?
+
+Not fully. It pushes the package **and** a signed repository index, then serves
+both. The target installs by direct OCI tag, so it does not consume the signed
+index through `bpm repo update`/config-image subscription. It proves OCI pull,
+package install, loader enforcement, uninstall, and TPM evidence. Signed-index
+subscription and timer upgrades remain outside this proof.
+
+## Is the registry fixture secure enough for production?
+
+No. It is an HTTP fixture with no authentication, running inside the lab
+container; the host port is not published. It is a test fixture, not a
+production registry. See [Local OCI registry E2E](registry-e2e.md).
 
 ## Is Shirudo open source?
 
