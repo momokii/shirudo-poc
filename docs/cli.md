@@ -13,6 +13,8 @@ passes the same variables to the same targets.
 The Makefile remains the implementation interface. The wrapper exists so a
 person does not need to remember every target and variable.
 
+`make test-cli` smoke-tests the command mapping without Docker, KVM, or a VM.
+
 ## Quick start
 
 ```bash

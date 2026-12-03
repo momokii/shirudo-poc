@@ -16,7 +16,7 @@ MEM_RESERVE_GB ?= 2
 
 export IMAGE CONTAINER VM_NAME E2E_VM_NAME CASE VM_COUNT E2E_VM_NAMES KEEP_VMS MEM_PER_VM_GB MEM_RESERVE_GB REGISTRY_PORT REGISTRY_VM_COUNT
 
-.PHONY: help bootstrap image up down vm vm-reset vm-list shell e2e e2e-multi e2e-registry registry-up registry-down registry-status cases case-info mem-report test lint clean distclean
+.PHONY: help bootstrap image up down vm vm-reset vm-list shell e2e e2e-multi e2e-registry registry-up registry-down registry-status cases case-info mem-report test test-cli lint clean distclean
 
 help:
 	@printf '%s\n' \
@@ -39,6 +39,7 @@ help:
 	  '  make case-info   Show one case: make case-info CASE=<id>' \
 	  '  make mem-report   Show host, VM cap, and QEMU resident-memory use' \
 	  '  make test        Alias for make e2e' \
+	  '  make test-cli    Smoke-test every ./shirudo-lab command mapping' \
 	  '  make lint        Shell syntax and repository checks' \
 	  '  make clean       Remove container, volume, image, results (CONFIRM=1)' \
 	  '  make distclean   Also remove src/ (CONFIRM=1)' \
@@ -101,6 +102,9 @@ mem-report:
 	@MEM_PER_VM_GB="$(MEM_PER_VM_GB)" MEM_RESERVE_GB="$(MEM_RESERVE_GB)" scripts/memory-report.sh
 
 test: e2e
+
+test-cli:
+	@scripts/cli-test.sh
 
 lint:
 	@scripts/lint.sh

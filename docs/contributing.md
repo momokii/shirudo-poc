@@ -35,6 +35,7 @@ reproducible, safe, and honest about what it proves.
 
 ```bash
 make lint
+make test-cli
 make e2e
 make e2e CASE=cve-2026-31431-broad
 make e2e-multi CASE=cve-2026-31431 VM_COUNT=2 KEEP_VMS=0

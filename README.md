@@ -9,6 +9,25 @@ evidence from the operator side.
 The project is a **test environment**. It is not a production deployment guide
 and it must not be pointed at production systems.
 
+## Purpose and non-goals
+
+**Purpose**
+
+- Give engineers a reproducible way to see a signed upatch load, block a CVE
+  path, unload, and produce TPM evidence.
+- Show two delivery styles: a direct 9p lab copy and a local OCI registry pull.
+- Document the trust boundaries, setup, limits, and operator/target roles so the
+  result is understandable without a cybersecurity background.
+
+**Non-goals**
+
+- A production deployment, fleet manager, or control plane.
+- A fork or replacement for upstream Shirudo.
+- A compatibility promise, a certification, or a claim that a shield is
+  correct because it is signed.
+- A substitute for a fixed kernel, a real registry, a physical TPM, or a
+  production boot chain.
+
 > **New to Shirudo or security?** Read [Shirudo explained simply](docs/explained-simply.md)
 > first. It assumes Linux and Docker familiarity, not security expertise. The
 > [glossary](docs/glossary.md) defines every term used here.
@@ -28,20 +47,21 @@ need basic Linux and Docker skills.
 
 | You get | Why it matters |
 |---|---|
-| **One-command proof** | `make e2e` boots a fresh VM, signs an upatch, runs the attack path as `nobody`, checks `BLOCKED`, and verifies TPM evidence. |
-| **OCI delivery proof** | `make e2e-registry` builds a signed `.bee`, pushes it to a local OCI fixture, and installs it on two targets through the registry. |
+| **One-command proof** | `./shirudo-lab e2e` boots a fresh VM, signs an upatch, runs the attack path as `nobody`, checks `BLOCKED`, and verifies TPM evidence. |
+| **OCI delivery proof** | `./shirudo-lab e2e-registry` builds a signed `.bee`, pushes it to a local OCI fixture, and installs it on two targets through the registry. |
 | **Plain-language guide** | [Explained simply](docs/explained-simply.md) teaches the concepts with analogies and a glossary. |
 | **Reproducible environment** | Ubuntu 26.04 image, pinned upstream commit, pinned kernel artifact, no host package installs. |
 | **Diagrams** | System topology, trust chain, upatch lifecycle, and agent workflow. |
 | **Real troubleshooting** | Every documented error was hit while building the lab, with the exact fix. |
 | **Evidence, not claims** | `results/` contains TPM evidence and the E2E verify log. |
-| **Small interface** | The Makefile exposes a handful of targets; the scripts hide Docker, QEMU, and Shirudo plumbing. |
+| **One entry point** | `./shirudo-lab` exposes every workflow; the Makefile and scripts remain the implementation. |
 
 ## What the lab proves
 
 | Proof | Expected result |
 |---|---|
 | A signed `upatch` loads into a running bpf-next kernel | `signed loader accepted`, `measured` |
+| A signed package reaches a target through an OCI registry | `bpm install`, signed loader, `verdict: ok` |
 | The CVE-2026-31431 reproducer reaches the vulnerable path before the shield | `SAFE` or `BROKEN` |
 | The same reproducer runs as the unprivileged `nobody` account after the shield | `BLOCKED` |
 | The precise splice probe before the shield | `SPLICE_OK` |
