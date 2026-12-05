@@ -19,3 +19,6 @@ jobs:
 
       - name: Run CLI smoke tests
         run: make test-cli
+
+      - name: Check documentation links
+        run: make docs-check

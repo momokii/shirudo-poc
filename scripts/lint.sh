@@ -21,6 +21,8 @@ for required in \
 	"$ROOT/Makefile" \
 	"$ROOT/shirudo-lab" \
 	"$ROOT/docs/cli.md" \
+	"$ROOT/docs/start-here.md" \
+	"$ROOT/scripts/docs-check.sh" \
 	"$ROOT/docs/post-quantum-keys.md" \
 	"$ROOT/docs/expectations.md" \
 	"$ROOT/cases/cases.tsv" \

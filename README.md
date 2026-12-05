@@ -31,9 +31,10 @@ For a practical expectation boundary after running the lab, read
 - A substitute for a fixed kernel, a real registry, a physical TPM, or a
   production boot chain.
 
-> **New to Shirudo or security?** Read [Shirudo explained simply](docs/explained-simply.md)
-> first. It assumes Linux and Docker familiarity, not security expertise. The
-> [glossary](docs/glossary.md) defines every term used here.
+> **First time here?** Start with the [guided tour for software engineers](docs/start-here.md).
+> It assumes Linux and Docker familiarity, not security expertise. For concepts,
+> read [Shirudo explained simply](docs/explained-simply.md); the
+> [glossary](docs/glossary.md) defines every term.
 
 ## Who this is for
 
@@ -255,6 +256,7 @@ Start at the layer you need.
 
 ## Documentation
 
+- [Start here](docs/start-here.md) — a guided path from zero to a passing E2E
 - [Shirudo explained simply](docs/explained-simply.md) — concepts for general engineers, with analogies
 - [Glossary](docs/glossary.md) — every term used in this repository
 - [FAQ](docs/faq.md) — common questions and quick fixes

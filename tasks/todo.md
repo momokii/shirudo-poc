@@ -1,0 +1,6 @@
+- [x] Add guided onboarding page
+- [x] Add automated docs check
+- [x] Link guide and update docs index
+- [x] Verify docs/lint/CLI
+- [x] Verify single and multi E2E
+- [x] Commit, push, CI

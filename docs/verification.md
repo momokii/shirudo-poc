@@ -1,6 +1,7 @@
 # Verification
 
-> If you are new, read [Shirudo explained simply](explained-simply.md) first.
+> If you are new, read [Start here](start-here.md) first, then
+> [Shirudo explained simply](explained-simply.md).
 > The [glossary](glossary.md) defines every output word. For a line-by-line
 > explanation of the log, including which VM owns each line, read
 > [Reading the E2E log](reading-the-e2e-log.md). This page is the exact test
