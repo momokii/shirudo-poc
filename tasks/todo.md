@@ -2,5 +2,5 @@
 - [x] Add TLS/auth E2E script and Make target
 - [x] Prove positive, missing-auth, wrong-CA, recovery
 - [x] Document and update CLI
-- [ ] Verify docs/lint/CLI
-- [ ] Commit, push, CI
+- [x] Verify docs/lint/CLI
+- [x] Commit, push, CI
