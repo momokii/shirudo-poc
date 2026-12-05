@@ -12,8 +12,8 @@ This is a host/QEMU lab policy, not a Shirudo product requirement.
 
 | Setting | Value | Evidence |
 |---|---|---|
-| Guest RAM | `4G` | `TEST_VM_MEMORY ?= 4G` in [`testing/Makefile`](../src/shirudo/testing/Makefile) `[repo]` |
-| QEMU argument | `-m "$MEMORY"` (`4G`) | [`testing/vm/run.sh`](../src/shirudo/testing/vm/run.sh) `[repo]` |
+| Guest RAM | `4G` | `TEST_VM_MEMORY ?= 4G` in [`testing/Makefile`](https://github.com/shirudo-dev/shirudo/blob/main/testing/Makefile) `[repo]` |
+| QEMU argument | `-m "$MEMORY"` (`4G`) | [`testing/vm/run.sh`](https://github.com/shirudo-dev/shirudo/blob/main/testing/vm/run.sh) `[repo]` |
 | Preallocation | none | No `-mem-path` / `-mem-prealloc` in the QEMU command `[repo]` |
 | Host overcommit | `0` (heuristic) | `cat /proc/sys/vm/overcommit_memory` `[inference]` |
 | KSM | `0` (off) | `cat /sys/kernel/mm/ksm/run` `[inference]` |
@@ -99,6 +99,6 @@ for this proof.
 
 - QEMU user documentation: <https://www.qemu.org/docs/master/system/qemu-manpage.html>
 - Linux overcommit accounting: <https://www.kernel.org/doc/Documentation/vm/overcommit-accounting>
-- Local harness: [`testing/Makefile`](../src/shirudo/testing/Makefile) and
-  [`testing/vm/run.sh`](../src/shirudo/testing/vm/run.sh)
+- Local harness: [`testing/Makefile`](https://github.com/shirudo-dev/shirudo/blob/main/testing/Makefile) and
+  [`testing/vm/run.sh`](https://github.com/shirudo-dev/shirudo/blob/main/testing/vm/run.sh)
 - [Multi-VM E2E lab](multi-vm-poc.md)
