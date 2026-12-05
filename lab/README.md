@@ -58,3 +58,5 @@ Recent records:
   — best-case conditions, non-guarantees, and the expectations page.
 - [`2026-12-04-multi-vm-registry-scope.md`](2026-12-04-multi-vm-registry-scope.md)
   — why `e2e-multi` uses 9p and `registry: not used` is not a product claim.
+- [`2026-12-04-gap-analysis.md`](2026-12-04-gap-analysis.md) — what remains
+  beyond the current lab proof.
