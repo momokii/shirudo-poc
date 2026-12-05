@@ -61,6 +61,7 @@ required = [
     root / "docs/reading-the-e2e-log.md",
     root / "docs/verification.md",
     root / "docs/cli.md",
+    root / "docs/registry-negative.md",
 ]
 missing = [path for path in required if not path.is_file() or not path.read_text().strip()]
 

@@ -16,7 +16,7 @@ MEM_RESERVE_GB ?= 2
 
 export IMAGE CONTAINER VM_NAME E2E_VM_NAME CASE VM_COUNT E2E_VM_NAMES KEEP_VMS MEM_PER_VM_GB MEM_RESERVE_GB REGISTRY_PORT REGISTRY_VM_COUNT
 
-.PHONY: help bootstrap image up down vm vm-reset vm-list shell e2e e2e-multi e2e-registry registry-up registry-down registry-status cases case-info mem-report test test-cli docs-check lint clean distclean
+.PHONY: help bootstrap image up down vm vm-reset vm-list shell e2e e2e-multi e2e-registry e2e-registry-negative registry-up registry-down registry-status cases case-info mem-report test test-cli docs-check lint clean distclean
 
 help:
 	@printf '%s\n' \
@@ -33,6 +33,7 @@ help:
 	  '  make e2e         Run the complete proof (fresh VM, attestation)' \
 	  '  make e2e-multi   Prove the same upatch on VM_COUNT VMs (default 2)' \
 	  '  make e2e-registry Prove build -> push -> target OCI install -> TPM' \
+  '  make e2e-registry-negative Prove rogue signer, tamper, wrong unload are refused' \
 	  '  make registry-up  Start the local OCI registry fixture' \
 	  '  make registry-down Stop the local OCI registry fixture' \
 	  '  make cases       List selectable CVE/vuln cases and their status' \
@@ -92,6 +93,9 @@ registry-status:
 
 e2e-registry: bootstrap image up
 	@REGISTRY_PORT="$(REGISTRY_PORT)" REGISTRY_VM_COUNT="$(REGISTRY_VM_COUNT)" scripts/e2e-registry.sh
+
+e2e-registry-negative: bootstrap image up
+	@REGISTRY_PORT="$(REGISTRY_PORT)" NEGATIVE_VM_NAME="$(NEGATIVE_VM_NAME)" scripts/e2e-registry-negative.sh
 
 cases:
 	@scripts/cases.sh

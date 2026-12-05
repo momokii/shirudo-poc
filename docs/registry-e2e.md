@@ -152,6 +152,10 @@ The direct tag install still exercises:
 That is enough to prove the registry transport and target pull. The signed
 index path remains the next step.
 
+For the fail-closed counterpart, see
+[Registry negative tests](registry-negative.md): rogue signer, tampered package,
+and wrong unload.
+
 ## Source
 
 - Upstream registry fixture: `testing/helper/test-oci-registry.py`

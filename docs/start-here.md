@@ -148,6 +148,13 @@ cat results/registry-summary.txt
 ls results/registry/
 ```
 
+For the negative proof:
+
+```bash
+cat results/registry-negative-summary.txt
+cat results/registry-negative/wrong-unload.txt
+```
+
 ## 7. What you just proved — and did not prove
 
 You proved, on a disposable test target:
@@ -187,6 +194,16 @@ use the registry; that is a separate proof.
 This builds a package, pushes it to a local OCI fixture, and each target
 installs it through `bpm install`. It still uses a **direct tag**, not a
 signed-index subscription.
+
+The negative proof is the fail-closed counterpart:
+
+```bash
+./shirudo-lab e2e-registry-negative
+```
+
+It checks that a rogue signer, a tampered package, and a wrong unload are
+refused, that nothing is loaded after the refusals, and that the good package
+still works. Read the exact cases in [Registry negative tests](registry-negative.md).
 
 ### Other cases
 
@@ -228,6 +245,7 @@ state.
 | Know the limits | [Expectations](expectations.md), [Use cases and boundaries](use-cases-and-security-boundaries.md) |
 | Run multiple targets | [Multi-VM E2E](multi-vm-poc.md) |
 | Test OCI delivery | [Local OCI registry E2E](registry-e2e.md) |
+| Test refusal paths | [Registry negative tests](registry-negative.md) |
 | Use one CLI | [CLI reference](cli.md) |
 | Rotate signing keys | [Post-quantum keys](post-quantum-keys.md) |
 | Fix an error | [Troubleshooting](troubleshooting.md) |

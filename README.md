@@ -53,6 +53,7 @@ need basic Linux and Docker skills.
 |---|---|
 | **One-command proof** | `./shirudo-lab e2e` boots a fresh VM, signs an upatch, runs the attack path as `nobody`, checks `BLOCKED`, and verifies TPM evidence. |
 | **OCI delivery proof** | `./shirudo-lab e2e-registry` builds a signed `.bee`, pushes it to a local OCI fixture, and installs it on two targets through the registry. |
+| **Fail-closed proof** | `./shirudo-lab e2e-registry-negative` shows a rogue signer, a tampered package, and a wrong unload are refused, with no load and no state change. |
 | **Plain-language guide** | [Explained simply](docs/explained-simply.md) teaches the concepts with analogies and a glossary. |
 | **Reproducible environment** | Ubuntu 26.04 image, pinned upstream commit, pinned kernel artifact, no host package installs. |
 | **Diagrams** | System topology, trust chain, upatch lifecycle, and agent workflow. |
@@ -66,6 +67,7 @@ need basic Linux and Docker skills.
 |---|---|
 | A signed `upatch` loads into a running bpf-next kernel | `signed loader accepted`, `measured` |
 | A signed package reaches a target through an OCI registry | `bpm install`, signed loader, `verdict: ok` |
+| A rogue signer, tampered package, or wrong unload is refused | non-zero refusal, `upatch list` empty, shield still active |
 | The CVE-2026-31431 reproducer reaches the vulnerable path before the shield | `SAFE` or `BROKEN` |
 | The same reproducer runs as the unprivileged `nobody` account after the shield | `BLOCKED` |
 | The precise splice probe before the shield | `SPLICE_OK` |
@@ -137,6 +139,7 @@ Optional, after the first run:
 ./shirudo-lab e2e --case cve-2026-31431-broad    # broad AF_ALG comparison case
 ./shirudo-lab e2e-multi --count 3 --no-keep       # three targets; clean after
 ./shirudo-lab e2e-registry                       # build -> push -> OCI install -> TPM
+./shirudo-lab e2e-registry-negative               # rogue signer/tamper/wrong unload
 ./shirudo-lab mem-report                         # guest cap vs QEMU RSS
 ```
 
@@ -271,6 +274,7 @@ Start at the layer you need.
 - [Selectable CVE/vuln cases](docs/cases.md) — full-E2E cases, detector/Java/sandbox catalog, and how to add one
 - [Memory policy](docs/memory-policy.md) — guest cap vs QEMU RSS, and the 4 GB/VM + 2 GB preflight
 - [Local OCI registry E2E](docs/registry-e2e.md) — build/push/install through a lab registry, and its limits
+- [Registry negative tests](docs/registry-negative.md) — what must be refused, and what the refusals do not prove
 - [CLI reference](docs/cli.md) — one entry point for every lab workflow
 - [Post-quantum signing keys](docs/post-quantum-keys.md) — ML-DSA-87 setup, rotation, and the repository-certificate caveat
 - [What Shirudo can and cannot protect](docs/expectations.md) — best case, conditional use, and non-guarantees

@@ -26,6 +26,8 @@ Primary references:
 | OCI package build/push/pull | `e2e-registry` (direct tag) |
 | Multi-target registry command | `e2e-registry --targets N` |
 | Registry/index served | `e2e-registry` |
+| Rogue signer, tampered package, wrong unload refused | `e2e-registry-negative` |
+| No-load/TPM-clean after refusals | `e2e-registry-negative` |
 | Memory/VM cleanup | preflight, `--no-keep` |
 | Purpose, expectations, limits | README, `docs/expectations.md`, `docs/use-cases...` |
 | CLI entrypoint | `./shirudo-lab`, `make test-cli` |
@@ -47,16 +49,22 @@ the repository definition and repository certificate.
 
 ### 2. Negative signature/admission tests
 
-The current tests are happy-path. Missing:
+Implemented in `e2e-registry-negative`:
 
-- a package signed by an untrusted key must be refused;
-- a tampered package/blob must be refused;
-- a tampered index must be refused;
-- an unload directive with the wrong payload digest must be refused;
-- after every refusal, the good package must still install (recovery).
+- an untrusted signer is refused and nothing is loaded;
+- a tampered package blob is refused and nothing is loaded;
+- an unload directive with the wrong payload digest is refused while the shield
+  stays active;
+- the good package still installs after the refusals (recovery);
+- TPM evidence covers only the good load/unload.
 
-Without these, a verifier that accepts everything would still pass the
-positive test.
+Still missing:
+
+- a tampered index signature (needs the signed-index subscription path);
+- manifest/index rollback and version-downgrade cases;
+- certificate-chain and expiry cases;
+- a tampered package under a **trusted** signer with a separately valid
+  signature over the mutated payload (the current test corrupts a pushed blob).
 
 ### 3. TLS/auth registry
 
@@ -115,12 +123,15 @@ the mechanism, not a production deployment:
 
 ## Priority
 
-1. **Negative signature/tamper tests** — proves fail-closed, not just success.
-2. **Signed-index subscription + timer upgrade** — closes the largest delivery gap.
-3. **TLS/auth registry** — moves the registry path toward production.
-4. **Physical TPM/UKI/Secure Boot** — validates the boot/evidence assumptions.
-5. **Collector/attestation operations** — makes fleet monitoring real.
-6. **Multi-arch + hosted KVM CI** — broadens and automates validation.
+1. **Signed-index subscription + timer upgrade** — closes the largest delivery
+   gap; also unlocks the tampered-index case.
+2. **TLS/auth registry** — moves the registry path toward production.
+3. **Physical TPM/UKI/Secure Boot** — validates the boot/evidence assumptions.
+4. **Collector/attestation operations** — makes fleet monitoring real.
+5. **Multi-arch + hosted KVM CI** — broadens and automates validation.
+
+The P0 negative signature/tamper cases are now covered by
+`e2e-registry-negative`.
 
 ## What is not missing
 

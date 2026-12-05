@@ -272,6 +272,14 @@ fixture, has each target `bpm install` it, checks block/uninstall, and verifies
 TPM evidence. The target uses a direct OCI tag install; signed-index
 subscription is not exercised. See [Local OCI registry E2E](registry-e2e.md).
 
+## Registry negative E2E
+
+`make e2e-registry-negative` proves the other half: an untrusted signer, a
+tampered package, and a wrong-payload unload are refused; no refused artifact
+is loaded; the shield remains active after the wrong unload; and the good
+package still installs and verifies. See
+[Registry negative tests](registry-negative.md).
+
 For the plain-language expectation boundary behind these limits, read
 [What Shirudo can and cannot protect](expectations.md).
 

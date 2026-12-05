@@ -15,6 +15,7 @@ PER_VM=4
 RESERVE=2
 REGISTRY_PORT=5055
 REGISTRY_VM_COUNT=2
+NEGATIVE_VM_NAME="poc-negative"
 KEEP_VM=0
 KEEP_REGISTRY=0
 
@@ -56,6 +57,7 @@ Commands:
   e2e [options]          Single-VM signed-upatch proof
   e2e-multi [options]    Same proof on independent target VMs
   e2e-registry [opts]    Build/push/install through the local OCI registry
+  e2e-registry-negative  Prove rogue signer, tamper, and wrong unload are refused
   registry-up [--port]   Start the local OCI registry fixture
   registry-down          Stop the local OCI registry fixture
   registry-status        Show local OCI registry state
@@ -91,6 +93,12 @@ e2e-registry options:
   --keep-vm              Keep target VMs after the proof
   --keep-registry        Keep the registry fixture after the proof
 
+e2e-registry-negative options:
+  --vm-name NAME         Target VM name (default poc-negative)
+  --port PORT            Registry port (default 5055)
+  --keep-vm              Keep the target VM after the proof
+  --keep-registry        Keep the registry fixture after the proof
+
 registry options:
   --port PORT
 
@@ -102,6 +110,7 @@ Examples:
   ./shirudo-lab e2e --case cve-2026-31431
   ./shirudo-lab e2e-multi --count 3 --no-keep
   ./shirudo-lab e2e-registry --targets 2
+  ./shirudo-lab e2e-registry-negative
   ./shirudo-lab cases
   ./shirudo-lab case-info --case cve-2026-31431-broad
   ./shirudo-lab mem-report
@@ -134,6 +143,14 @@ e2e-registry options:
   --targets N            Targets (default 2)
   --port PORT            Registry port (default 5055)
   --keep-vm              Keep target VMs
+  --keep-registry        Keep the registry fixture
+HELP
+		;;
+	e2e-registry-negative) cat <<'HELP'
+e2e-registry-negative options:
+  --vm-name NAME         Target VM name (default poc-negative)
+  --port PORT            Registry port (default 5055)
+  --keep-vm              Keep the target VM
   --keep-registry        Keep the registry fixture
 HELP
 		;;
@@ -256,6 +273,23 @@ e2e-registry)
 	done
 	run_make REGISTRY_PORT="$REGISTRY_PORT" REGISTRY_VM_COUNT="$REGISTRY_VM_COUNT" \
 		KEEP_VM="$KEEP_VM" KEEP_REGISTRY="$KEEP_REGISTRY" e2e-registry
+	;;
+e2e-registry-negative)
+	while [[ $# -gt 0 ]]; do
+		case "$1" in
+		--vm-name) need_value "$@"; NEGATIVE_VM_NAME="$2"; shift 2 ;;
+		--vm-name=*) NEGATIVE_VM_NAME="${1#*=}"; shift ;;
+		--port) need_value "$@"; REGISTRY_PORT="$2"; shift 2 ;;
+		--port=*) REGISTRY_PORT="${1#*=}"; shift ;;
+		--keep-vm) KEEP_VM=1; shift ;;
+		--keep-registry) KEEP_REGISTRY=1; shift ;;
+		--dry-run) DRY_RUN=1; shift ;;
+		--help | -h) help_command e2e-registry-negative; exit 0 ;;
+		*) die "unknown e2e-registry-negative option: $1" ;;
+		esac
+	done
+	run_make REGISTRY_PORT="$REGISTRY_PORT" NEGATIVE_VM_NAME="$NEGATIVE_VM_NAME" \
+		KEEP_VM="$KEEP_VM" KEEP_REGISTRY="$KEEP_REGISTRY" e2e-registry-negative
 	;;
 registry-up | registry-down | registry-status)
 	while [[ $# -gt 0 ]]; do

@@ -1,8 +1,8 @@
-# Plan: PoC onboarding — V1
+# Plan: registry negative tests — V1
 
-1. Add `docs/start-here.md` with a guided path and exact commands.
-2. Add `scripts/docs-check.sh` and `make docs-check`.
-3. Link the guide from README, verification, concepts, and CLI docs.
-4. Run docs-check, lint, CLI smoke test.
-5. Run single E2E and multi-VM E2E.
-6. Commit and push; verify CI.
+1. Add a negative E2E script using the existing local registry and target.
+2. Build trusted, rogue, tampered, and wrong-unload artifacts.
+3. Assert refusal, no loaded state, shield-still-active, and recovery.
+4. Verify TPM evidence and clean up.
+5. Document the negative matrix and add `make e2e-registry-negative`.
+6. Run docs-check, lint, CLI smoke, and the new E2E.
