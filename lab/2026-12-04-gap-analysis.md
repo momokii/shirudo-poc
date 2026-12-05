@@ -28,6 +28,7 @@ Primary references:
 | Registry/index served | `e2e-registry` |
 | Rogue signer, tampered package, wrong unload refused | `e2e-registry-negative` |
 | No-load/TPM-clean after refusals | `e2e-registry-negative` |
+| TLS + Basic auth success/refusal | `e2e-registry-tls` |
 | Memory/VM cleanup | preflight, `--no-keep` |
 | Purpose, expectations, limits | README, `docs/expectations.md`, `docs/use-cases...` |
 | CLI entrypoint | `./shirudo-lab`, `make test-cli` |
@@ -68,12 +69,20 @@ Still missing:
 
 ### 3. TLS/auth registry
 
-The registry fixture is HTTP with no authentication. Missing:
+Partially implemented in `e2e-registry-tls`:
 
-- HTTPS/TLS;
-- registry auth/bearer token;
-- target pull credentials;
-- TLS failure behavior.
+- HTTPS via a lab TLS terminator;
+- Basic auth on push and pull;
+- no-credential refusal;
+- wrong-CA refusal;
+- successful pull after the refusals.
+
+Still missing:
+
+- bearer-token/OIDC auth and credential helpers;
+- mTLS/client certificates;
+- expired-certificate, hostname-mismatch, and protocol-downgrade cases;
+- production CA rotation/revocation.
 
 ### 4. Production boot/TPM
 
@@ -125,10 +134,9 @@ the mechanism, not a production deployment:
 
 1. **Signed-index subscription + timer upgrade** — closes the largest delivery
    gap; also unlocks the tampered-index case.
-2. **TLS/auth registry** — moves the registry path toward production.
-3. **Physical TPM/UKI/Secure Boot** — validates the boot/evidence assumptions.
-4. **Collector/attestation operations** — makes fleet monitoring real.
-5. **Multi-arch + hosted KVM CI** — broadens and automates validation.
+2. **Physical TPM/UKI/Secure Boot** — validates the boot/evidence assumptions.
+3. **Collector/attestation operations** — makes fleet monitoring real.
+4. **Multi-arch + hosted KVM CI** — broadens and automates validation.
 
 The P0 negative signature/tamper cases are now covered by
 `e2e-registry-negative`.

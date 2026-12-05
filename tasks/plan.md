@@ -1,8 +1,9 @@
-# Plan: registry negative tests — V1
+# Plan: registry TLS/auth — V1
 
-1. Add a negative E2E script using the existing local registry and target.
-2. Build trusted, rogue, tampered, and wrong-unload artifacts.
-3. Assert refusal, no loaded state, shield-still-active, and recovery.
-4. Verify TPM evidence and clean up.
-5. Document the negative matrix and add `make e2e-registry-negative`.
-6. Run docs-check, lint, CLI smoke, and the new E2E.
+1. Add a local TLS + Basic-auth terminator in front of the HTTP fixture.
+2. Generate a throwaway CA/server cert with SANs for 127.0.0.1 and 10.0.2.2.
+3. Push and pull a trusted package through HTTPS with credentials.
+4. Prove missing credentials and a wrong CA are refused with no load.
+5. Prove recovery, block/uninstall, and TPM evidence.
+6. Document the boundary and add CLI/Make targets.
+7. Run docs-check, lint, CLI smoke, and the new E2E.

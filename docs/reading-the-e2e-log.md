@@ -231,7 +231,8 @@ The registry proof adds `REGISTRY E2E`, `STEP 1/4` to `STEP 4/4`, and
 - It is one CVE primitive on a disposable VM, not a full exploit chain.
 - It is not a production UKI, physical TPM, or traffic split. The separate
   `make e2e-registry` proof adds a direct OCI tag install; signed-index
-  subscription and production registry security are not covered.
+  subscription and production registry security are not covered. TLS/Basic auth
+  has its own `e2e-registry-tls` proof.
 - It proves the path is blocked and the TPM measured the loaded set; it does not
   prove the application is correct or that the mitigation is free of
   side effects.

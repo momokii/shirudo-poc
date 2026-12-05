@@ -154,7 +154,8 @@ index path remains the next step.
 
 For the fail-closed counterpart, see
 [Registry negative tests](registry-negative.md): rogue signer, tampered package,
-and wrong unload.
+and wrong unload. For HTTPS and Basic auth, see
+[Registry TLS and Basic auth](registry-tls.md).
 
 ## Source
 

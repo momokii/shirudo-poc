@@ -98,7 +98,7 @@ record; the raw files are for debugging.
 - **Signed-index subscription.** The target installs by direct OCI tag. It does
   not run `bpm repo update` or a repository-sync timer. That path needs a signed
   config image with a repository definition, and is deferred.
-- **TLS or registry authentication.** The fixture is HTTP with no auth.
+- **TLS or registry authentication.** Covered separately by [`registry-tls`](registry-tls.md).
 - **A production key hierarchy.** The rogue key is a throwaway test key; the
   trusted key is the lab key, not a production key.
 - **Every possible tamper location.** One package blob is corrupted. Manifest,
@@ -117,6 +117,7 @@ Keep the two proofs separate:
 |---|---|
 | [`registry-e2e`](registry-e2e.md) | Can a trusted package be delivered and loaded? |
 | `registry-negative` | Are untrusted, mutated, and mismatched artifacts refused? |
+| [`registry-tls`](registry-tls.md) | Does HTTPS/auth work, and are auth/TLS failures refused? |
 
 A delivery failure and an enforcement failure look similar in a log. Running
 them separately makes it clear which one broke. `[inference]`

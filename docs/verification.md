@@ -246,8 +246,9 @@ grep -H 'verdict: ok' results/multi/*-verify.txt
 
 The multi-VM run still copies the `.upatch` file over a 9p share. The separate
 `make e2e-registry` proof covers a direct OCI tag install from the local
-registry fixture; it does **not** cover signed-index subscription, TLS/auth,
-a canary traffic splitter, a physical TPM, a production UKI, or fleet scale.
+registry fixture; it does **not** cover signed-index subscription, a canary
+traffic splitter, a physical TPM, a production UKI, or fleet scale. TLS/auth
+has its own `make e2e-registry-tls` proof.
 See [Multi-VM E2E lab](multi-vm-poc.md) and
 [Local OCI registry E2E](registry-e2e.md).
 
@@ -279,6 +280,14 @@ tampered package, and a wrong-payload unload are refused; no refused artifact
 is loaded; the shield remains active after the wrong unload; and the good
 package still installs and verifies. See
 [Registry negative tests](registry-negative.md).
+
+## Registry TLS/auth E2E
+
+`make e2e-registry-tls` puts a local TLS + Basic-auth terminator in front of
+the HTTP fixture. It pushes and pulls a trusted package over HTTPS with
+credentials, refuses a pull with no credentials and a pull with the wrong CA,
+and then proves the good install/block/uninstall and TPM verification. See
+[Registry TLS and Basic auth](registry-tls.md).
 
 For the plain-language expectation boundary behind these limits, read
 [What Shirudo can and cannot protect](expectations.md).

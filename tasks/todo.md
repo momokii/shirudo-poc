@@ -1,5 +1,6 @@
-- [x] Add negative registry E2E script
-- [x] Add Makefile target and docs
-- [x] Run negative E2E and iterate
+- [x] Add TLS/auth proxy
+- [x] Add TLS/auth E2E script and Make target
+- [x] Prove positive, missing-auth, wrong-CA, recovery
+- [x] Document and update CLI
 - [ ] Verify docs/lint/CLI
 - [ ] Commit, push, CI

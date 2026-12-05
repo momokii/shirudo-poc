@@ -155,6 +155,13 @@ cat results/registry-negative-summary.txt
 cat results/registry-negative/wrong-unload.txt
 ```
 
+For TLS/auth:
+
+```bash
+cat results/registry-tls-summary.txt
+cat results/registry-tls/no-auth.txt
+```
+
 ## 7. What you just proved — and did not prove
 
 You proved, on a disposable test target:
@@ -205,6 +212,15 @@ It checks that a rogue signer, a tampered package, and a wrong unload are
 refused, that nothing is loaded after the refusals, and that the good package
 still works. Read the exact cases in [Registry negative tests](registry-negative.md).
 
+For HTTPS and Basic auth:
+
+```bash
+./shirudo-lab e2e-registry-tls
+```
+
+It proves the good pull and refuses no credentials and a wrong CA. Read
+[Registry TLS and Basic auth](registry-tls.md).
+
 ### Other cases
 
 ```bash
@@ -246,6 +262,7 @@ state.
 | Run multiple targets | [Multi-VM E2E](multi-vm-poc.md) |
 | Test OCI delivery | [Local OCI registry E2E](registry-e2e.md) |
 | Test refusal paths | [Registry negative tests](registry-negative.md) |
+| Test HTTPS/auth | [Registry TLS and Basic auth](registry-tls.md) |
 | Use one CLI | [CLI reference](cli.md) |
 | Rotate signing keys | [Post-quantum keys](post-quantum-keys.md) |
 | Fix an error | [Troubleshooting](troubleshooting.md) |
