@@ -2,5 +2,5 @@
 - [x] Signed-index concept page
 - [x] Signed-index E2E script and CLI
 - [x] Run signed-index E2E and iterate
-- [ ] Docs, lint, CLI, existing E2E
-- [ ] Commit, push, CI
+- [x] Docs, lint, CLI, existing E2E
+- [x] Commit, push, CI
