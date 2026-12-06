@@ -40,8 +40,9 @@ Every factual claim about Shirudo in this repository must carry one of these mar
 - `docs/` — plain-language guide, concepts (BPF/TPM), end-to-end process, use
   cases and limits, components, production deployment model, deployment
   environments, multiple targets, multi-VM E2E lab, memory policy, selectable
-  cases, CLI reference, start-here, post-quantum keys, expectations, local OCI
-  registry E2E, agent authoring,
+  cases, CLI reference, start-here, choose-your-path, post-quantum keys,
+  expectations, local OCI registry E2E, registry negative/TLS/index proofs,
+  signed-index concept, agent authoring,
   architecture, Shirudo context, verification, E2E log reading, operations,
   security, troubleshooting, contributing
 - `scripts/` — idempotent entry points used by the Makefile

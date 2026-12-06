@@ -51,17 +51,15 @@ need basic Linux and Docker skills.
 
 | You get | Why it matters |
 |---|---|
-| **One-command proof** | `./shirudo-lab e2e` boots a fresh VM, signs an upatch, runs the attack path as `nobody`, checks `BLOCKED`, and verifies TPM evidence. |
-| **OCI delivery proof** | `./shirudo-lab e2e-registry` builds a signed `.bee`, pushes it to a local OCI fixture, and installs it on two targets through the registry. |
+| **One-command core proof** | `./shirudo-lab e2e` boots a fresh VM, signs an upatch, runs the attack path as `nobody`, checks `BLOCKED`, and verifies TPM evidence. |
 | **Fail-closed proof** | `./shirudo-lab e2e-registry-negative` shows a rogue signer, a tampered package, and a wrong unload are refused, with no load and no state change. |
-| **TLS/auth proof** | `./shirudo-lab e2e-registry-tls` pushes and pulls over HTTPS with Basic auth, then refuses no-credential and wrong-CA pulls. |
-| **Signed-index delivery** | `./shirudo-lab e2e-registry-index` activates a signed config image, verifies a repository index, installs/upgrades by repository name, and refuses a tampered index. |
+| **Delivery proofs** | `e2e-registry` (direct OCI tag), `e2e-registry-tls` (HTTPS/Basic auth), and `e2e-registry-index` (signed config/index + timer upgrade). |
 | **Plain-language guide** | [Explained simply](docs/explained-simply.md) teaches the concepts with analogies and a glossary. |
 | **Reproducible environment** | Ubuntu 26.04 image, pinned upstream commit, pinned kernel artifact, no host package installs. |
-| **Diagrams** | System topology, trust chain, upatch lifecycle, and agent workflow. |
-| **Real troubleshooting** | Every documented error was hit while building the lab, with the exact fix. |
-| **Evidence, not claims** | `results/` contains TPM evidence and the E2E verify log. |
-| **One entry point** | `./shirudo-lab` exposes every workflow; the Makefile and scripts remain the implementation. |
+| **Evidence and one entry point** | `results/` contains the evidence; `./shirudo-lab` exposes every workflow while the Makefile and scripts remain the implementation. |
+
+Choose by question in [Choose your path](docs/choose-your-path.md). The core path
+stays four commands; the delivery proofs are optional.
 
 ## What the lab proves
 

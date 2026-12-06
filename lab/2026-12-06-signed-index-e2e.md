@@ -15,15 +15,15 @@ The proof built and signed:
 
 ```text
 Shirudo PoC signed-index E2E: PASS
-date: 2026-12-06T01:36:27Z
+date: 2026-12-06T02:05:25Z
 vm_count: 1
 delivery: signed-config-image -> signed-index
 registry: 10.0.2.2:5055 (lab fixture, HTTP, no auth)
 source: shirudo
-config_root: 110ddae362a0b09de9cb411e40c85dfa8a9cf3662064c157f124d0deecadf92c
+config_root: c87c410923885158516fd7cf5892be1254ca45c1b978391327a393f32f55f990
 payload_1.0.0: 5c086e3c9e93b0d3f2686f28b1022583c0e451d76270070a31cb0a1f9fd0eab0
-payload_1.1.0: 5c086e3c9e93b0d3f2686f28b1022583c0e451d76270070a31cb0a1f9fd0eab0
-tampered_index_blob: /results/registry/shirudo/bpm-index/blobs/sha256:dd4fcf47509cc624eac7298099ca5933537c5ffa1e6e71e7e66318782e33d5ba
+payload_1.1.0: 09890994ffd260b4e6d157ae99790ae83f2751fe866dd42cff6c3ff59f8f7848
+tampered_index_blob: /results/registry/shirudo/bpm-index/blobs/sha256:33560ea5e5578719bd6990ea777d7a0d818d6ca89933e4b040bd024757ce39ce /results/registry/shirudo/bpm-index/blobs/sha256:60c8fb51e579855313497a131f32b221f6989a5c8032daecee464bdb708225b2
 install: 1.0.0 from shirudo -> BLOCKED
 upgrade: 1.1.0 through shirudo service -> BLOCKED
 tampered-index: repo update refused; 1.1.0 still loaded
@@ -33,7 +33,7 @@ result: before=SAFE -> 1.0.0=BLOCKED -> 1.1.0=BLOCKED -> tampered-index=refused/
 Config activation:
 
 ```text
-Config root hash:      110ddae362a0b09de9cb411e40c85dfa8a9cf3662064c157f124d0deecadf92c
+Config root hash:      c87c410923885158516fd7cf5892be1254ca45c1b978391327a393f32f55f990
 PCR:                   14
 Sequence:              2
 Pending:               no
@@ -66,7 +66,16 @@ verdict: ok
 ```
 
 The expected chain covered four runtime events: load/unload 1.0.0 and
-load/unload 1.1.0. Both versions had the same payload digest in this build.
+load/unload 1.1.0. The payloads differ:
+
+```text
+1.0.0  5c086e3c9e93...
+1.1.0  09890994ffd2...
+```
+
+The 1.1.0 source adds a harmless `size < 0` guard, so this is a real new
+loader, not a metadata-only version bump. The script fails if the two payload
+digests are equal.
 
 ## Mistakes found and fixed
 
@@ -77,6 +86,14 @@ load/unload 1.1.0. Both versions had the same payload digest in this build.
    service. Added an explicit `systemctl is-active` assertion.
 3. TPM verification initially accepted the config root with a “no operator
    approval” note. Added `--expect-config-root` and `--expect-config-pcr=14`.
+4. The first 1.1.0 build was byte-identical to 1.0.0. Added a harmless
+   `size < 0` guard to the 1.1.0 source and an assertion that the payload
+   digests differ.
+5. The first tampered-index run corrupted the largest blob, which was an old
+   manifest's signature, not the layer the `stable` manifest referenced. The
+   target correctly ignored the stale blob and updated. The test now reads
+   `manifests/stable`, parses its layers, and corrupts every layer the current
+   index references.
 
 The reruns produced the PASS above.
 

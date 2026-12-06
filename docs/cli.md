@@ -15,6 +15,10 @@ person does not need to remember every target and variable.
 
 `make test-cli` smoke-tests the command mapping without Docker, KVM, or a VM.
 
+The core path is four commands. Everything after it is optional; use
+[Choose your path](choose-your-path.md) to pick an advanced proof by question
+instead of by command count.
+
 Every proof prints `LAB TOPOLOGY` at the start and `FINAL LAB STATE` at the
 end. That is where to look for the actual VM count: the operator container and
 registry fixture are not target VMs.

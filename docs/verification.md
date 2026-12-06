@@ -312,7 +312,8 @@ For the plain-language expectation boundary behind these limits, read
 - A full exploit chain, privilege escalation, or a workload-wide guarantee.
 - Upatch-tree delivery and a production OCI registry. Signed-index delivery is
   covered by `make e2e-registry-index`; a direct OCI tag install is covered by
-  `make e2e-registry`.
+  `make e2e-registry`. The index proof starts the repository service directly
+  after checking the timer is active; it does not wait a full timer interval.
 - Long-running stability or performance under load.
 - Correctness of the mitigation beyond the tested primitive. Shirudo proves
   provenance, not correctness `[docs]`.

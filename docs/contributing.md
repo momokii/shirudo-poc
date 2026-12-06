@@ -40,6 +40,7 @@ make e2e
 make e2e CASE=cve-2026-31431-broad
 make e2e-multi CASE=cve-2026-31431 VM_COUNT=2 KEEP_VMS=0
 make e2e-registry
+make e2e-registry-index
 ```
 
 5. Report the exact commands and their output. A passing E2E writes

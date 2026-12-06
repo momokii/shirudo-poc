@@ -39,13 +39,12 @@ operator is not a VM. The target is the only VM in this proof.
 | Step | Action | Expected |
 |---|---|---|
 | 1 | Build/push package `1.0.0` and signed index | registry serves package + `shirudo/bpm-index:stable` |
-| 2 | Build a signed config image with `registries.d/shirudo.conf` and `keys/shirudo.der` | `image verify` prints a root hash |
-| 3 | Activate it with `image update` | `Pending: no`, `Consistent: yes`, source `shirudo` |
-| 4 | `bpm repo update shirudo` | exit 0, no output |
-| 5 | `bpm install shirudo/<package>` | `1.0.0`, signed loader accepted, `BLOCKED` |
-| 6 | Push `1.1.0`, start repository service | timer active; upgrade to `1.1.0`; still `BLOCKED` |
-| 7 | Corrupt the index blob, `bpm repo update` | non-zero; `1.1.0` stays installed and loaded |
-| 8 | `bpm uninstall` | before state restored; TPM `verdict: ok` |
+| 2 | Build and activate a signed config image with `registries.d/shirudo.conf` and `keys/shirudo.der` | `image verify` root hash; `Pending: no`, `Consistent: yes`, source `shirudo` |
+| 3 | Target baseline | before state is `SAFE`/`SPLICE_OK` |
+| 4 | `bpm repo update shirudo` and `bpm install shirudo/<package>` | `1.0.0`, signed loader accepted, `BLOCKED` |
+| 5 | Push `1.1.0`, start repository service | timer active; upgrade to `1.1.0`; still `BLOCKED` |
+| 6 | Corrupt the index blobs, `bpm repo update` | non-zero; `1.1.0` stays installed and loaded |
+| 7 | `bpm uninstall` | before state restored; TPM `verdict: ok` |
 
 ## What the log looks like
 
@@ -168,6 +167,10 @@ Default: one VM (`poc-index`), HTTP fixture on `5055`, both cleaned at the end.
 - **A production timer schedule or update window.** The proof starts the
   service directly after asserting the timer is active; it does not wait a full
   interval.
+- **Host-state cleanup as part of the compared state.** The target is disposed
+  after the run. The test-only HTTP environment file and the
+  `crypto.af_alg_restrict=0` sysctl are not compared before/after; only the
+  reproducer/probe result and the loaded upatch state are.
 - **Rollback policy.** It upgrades forward; downgrade/rollback is a separate
   case.
 - **Tampered manifest vs tampered index blob.** One index blob is corrupted.

@@ -22,6 +22,11 @@ for required in \
 	"$ROOT/shirudo-lab" \
 	"$ROOT/docs/cli.md" \
 	"$ROOT/docs/start-here.md" \
+	"$ROOT/docs/choose-your-path.md" \
+	"$ROOT/docs/signed-index.md" \
+	"$ROOT/docs/registry-index.md" \
+	"$ROOT/docs/registry-negative.md" \
+	"$ROOT/docs/registry-tls.md" \
 	"$ROOT/scripts/docs-check.sh" \
 	"$ROOT/docs/post-quantum-keys.md" \
 	"$ROOT/docs/expectations.md" \

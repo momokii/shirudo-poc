@@ -9,12 +9,16 @@ CASE ?= cve-2026-31431
 VM_COUNT ?= 2
 REGISTRY_PORT ?= 5055
 REGISTRY_VM_COUNT ?= 2
+REGISTRY_TLS_PORT ?= 5443
+NEGATIVE_VM_NAME ?= poc-negative
+TLS_VM_NAME ?= poc-tls
+INDEX_VM_NAME ?= poc-index
 E2E_VM_NAMES ?=
 KEEP_VMS ?= 1
 MEM_PER_VM_GB ?= 4
 MEM_RESERVE_GB ?= 2
 
-export IMAGE CONTAINER VM_NAME E2E_VM_NAME CASE VM_COUNT E2E_VM_NAMES KEEP_VMS MEM_PER_VM_GB MEM_RESERVE_GB REGISTRY_PORT REGISTRY_VM_COUNT
+export IMAGE CONTAINER VM_NAME E2E_VM_NAME CASE VM_COUNT E2E_VM_NAMES KEEP_VMS MEM_PER_VM_GB MEM_RESERVE_GB REGISTRY_PORT REGISTRY_VM_COUNT REGISTRY_TLS_PORT NEGATIVE_VM_NAME TLS_VM_NAME INDEX_VM_NAME
 
 .PHONY: help bootstrap image up down vm vm-reset vm-list shell e2e e2e-multi e2e-registry e2e-registry-negative e2e-registry-tls e2e-registry-index registry-up registry-down registry-status cases case-info mem-report test test-cli docs-check lint clean distclean
 

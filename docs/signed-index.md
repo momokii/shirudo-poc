@@ -11,6 +11,23 @@ The short version:
 
 If you know `apt`, npm, or a container registry, you already know the shape.
 
+```mermaid
+sequenceDiagram
+    autonumber
+    participant O as Operator
+    participant R as OCI registry
+    participant T as Target
+    O->>R: push package and signed index
+    O->>O: sign config image with repository definition
+    O->>T: image update (signed config)
+    T->>R: bpm repo update
+    R-->>T: signed index
+    T->>T: verify and cache
+    T->>R: fetch package
+    T->>T: signed load and TPM measure
+    Note over T: timer/service runs repo update and upgrade
+```
+
 ## The package-manager analogy
 
 | Familiar idea | Shirudo equivalent |

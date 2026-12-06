@@ -141,6 +141,37 @@ vm: poc-registry-2 result: before=SAFE -> installed=BLOCKED/SPLICE_BLOCKED -> un
 The target uses a direct OCI tag install. The signed index is pushed and
 served, but not consumed by this target. See [Registry E2E](../docs/registry-e2e.md).
 
+## `make e2e-registry-index`
+
+```text
+[poc] SIGNED-INDEX E2E: config image -> signed index -> install -> timer -> tamper
+[poc] STEP 1/7: build and push package 1.0.0
+[poc] STEP 2/7: build and activate the signed config image
+[poc] STEP 3/7: target baseline
+[poc] STEP 4/7: repo update and install by repository name
+[poc] STEP 5/7: push 1.1.0 and upgrade through the repository service
+[poc] STEP 6/7: tampered index is refused
+[poc] STEP 7/7: uninstall, restore, TPM evidence
+
+Shirudo PoC signed-index E2E: PASS
+date: ...
+vm_count: 1
+delivery: signed-config-image -> signed-index
+registry: 10.0.2.2:5055 (lab fixture, HTTP, no auth)
+source: shirudo
+config_root: <64 hex>
+payload_1.0.0: <64 hex>
+payload_1.1.0: <64 hex>
+install: 1.0.0 from shirudo -> BLOCKED
+upgrade: 1.1.0 through shirudo service -> BLOCKED
+tampered-index: repo update refused; 1.1.0 still loaded
+result: before=SAFE -> 1.0.0=BLOCKED -> 1.1.0=BLOCKED -> tampered-index=refused/still-blocked -> uninstalled=SAFE -> tpm=ok
+```
+
+A corrupted index is refused while the installed shield stays loaded. This is
+signed-index delivery over an HTTP lab fixture; TLS/auth is separate. See
+[Signed-index delivery E2E](../docs/registry-index.md).
+
 ## `make mem-report`
 
 ```text

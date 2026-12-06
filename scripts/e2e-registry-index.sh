@@ -206,6 +206,18 @@ docker exec -e PACKAGE_NAME="$PACKAGE_NAME" -e KEYS="$KEYS" -e PACKAGE_REPO="$PA
 	-e REGISTRY_PORT="$REGISTRY_PORT" "$CONTAINER" bash -lc '
 	set -e
 	cd /tmp/index-pkg
+	# Make 1.1.0 a real new payload, not a metadata-only rebuild. The extra
+	# size guard is harmless for valid sends and changes the compiled loader.
+	python3 - <<"PY"
+from pathlib import Path
+p = Path("sources/cve-2026-31431-crypto-algif-aead-copy-fail/mitigation/cve-2026-31431-alg-splice-block.bpf.c")
+s = p.read_text()
+needle = "\tif (BPF_CORE_READ(sock, sk, __sk_common.skc_family) != AF_ALG)\n\t\treturn 0;\n"
+replacement = "\tif (size < 0)\n\t\treturn 0;\n\n" + needle
+if needle not in s or replacement in s:
+    raise SystemExit("could not add the 1.1.0 size guard")
+p.write_text(s.replace(needle, replacement, 1))
+PY
 	/workspace/shirudo/tools/shirudo-build/shirudo-build bpm build . \
 		--version 1.1.0 --file "$PACKAGE_NAME.bee" --keys-dir "$KEYS" \
 		--vmlinux /workspace/shirudo/vendor/linux/vmlinux.h
@@ -224,6 +236,9 @@ docker exec -e PACKAGE_NAME="$PACKAGE_NAME" -e KEYS="$KEYS" -e PACKAGE_REPO="$PA
 '
 PAYLOAD_11="$(docker exec "$CONTAINER" cat /results/registry-index/payload-1.1.0.txt)"
 [[ "$PAYLOAD_11" =~ ^[0-9a-f]{64}$ ]] || die "could not read 1.1.0 payload digest"
+[[ "$PAYLOAD_11" != "$PAYLOAD_10" ]] ||
+	die "1.1.0 payload did not change; the upgrade would be metadata-only"
+log "1.1.0 payload changed: ${PAYLOAD_10:0:12}... -> ${PAYLOAD_11:0:12}..."
 
 # The timer service reads transport/credentials from host state, not the signed
 # config image. The HTTP fixture needs this file.
@@ -244,27 +259,36 @@ INDEX_LINES+=("upgrade: 1.1.0 through $REPO_NAME service -> BLOCKED")
 log_section "STEP 6/7: tampered index is refused"
 docker exec -e ROOT="$REGISTRY_ROOT" "$CONTAINER" bash -lc '
 	set -e
-	blob=$(find "$ROOT/shirudo/bpm-index/blobs" -type f -printf "%s %p\n" | sort -nr | head -1 | cut -d" " -f2-)
-	[ -n "$blob" ] || { echo "no index blob found" >&2; exit 1; }
-	python3 - "$blob" <<PY
+	manifest="$ROOT/shirudo/bpm-index/manifests/stable"
+	blobs="$ROOT/shirudo/bpm-index/blobs"
+	python3 - "$manifest" "$blobs" <<PY
+import json
 import sys
-p = sys.argv[1]
-with open(p, "r+b") as f:
-    data = f.read()
-    if not data:
-        raise SystemExit("empty blob")
-    f.seek(0)
-    f.write(bytes([data[0] ^ 0xFF]))
-print(p)
+from pathlib import Path
+
+manifest = json.loads(Path(sys.argv[1]).read_text())
+blobs = Path(sys.argv[2])
+for layer in manifest["layers"]:
+    digest = layer["digest"]
+    path = blobs / digest
+    with path.open("r+b") as f:
+        data = f.read()
+        if not data:
+            raise SystemExit(f"empty layer {digest}")
+        f.seek(0)
+        f.write(bytes([data[0] ^ 0xFF]))
+    print(path)
 PY
 ' >"$RESULTS_DIR/registry-index/tampered-index-blob.txt"
-TAMPERED_INDEX_BLOB="$(cat "$RESULTS_DIR/registry-index/tampered-index-blob.txt")"
+TAMPERED_INDEX_BLOB="$(tr '\n' ' ' <"$RESULTS_DIR/registry-index/tampered-index-blob.txt")"
 log "tampered index blob: $TAMPERED_INDEX_BLOB"
 if tampered_out="$(vm_ssh "BPM_OCI_SCHEME=http NO_PROXY=10.0.2.2 no_proxy=10.0.2.2 shirudo-runtime bpm repo update $REPO_NAME")"; then
 	die "tampered-index repo update unexpectedly succeeded"
 fi
 printf '%s\n' "$tampered_out" >"$RESULTS_DIR/registry-index/tampered-index-update.txt"
 [[ -n "$tampered_out" ]] || die "tampered-index repo update failed without an error message"
+grep -Eiq 'error|key|digest|signature|invalid|reject|failed' <<<"$tampered_out" ||
+	die "tampered-index repo update failed for the wrong reason: $tampered_out"
 log "ok: [$VM_NAME] tampered index refused"
 list_after_tamper="$(vm_ssh 'shirudo-runtime bpm list')"
 assert_contains "$list_after_tamper" "1.1.0" "[$VM_NAME] tampered index did not change the installed version"

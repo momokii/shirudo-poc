@@ -136,7 +136,7 @@ the mechanism, not a production deployment:
 | Runtime/UKI/initrd | Test images; no production UKI |
 | Target package/drop-ins | Covered in test VM |
 | First boot/status/attestation | Covered in test VM |
-| Package timers/upgrade | Covered by `e2e-registry-index` |
+| Package timers/upgrade | Timer active + service upgrade in `e2e-registry-index`; full interval not waited |
 | Alerts/tamper monitoring | Not covered |
 | Backup/incident/upgrade procedure | Docs only |
 
