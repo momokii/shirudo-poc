@@ -4,7 +4,8 @@
 
 What is still missing from the lab/PoC relative to the official deployment
 checklist and the security/test claims. This is a gap list, not a promise to
-implement everything.
+implement everything. The implementation-feasibility review is in
+`lab/2026-12-05-remaining-gap-feasibility.md`.
 
 Primary references:
 
