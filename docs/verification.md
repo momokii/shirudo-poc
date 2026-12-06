@@ -289,6 +289,20 @@ credentials, refuses a pull with no credentials and a pull with the wrong CA,
 and then proves the good install/block/uninstall and TPM verification. See
 [Registry TLS and Basic auth](registry-tls.md).
 
+## Signed-index delivery E2E
+
+`make e2e-registry-index` adds the repository layer:
+
+- a signed config image supplies the repository definition and certificate;
+- `bpm repo update` verifies the signed index;
+- `bpm install <source>/<package>` installs by repository name;
+- the repository timer/service upgrades `1.0.0` to `1.1.0`;
+- a corrupted index is refused and the installed shield stays loaded;
+- uninstall restores the before state and TPM evidence verifies.
+
+See [Signed-index delivery E2E](registry-index.md). This proof does not add TLS
+or auth; those remain in the separate TLS proof.
+
 For the plain-language expectation boundary behind these limits, read
 [What Shirudo can and cannot protect](expectations.md).
 
@@ -296,8 +310,9 @@ For the plain-language expectation boundary behind these limits, read
 
 - A production UKI, a physical TPM, or a production kernel.
 - A full exploit chain, privilege escalation, or a workload-wide guarantee.
-- Signed-index subscription, upatch-tree delivery, and a production OCI
-  registry. The direct OCI tag install is covered by `make e2e-registry`.
+- Upatch-tree delivery and a production OCI registry. Signed-index delivery is
+  covered by `make e2e-registry-index`; a direct OCI tag install is covered by
+  `make e2e-registry`.
 - Long-running stability or performance under load.
 - Correctness of the mitigation beyond the tested primitive. Shirudo proves
   provenance, not correctness `[docs]`.

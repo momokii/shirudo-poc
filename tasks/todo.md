@@ -1,6 +1,6 @@
-- [x] Add TLS/auth proxy
-- [x] Add TLS/auth E2E script and Make target
-- [x] Prove positive, missing-auth, wrong-CA, recovery
-- [x] Document and update CLI
-- [x] Verify docs/lint/CLI
-- [x] Commit, push, CI
+- [x] Audience router and pointers
+- [x] Signed-index concept page
+- [x] Signed-index E2E script and CLI
+- [x] Run signed-index E2E and iterate
+- [ ] Docs, lint, CLI, existing E2E
+- [ ] Commit, push, CI

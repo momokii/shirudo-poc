@@ -16,7 +16,7 @@ MEM_RESERVE_GB ?= 2
 
 export IMAGE CONTAINER VM_NAME E2E_VM_NAME CASE VM_COUNT E2E_VM_NAMES KEEP_VMS MEM_PER_VM_GB MEM_RESERVE_GB REGISTRY_PORT REGISTRY_VM_COUNT
 
-.PHONY: help bootstrap image up down vm vm-reset vm-list shell e2e e2e-multi e2e-registry e2e-registry-negative e2e-registry-tls registry-up registry-down registry-status cases case-info mem-report test test-cli docs-check lint clean distclean
+.PHONY: help bootstrap image up down vm vm-reset vm-list shell e2e e2e-multi e2e-registry e2e-registry-negative e2e-registry-tls e2e-registry-index registry-up registry-down registry-status cases case-info mem-report test test-cli docs-check lint clean distclean
 
 help:
 	@printf '%s\n' \
@@ -35,6 +35,7 @@ help:
 	  '  make e2e-registry Prove build -> push -> target OCI install -> TPM' \
   '  make e2e-registry-negative Prove rogue signer, tamper, wrong unload are refused' \
   '  make e2e-registry-tls Prove HTTPS plus Basic auth, and TLS/auth refusals' \
+  '  make e2e-registry-index Prove signed config -> signed index -> timer upgrade' \
 	  '  make registry-up  Start the local OCI registry fixture' \
 	  '  make registry-down Stop the local OCI registry fixture' \
 	  '  make cases       List selectable CVE/vuln cases and their status' \
@@ -100,6 +101,9 @@ e2e-registry-negative: bootstrap image up
 
 e2e-registry-tls: bootstrap image up
 	@REGISTRY_PORT="$(REGISTRY_PORT)" REGISTRY_TLS_PORT="$(REGISTRY_TLS_PORT)" TLS_VM_NAME="$(TLS_VM_NAME)" scripts/e2e-registry-tls.sh
+
+e2e-registry-index: bootstrap image up
+	@REGISTRY_PORT="$(REGISTRY_PORT)" INDEX_VM_NAME="$(INDEX_VM_NAME)" scripts/e2e-registry-index.sh
 
 cases:
 	@scripts/cases.sh

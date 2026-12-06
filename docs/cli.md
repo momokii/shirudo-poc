@@ -44,6 +44,7 @@ registry fixture are not target VMs.
 | `e2e-registry` | `make e2e-registry` | OCI package push/pull proof |
 | `e2e-registry-negative` | `make e2e-registry-negative` | Rogue signer, tamper, wrong unload refusals |
 | `e2e-registry-tls` | `make e2e-registry-tls` | HTTPS + Basic auth, no-auth and wrong-CA refusals |
+| `e2e-registry-index` | `make e2e-registry-index` | Signed config -> signed index -> timer upgrade -> tampered index |
 | `registry-up/down/status` | `make registry-*` | Local OCI fixture lifecycle |
 | `cases` | `make cases` | List selectable cases |
 | `case-info` | `make case-info` | Show one case |
@@ -79,11 +80,14 @@ registry fixture are not target VMs.
 
 ```bash
 ./shirudo-lab e2e-registry-tls
+./shirudo-lab e2e-registry-index
 ./shirudo-lab registry-up
 ./shirudo-lab e2e-registry
 ./shirudo-lab e2e-registry-negative
 ./shirudo-lab e2e-registry-tls
 ./shirudo-lab e2e-registry-tls --vm-name my-tls --tls-port 5443
+./shirudo-lab e2e-registry-index --vm-name my-index
+./shirudo-lab e2e-registry-index --keep-vm --keep-registry
 ./shirudo-lab e2e-registry --targets 1
 ./shirudo-lab e2e-registry --targets 2 --port 5056
 ./shirudo-lab e2e-registry --keep-vm --keep-registry

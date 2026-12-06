@@ -55,6 +55,7 @@ need basic Linux and Docker skills.
 | **OCI delivery proof** | `./shirudo-lab e2e-registry` builds a signed `.bee`, pushes it to a local OCI fixture, and installs it on two targets through the registry. |
 | **Fail-closed proof** | `./shirudo-lab e2e-registry-negative` shows a rogue signer, a tampered package, and a wrong unload are refused, with no load and no state change. |
 | **TLS/auth proof** | `./shirudo-lab e2e-registry-tls` pushes and pulls over HTTPS with Basic auth, then refuses no-credential and wrong-CA pulls. |
+| **Signed-index delivery** | `./shirudo-lab e2e-registry-index` activates a signed config image, verifies a repository index, installs/upgrades by repository name, and refuses a tampered index. |
 | **Plain-language guide** | [Explained simply](docs/explained-simply.md) teaches the concepts with analogies and a glossary. |
 | **Reproducible environment** | Ubuntu 26.04 image, pinned upstream commit, pinned kernel artifact, no host package installs. |
 | **Diagrams** | System topology, trust chain, upatch lifecycle, and agent workflow. |
@@ -71,6 +72,8 @@ need basic Linux and Docker skills.
 | A rogue signer, tampered package, or wrong unload is refused | non-zero refusal, `upatch list` empty, shield still active |
 | A target pulls over HTTPS with credentials | `signed loader accepted`, `verdict: ok` |
 | No credentials or a wrong CA is refused | non-zero refusal, `upatch list` empty |
+| A target follows a signed repository index | `source=shirudo`, `1.0.0` -> `1.1.0`, `verdict: ok` |
+| A tampered index is refused | non-zero `bpm repo update`, installed version unchanged |
 | The CVE-2026-31431 reproducer reaches the vulnerable path before the shield | `SAFE` or `BROKEN` |
 | The same reproducer runs as the unprivileged `nobody` account after the shield | `BLOCKED` |
 | The precise splice probe before the shield | `SPLICE_OK` |
@@ -144,6 +147,7 @@ Optional, after the first run:
 ./shirudo-lab e2e-registry                       # build -> push -> OCI install -> TPM
 ./shirudo-lab e2e-registry-negative               # rogue signer/tamper/wrong unload
 ./shirudo-lab e2e-registry-tls                    # HTTPS + Basic auth
+./shirudo-lab e2e-registry-index                  # signed config/index/timer
 ./shirudo-lab mem-report                         # guest cap vs QEMU RSS
 ```
 
@@ -220,6 +224,7 @@ Use `shirudo-runtime` explicitly in non-interactive commands.
 
 | If you are... | Start here |
 |---|---|
+| Not sure where to start | [Choose your path](docs/choose-your-path.md) — four-command core, then optional depth |
 | New to Shirudo or security | [Explained simply](docs/explained-simply.md) → [Glossary](docs/glossary.md) → [Reading the E2E log](docs/reading-the-e2e-log.md) → [Verification](docs/verification.md) |
 | Ready to run the lab | [Quick start](#quick-start) → [Operations](docs/operations.md) |
 | Reviewing security | [Security](docs/security.md) → [Architecture](docs/architecture.md) → upstream threat model |
@@ -280,6 +285,8 @@ Start at the layer you need.
 - [Local OCI registry E2E](docs/registry-e2e.md) — build/push/install through a lab registry, and its limits
 - [Registry negative tests](docs/registry-negative.md) — what must be refused, and what the refusals do not prove
 - [Registry TLS and Basic auth](docs/registry-tls.md) — HTTPS/auth success and failure cases, and their limits
+- [Signed index, explained](docs/signed-index.md) — package-manager analogy and why the index is signed
+- [Signed-index delivery E2E](docs/registry-index.md) — config image, repo update, timer upgrade, tampered index
 - [CLI reference](docs/cli.md) — one entry point for every lab workflow
 - [Post-quantum signing keys](docs/post-quantum-keys.md) — ML-DSA-87 setup, rotation, and the repository-certificate caveat
 - [What Shirudo can and cannot protect](docs/expectations.md) — best case, conditional use, and non-guarantees

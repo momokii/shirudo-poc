@@ -18,6 +18,7 @@ REGISTRY_VM_COUNT=2
 NEGATIVE_VM_NAME="poc-negative"
 REGISTRY_TLS_PORT=5443
 TLS_VM_NAME="poc-tls"
+INDEX_VM_NAME="poc-index"
 KEEP_VM=0
 KEEP_REGISTRY=0
 
@@ -61,6 +62,7 @@ Commands:
   e2e-registry [opts]    Build/push/install through the local OCI registry
   e2e-registry-negative  Prove rogue signer, tamper, and wrong unload are refused
   e2e-registry-tls       Prove HTTPS plus Basic auth, and TLS/auth refusals
+  e2e-registry-index     Prove signed config -> signed index -> timer upgrade
   registry-up [--port]   Start the local OCI registry fixture
   registry-down          Stop the local OCI registry fixture
   registry-status        Show local OCI registry state
@@ -109,6 +111,12 @@ e2e-registry-tls options:
   --keep-vm              Keep the target VM after the proof
   --keep-registry        Keep the fixture and proxy after the proof
 
+e2e-registry-index options:
+  --vm-name NAME         Target VM name (default poc-index)
+  --port PORT            HTTP fixture port (default 5055)
+  --keep-vm              Keep the target VM after the proof
+  --keep-registry        Keep the fixture after the proof
+
 registry options:
   --port PORT
 
@@ -122,6 +130,7 @@ Examples:
   ./shirudo-lab e2e-registry --targets 2
   ./shirudo-lab e2e-registry-negative
   ./shirudo-lab e2e-registry-tls
+  ./shirudo-lab e2e-registry-index
   ./shirudo-lab cases
   ./shirudo-lab case-info --case cve-2026-31431-broad
   ./shirudo-lab mem-report
@@ -172,6 +181,14 @@ e2e-registry-tls options:
   --tls-port PORT        TLS proxy port (default 5443)
   --keep-vm              Keep the target VM
   --keep-registry        Keep the fixture and proxy
+HELP
+		;;
+	e2e-registry-index) cat <<'HELP'
+e2e-registry-index options:
+  --vm-name NAME         Target VM name (default poc-index)
+  --port PORT            HTTP fixture port (default 5055)
+  --keep-vm              Keep the target VM
+  --keep-registry        Keep the fixture
 HELP
 		;;
 	*) usage ;;
@@ -329,6 +346,23 @@ e2e-registry-tls)
 	done
 	run_make REGISTRY_PORT="$REGISTRY_PORT" REGISTRY_TLS_PORT="$REGISTRY_TLS_PORT" \
 		TLS_VM_NAME="$TLS_VM_NAME" KEEP_VM="$KEEP_VM" KEEP_REGISTRY="$KEEP_REGISTRY" e2e-registry-tls
+	;;
+e2e-registry-index)
+	while [[ $# -gt 0 ]]; do
+		case "$1" in
+		--vm-name) need_value "$@"; INDEX_VM_NAME="$2"; shift 2 ;;
+		--vm-name=*) INDEX_VM_NAME="${1#*=}"; shift ;;
+		--port) need_value "$@"; REGISTRY_PORT="$2"; shift 2 ;;
+		--port=*) REGISTRY_PORT="${1#*=}"; shift ;;
+		--keep-vm) KEEP_VM=1; shift ;;
+		--keep-registry) KEEP_REGISTRY=1; shift ;;
+		--dry-run) DRY_RUN=1; shift ;;
+		--help | -h) help_command e2e-registry-index; exit 0 ;;
+		*) die "unknown e2e-registry-index option: $1" ;;
+		esac
+	done
+	run_make REGISTRY_PORT="$REGISTRY_PORT" INDEX_VM_NAME="$INDEX_VM_NAME" \
+		KEEP_VM="$KEEP_VM" KEEP_REGISTRY="$KEEP_REGISTRY" e2e-registry-index
 	;;
 registry-up | registry-down | registry-status)
 	while [[ $# -gt 0 ]]; do

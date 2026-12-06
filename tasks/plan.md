@@ -1,9 +1,9 @@
-# Plan: registry TLS/auth — V1
+# Plan: rich-but-layered V2
 
-1. Add a local TLS + Basic-auth terminator in front of the HTTP fixture.
-2. Generate a throwaway CA/server cert with SANs for 127.0.0.1 and 10.0.2.2.
-3. Push and pull a trusted package through HTTPS with credentials.
-4. Prove missing credentials and a wrong CA are refused with no load.
-5. Prove recovery, block/uninstall, and TPM evidence.
-6. Document the boundary and add CLI/Make targets.
-7. Run docs-check, lint, CLI smoke, and the new E2E.
+1. Write audience router and adjust README/start-here/CLI pointers.
+2. Add the signed-index concept page.
+3. Add the signed-index E2E script and Make/CLI mappings.
+4. Prove install, timer upgrade, tampered-index refusal, and TPM evidence.
+5. Document exact evidence and limits.
+6. Run docs-check, lint, CLI smoke, signed-index E2E, and existing registry E2E.
+7. Commit, push, CI.

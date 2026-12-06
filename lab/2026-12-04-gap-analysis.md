@@ -30,6 +30,9 @@ Primary references:
 | Rogue signer, tampered package, wrong unload refused | `e2e-registry-negative` |
 | No-load/TPM-clean after refusals | `e2e-registry-negative` |
 | TLS + Basic auth success/refusal | `e2e-registry-tls` |
+| Signed config + repository subscription | `e2e-registry-index` |
+| Timer/upgrade from a newer index | `e2e-registry-index` |
+| Tampered index refused | `e2e-registry-index` |
 | Memory/VM cleanup | preflight, `--no-keep` |
 | Purpose, expectations, limits | README, `docs/expectations.md`, `docs/use-cases...` |
 | CLI entrypoint | `./shirudo-lab`, `make test-cli` |
@@ -38,16 +41,23 @@ Primary references:
 
 ### 1. Signed-index subscription and timer upgrade
 
-`e2e-registry` pushes a signed index, but the target installs by **direct OCI
-tag**. It does not exercise:
+Implemented in `e2e-registry-index`:
 
-- `bpm repo update` against a repository configured in a signed config image;
-- `bpm upgrade` from a newer index;
-- `shirudo-bpm-repo-update.timer` and `shirudo-bpm-tree-sync.timer`;
-- an index signature failure.
+- a signed config image with a repository definition and certificate;
+- `image update` and `bpm repo update`;
+- install by repository name;
+- `shirudo-bpm-repo-update.timer` being active and the service upgrading
+  1.0.0 to 1.1.0;
+- a corrupted index blob being refused while 1.1.0 stays loaded.
 
-This is the largest delivery gap. It needs a signed config image containing
-the repository definition and repository certificate.
+Still missing:
+
+- upatch-tree subscription and `shirudo-bpm-tree-sync.timer`;
+- a real timer interval wait (the proof starts the service directly);
+- production certificate/key hierarchy;
+- signed-index rollback/downgrade policy.
+
+The largest delivery gap is now covered for one target and one repository.
 
 ### 2. Negative signature/admission tests
 
@@ -62,7 +72,6 @@ Implemented in `e2e-registry-negative`:
 
 Still missing:
 
-- a tampered index signature (needs the signed-index subscription path);
 - manifest/index rollback and version-downgrade cases;
 - certificate-chain and expiry cases;
 - a tampered package under a **trusted** signer with a separately valid
@@ -122,21 +131,20 @@ the mechanism, not a production deployment:
 | Kernel config/cmdline/hardening | Test kernel; partial |
 | Operator host | Covered |
 | Key creation/custody | Test key; no custody/HSM |
-| Config image/repositories/tree/labels | Fixture; no repo subscription |
+| Config image/repositories/tree/labels | Repository covered by `e2e-registry-index`; tree/labels not |
 | Collector/export | Not covered |
 | Runtime/UKI/initrd | Test images; no production UKI |
 | Target package/drop-ins | Covered in test VM |
 | First boot/status/attestation | Covered in test VM |
-| Package timers/upgrade | Not covered |
+| Package timers/upgrade | Covered by `e2e-registry-index` |
 | Alerts/tamper monitoring | Not covered |
 | Backup/incident/upgrade procedure | Docs only |
 
 ## Priority
 
-1. **Signed-index subscription + timer upgrade** — closes the largest delivery
-   gap; also unlocks the tampered-index case.
-2. **Physical TPM/UKI/Secure Boot** — validates the boot/evidence assumptions.
-3. **Collector/attestation operations** — makes fleet monitoring real.
+1. **Physical TPM/UKI/Secure Boot** — validates the boot/evidence assumptions.
+2. **Collector/attestation operations** — makes fleet monitoring real.
+3. **Upatch-tree subscription** — the remaining delivery path.
 4. **Multi-arch + hosted KVM CI** — broadens and automates validation.
 
 The P0 negative signature/tamper cases are now covered by

@@ -84,6 +84,10 @@ fails, fix that before running a proof.
 
 ## 4. The shortest successful path
 
+Not sure this is the path you want? Use
+[Choose your path](choose-your-path.md) to pick by question instead of by
+command count.
+
 ```bash
 ./shirudo-lab bootstrap   # clone the pinned upstream checkout
 ./shirudo-lab image       # build the lab image (first time: 10–20 minutes)
@@ -162,6 +166,13 @@ cat results/registry-tls-summary.txt
 cat results/registry-tls/no-auth.txt
 ```
 
+For signed-index delivery:
+
+```bash
+cat results/registry-index-summary.txt
+cat results/registry-index/verify.txt
+```
+
 ## 7. What you just proved — and did not prove
 
 You proved, on a disposable test target:
@@ -181,7 +192,12 @@ You did **not** prove:
 
 The full expectation boundary is [What Shirudo can and cannot protect](expectations.md).
 
-## 8. Next steps
+## 8. Optional advanced proofs
+
+The core path ended at section 7. Everything below is optional. Pick one
+question at a time; you do not need to run them all.
+
+[Choose your path](choose-your-path.md) gives the same material by intent.
 
 ### Multiple independent VMs
 
@@ -220,6 +236,23 @@ For HTTPS and Basic auth:
 
 It proves the good pull and refuses no credentials and a wrong CA. Read
 [Registry TLS and Basic auth](registry-tls.md).
+
+### Signed-index delivery
+
+```bash
+./shirudo-lab e2e-registry-index
+```
+
+This is the advanced delivery path:
+
+- a signed config image gives the target a repository definition;
+- the target verifies the signed index;
+- `bpm install <source>/<package>` installs by repository name;
+- the repository timer/service upgrades `1.0.0` to `1.1.0`;
+- a tampered index is refused while the loaded shield stays active.
+
+Read [Signed index, explained](signed-index.md) first, then
+[Signed-index delivery E2E](registry-index.md).
 
 ### Other cases
 
@@ -263,6 +296,7 @@ state.
 | Test OCI delivery | [Local OCI registry E2E](registry-e2e.md) |
 | Test refusal paths | [Registry negative tests](registry-negative.md) |
 | Test HTTPS/auth | [Registry TLS and Basic auth](registry-tls.md) |
+| Test automatic repository delivery | [Signed index, explained](signed-index.md), [Signed-index delivery E2E](registry-index.md) |
 | Use one CLI | [CLI reference](cli.md) |
 | Rotate signing keys | [Post-quantum keys](post-quantum-keys.md) |
 | Fix an error | [Troubleshooting](troubleshooting.md) |

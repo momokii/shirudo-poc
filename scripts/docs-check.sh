@@ -56,6 +56,9 @@ for path in files:
 
 required = [
     root / "docs/start-here.md",
+    root / "docs/choose-your-path.md",
+    root / "docs/signed-index.md",
+    root / "docs/registry-index.md",
     root / "docs/expectations.md",
     root / "docs/post-quantum-keys.md",
     root / "docs/reading-the-e2e-log.md",
