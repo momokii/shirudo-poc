@@ -21,6 +21,18 @@ container_running || die "container $CONTAINER is not running; run 'make up'"
 docker exec "$CONTAINER" bash -lc \
 	'rm -f /results/e2e-summary.txt /results/e2e-ev.json /results/e2e-predict.txt /results/e2e-verify.txt /results/e2e-payload.txt'
 
+log_section "CORE E2E: signed shield blocks one CVE path"
+log "what this test does:"
+log "  1. boot one target VM and run the reproducer as nobody"
+log "  2. load a signed upatch and run the same attempt again"
+log "  3. prove the attack is blocked while the shield is loaded"
+log "  4. unload, restore the before state, and verify TPM evidence"
+log "what success looks like:"
+log "  before=SAFE or BROKEN -> loaded=BLOCKED -> unloaded=same as before -> tpm=ok"
+log "what it does not prove:"
+log "  production boot/fleet, other attack variants, or shield correctness"
+log "docs: docs/start-here.md and docs/reading-the-e2e-log.md"
+
 log_section "LAB TOPOLOGY"
 log "operator: Docker container $CONTAINER (build and sign; not a target VM)"
 log "registry: not used; the artifact is copied over the 9p share"

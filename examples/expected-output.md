@@ -21,6 +21,21 @@ cve-2025-71093               CVE-2025-71093     detector       catalog-only  cve
 
 ## `make e2e`
 
+Before the first proof line, `./shirudo-lab e2e` prints a short orientation
+banner:
+
+```text
+== CORE E2E: signed shield blocks one CVE path ==
+What happens: one VM; the attack path is reachable -> a signed upatch loads
+              -> the same attack is blocked -> the shield unloads
+              -> the operator verifies TPM evidence.
+Expected:     before=SAFE or BROKEN; loaded=BLOCKED; unloaded=before; tpm=ok.
+Not proved:   production boot/fleet, other attack variants, or shield correctness.
+Docs:         docs/start-here.md, docs/reading-the-e2e-log.md
+```
+
+The proof log then starts with its own section banner:
+
 ```text
 [poc] case: cve-2026-31431 (CVE-2026-31431, mitigation, full-e2e)
 [poc] experiment: CVE-2026-31431 - the failed-decrypt write-back is reachable only when foreign page-cache pages are aliased into an AF_ALG socket by a zero-copy splice

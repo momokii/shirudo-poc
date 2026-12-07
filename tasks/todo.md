@@ -1,6 +1,7 @@
-- [x] Audience router and pointers
-- [x] Signed-index concept page
-- [x] Signed-index E2E script and CLI
-- [x] Run signed-index E2E and iterate
-- [x] Docs, lint, CLI, existing E2E
+- [x] Add CLI help structure and proof map
+- [x] Add per-proof help text
+- [x] Add runtime proof banners
+- [x] Add core E2E intro
+- [x] Update docs and CLI tests
+- [x] Run focused/real verification
 - [x] Commit, push, CI

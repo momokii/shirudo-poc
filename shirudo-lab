@@ -48,7 +48,22 @@ Usage:
   ./shirudo-lab --dry-run <command> [options]
   LAB_DRY_RUN=1 ./shirudo-lab <command>
 
-Commands:
+Start here (first successful proof):
+  ./shirudo-lab doctor
+  ./shirudo-lab bootstrap
+  ./shirudo-lab image
+  ./shirudo-lab up
+  ./shirudo-lab e2e
+
+What do you want to prove?
+  e2e                    core: signed shield blocks one CVE path, then TPM
+  e2e-multi              the same proof on independent target VMs
+  e2e-registry           a signed package pulled through OCI (direct tag)
+  e2e-registry-negative  wrong signer, tampered package, wrong unload refused
+  e2e-registry-tls       HTTPS + Basic auth, and credential/CA refusals
+  e2e-registry-index     signed config/index, timer upgrade, tampered index
+
+Full command map:
   bootstrap              Clone the pinned upstream checkout
   image [--force]        Build the Docker image
   up                     Start or reuse the lab container
@@ -142,14 +157,45 @@ help_command() {
 	case "${1:-}" in
 	"") usage ;;
 	e2e) cat <<'HELP'
-e2e options:
+e2e — core proof (one VM)
+
+What it does:
+  Boots one fresh VM, runs the reproducer as nobody, loads a signed upatch,
+  proves the path is blocked, unloads, and verifies TPM evidence.
+
+Success looks like:
+  before=SAFE or BROKEN -> loaded=BLOCKED -> unloaded=before -> tpm=ok
+
+Does not prove:
+  production boot, fleet behaviour, other attack variants, or shield correctness.
+
+Docs:
+  docs/start-here.md
+  docs/reading-the-e2e-log.md
+
+Options:
   --case ID              Full-E2E case (default cve-2026-31431)
   --vm-name NAME         E2E VM name (default poc-e2e)
   --dry-run              Print the make command
 HELP
 		;;
 	e2e-multi) cat <<'HELP'
-e2e-multi options:
+e2e-multi — core proof on independent targets
+
+What it does:
+  Runs the same signed shield and assertions on two or more VMs, each with its
+  own vTPM, then verifies every target separately.
+
+Success looks like:
+  every VM: before -> BLOCKED -> restored -> tpm=ok
+
+Does not prove:
+  fleet scale, canary traffic splitting, or a real registry.
+
+Docs:
+  docs/multi-vm-poc.md
+
+Options:
   --case ID              Full-E2E case (default cve-2026-31431)
   --count N              Number of default targets (default 2)
   --names "A B"          Explicit target names
@@ -159,7 +205,24 @@ e2e-multi options:
 HELP
 		;;
 	e2e-registry) cat <<'HELP'
-e2e-registry options:
+e2e-registry — signed package through OCI (direct tag)
+
+What it does:
+  Builds and signs a package, pushes it and a signed index to the local
+  fixture, then has targets pull it by direct OCI tag, block, uninstall, and
+  verify TPM.
+
+Success looks like:
+  signed loader accepted -> BLOCKED/SPLICE_BLOCKED -> restored -> tpm=ok
+
+Does not prove:
+  signed-index subscription in this proof (use e2e-registry-index), TLS/auth
+  (use e2e-registry-tls), or a production registry.
+
+Docs:
+  docs/registry-e2e.md
+
+Options:
   --targets N            Targets (default 2)
   --port PORT            Registry port (default 5055)
   --keep-vm              Keep target VMs
@@ -167,7 +230,23 @@ e2e-registry options:
 HELP
 		;;
 	e2e-registry-negative) cat <<'HELP'
-e2e-registry-negative options:
+e2e-registry-negative — fail-closed admission
+
+What it does:
+  Attempts a rogue signer, a tampered package, and a wrong-payload unload.
+  The target must refuse them, load nothing, and keep the good shield working.
+
+Success looks like:
+  refusals -> upatch list empty -> wrong unload refused with shield still active
+  -> good package installs -> tpm=ok
+
+Does not prove:
+  every tamper location, a production admission policy, or fleet behaviour.
+
+Docs:
+  docs/registry-negative.md
+
+Options:
   --vm-name NAME         Target VM name (default poc-negative)
   --port PORT            Registry port (default 5055)
   --keep-vm              Keep the target VM
@@ -175,7 +254,23 @@ e2e-registry-negative options:
 HELP
 		;;
 	e2e-registry-tls) cat <<'HELP'
-e2e-registry-tls options:
+e2e-registry-tls — HTTPS plus Basic auth
+
+What it does:
+  Starts a local TLS + Basic-auth proxy in front of the HTTP fixture, proves a
+  good pull, and refuses a no-credential pull and a wrong-CA pull.
+
+Success looks like:
+  good pull: BLOCKED/SPLICE_BLOCKED -> restored -> tpm=ok
+  no credentials: refused; wrong CA: refused; no upatch loaded
+
+Does not prove:
+  bearer/OIDC, mTLS, certificate rotation, or a production gateway.
+
+Docs:
+  docs/registry-tls.md
+
+Options:
   --vm-name NAME         Target VM name (default poc-tls)
   --port PORT            HTTP fixture port (default 5055)
   --tls-port PORT        TLS proxy port (default 5443)
@@ -184,7 +279,25 @@ e2e-registry-tls options:
 HELP
 		;;
 	e2e-registry-index) cat <<'HELP'
-e2e-registry-index options:
+e2e-registry-index — signed repository delivery
+
+What it does:
+  Activates a signed config image with a repository definition, verifies the
+  signed index, installs by repository name, upgrades through the repository
+  service, and refuses a tampered index.
+
+Success looks like:
+  config Consistent=yes/Pending=no -> 1.0.0 -> 1.1.0 -> tampered index refused
+  -> uninstall restores -> tpm=ok
+
+Does not prove:
+  production key hierarchy, fleet rollout, TLS/auth, or a full timer-interval wait.
+
+Docs:
+  docs/signed-index.md
+  docs/registry-index.md
+
+Options:
   --vm-name NAME         Target VM name (default poc-index)
   --port PORT            HTTP fixture port (default 5055)
   --keep-vm              Keep the target VM
@@ -195,6 +308,90 @@ HELP
 	esac
 }
 
+proof_intro() {
+	case "$1" in
+	e2e)
+		cat <<'INTRO'
+
+== CORE E2E: signed shield blocks one CVE path ==
+What happens: one VM; the attack path is reachable -> a signed upatch loads
+              -> the same attack is blocked -> the shield unloads
+              -> the operator verifies TPM evidence.
+Expected:     before=SAFE or BROKEN; loaded=BLOCKED; unloaded=before; tpm=ok.
+Not proved:   production boot/fleet, other attack variants, or shield correctness.
+Docs:         docs/start-here.md, docs/reading-the-e2e-log.md
+INTRO
+		;;
+	e2e-multi)
+		cat <<'INTRO'
+
+== MULTI-VM E2E: the core proof on independent targets ==
+What happens: the same signed shield and assertions run on two or more VMs.
+Expected:     every VM reports before -> BLOCKED -> restored -> tpm=ok.
+Not proved:   fleet scale, canary traffic splitting, or a real registry.
+Docs:         docs/multi-vm-poc.md
+INTRO
+		;;
+	e2e-registry)
+		cat <<'INTRO'
+
+== REGISTRY E2E: signed package through OCI (direct tag) ==
+What happens: build/push a signed package and index, then each target pulls
+              the package by direct OCI tag, blocks, uninstalls, and verifies TPM.
+Expected:     signed loader accepted; BLOCKED/SPLICE_BLOCKED; restored; tpm=ok.
+Not proved:   signed-index subscription in this proof (use e2e-registry-index);
+              TLS/auth (use e2e-registry-tls); a production registry.
+Docs:         docs/registry-e2e.md
+INTRO
+		;;
+	e2e-registry-negative)
+		cat <<'INTRO'
+
+== REGISTRY NEGATIVE E2E: what must be refused ==
+What happens: a rogue signer, a tampered package, and a wrong unload are
+              attempted; the target must stay unchanged and keep the shield on.
+Expected:     refusals; upatch list empty after bad installs; still BLOCKED
+              after the wrong unload; the good package still works; tpm=ok.
+Not proved:   every tamper location or a production admission policy.
+Docs:         docs/registry-negative.md
+INTRO
+		;;
+	e2e-registry-tls)
+		cat <<'INTRO'
+
+== REGISTRY TLS/AUTH E2E: HTTPS plus Basic auth ==
+What happens: a local TLS proxy requires Basic auth in front of the HTTP
+              fixture; the target pulls, then attempts a no-auth and wrong-CA pull.
+Expected:     good pull blocks and verifies; no-auth/wrong-CA are refused
+              without loading anything; tpm=ok.
+Not proved:   bearer/OIDC, mTLS, certificate rotation, or a production gateway.
+Docs:         docs/registry-tls.md
+INTRO
+		;;
+	e2e-registry-index)
+		cat <<'INTRO'
+
+== SIGNED-INDEX E2E: repository delivery and timer upgrade ==
+What happens: a signed config image names a repository; the target verifies the
+              signed index, installs by repository name, upgrades 1.0.0 -> 1.1.0
+              through the repository service, then sees a tampered index refused.
+Expected:     config consistent; install/upgrade BLOCKED; tampered index leaves
+              1.1.0 loaded; uninstall restores; tpm=ok.
+Not proved:   production key hierarchy, fleet rollout, TLS/auth (separate proof),
+              or a full timer interval wait.
+Docs:         docs/signed-index.md, docs/registry-index.md
+INTRO
+		;;
+	*) return 0 ;;
+	esac
+}
+
+run_proof() {
+	local key="$1"
+	shift
+	proof_intro "$key"
+	run_make "$@"
+}
 
 doctor() {
 	local fail=0
@@ -269,7 +466,7 @@ e2e | test)
 		*) die "unknown e2e option: $1" ;;
 		esac
 	done
-	run_make CASE="$CASE" E2E_VM_NAME="$E2E_VM_NAME" "$cmd"
+	run_proof e2e CASE="$CASE" E2E_VM_NAME="$E2E_VM_NAME" "$cmd"
 	;;
 e2e-multi)
 	while [[ $# -gt 0 ]]; do
@@ -291,7 +488,7 @@ e2e-multi)
 		*) die "unknown e2e-multi option: $1" ;;
 		esac
 	done
-	run_make CASE="$CASE" VM_COUNT="$VM_COUNT" E2E_VM_NAMES="$E2E_VM_NAMES" \
+	run_proof e2e-multi CASE="$CASE" VM_COUNT="$VM_COUNT" E2E_VM_NAMES="$E2E_VM_NAMES" \
 		KEEP_VMS="$KEEP_VMS" MEM_PER_VM_GB="$PER_VM" MEM_RESERVE_GB="$RESERVE" e2e-multi
 	;;
 e2e-registry)
@@ -308,7 +505,7 @@ e2e-registry)
 		*) die "unknown e2e-registry option: $1" ;;
 		esac
 	done
-	run_make REGISTRY_PORT="$REGISTRY_PORT" REGISTRY_VM_COUNT="$REGISTRY_VM_COUNT" \
+	run_proof e2e-registry REGISTRY_PORT="$REGISTRY_PORT" REGISTRY_VM_COUNT="$REGISTRY_VM_COUNT" \
 		KEEP_VM="$KEEP_VM" KEEP_REGISTRY="$KEEP_REGISTRY" e2e-registry
 	;;
 e2e-registry-negative)
@@ -325,7 +522,7 @@ e2e-registry-negative)
 		*) die "unknown e2e-registry-negative option: $1" ;;
 		esac
 	done
-	run_make REGISTRY_PORT="$REGISTRY_PORT" NEGATIVE_VM_NAME="$NEGATIVE_VM_NAME" \
+	run_proof e2e-registry-negative REGISTRY_PORT="$REGISTRY_PORT" NEGATIVE_VM_NAME="$NEGATIVE_VM_NAME" \
 		KEEP_VM="$KEEP_VM" KEEP_REGISTRY="$KEEP_REGISTRY" e2e-registry-negative
 	;;
 e2e-registry-tls)
@@ -344,7 +541,7 @@ e2e-registry-tls)
 		*) die "unknown e2e-registry-tls option: $1" ;;
 		esac
 	done
-	run_make REGISTRY_PORT="$REGISTRY_PORT" REGISTRY_TLS_PORT="$REGISTRY_TLS_PORT" \
+	run_proof e2e-registry-tls REGISTRY_PORT="$REGISTRY_PORT" REGISTRY_TLS_PORT="$REGISTRY_TLS_PORT" \
 		TLS_VM_NAME="$TLS_VM_NAME" KEEP_VM="$KEEP_VM" KEEP_REGISTRY="$KEEP_REGISTRY" e2e-registry-tls
 	;;
 e2e-registry-index)
@@ -361,7 +558,7 @@ e2e-registry-index)
 		*) die "unknown e2e-registry-index option: $1" ;;
 		esac
 	done
-	run_make REGISTRY_PORT="$REGISTRY_PORT" INDEX_VM_NAME="$INDEX_VM_NAME" \
+	run_proof e2e-registry-index REGISTRY_PORT="$REGISTRY_PORT" INDEX_VM_NAME="$INDEX_VM_NAME" \
 		KEEP_VM="$KEEP_VM" KEEP_REGISTRY="$KEEP_REGISTRY" e2e-registry-index
 	;;
 registry-up | registry-down | registry-status)

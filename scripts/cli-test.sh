@@ -19,11 +19,22 @@ check() {
 
 check "help" ./shirudo-lab help
 check "help e2e-multi" ./shirudo-lab help e2e-multi
+check "help e2e-registry-index" ./shirudo-lab help e2e-registry-index
 check "cases" ./shirudo-lab cases
 check "case-info" ./shirudo-lab case-info --case cve-2026-31431-broad
 
 out="$(./shirudo-lab --dry-run e2e --case cve-2026-31431-broad)"
 grep -Fq 'CASE=cve-2026-31431-broad' <<<"$out" || { printf 'cli: FAIL: global dry-run/case\n' >&2; fail=1; }
+grep -Fq '== CORE E2E' <<<"$out" || { printf 'cli: FAIL: core proof banner\n' >&2; fail=1; }
+
+out="$(./shirudo-lab help)"
+grep -Fq 'Start here' <<<"$out" || { printf 'cli: FAIL: help start block\n' >&2; fail=1; }
+grep -Fq 'What do you want to prove?' <<<"$out" || { printf 'cli: FAIL: help proof map\n' >&2; fail=1; }
+
+out="$(./shirudo-lab help e2e-registry-index)"
+grep -Fq 'What it does' <<<"$out" || { printf 'cli: FAIL: proof help what\n' >&2; fail=1; }
+grep -Fq 'Does not prove' <<<"$out" || { printf 'cli: FAIL: proof help limits\n' >&2; fail=1; }
+grep -Fq 'docs/registry-index.md' <<<"$out" || { printf 'cli: FAIL: proof help docs\n' >&2; fail=1; }
 
 out="$(./shirudo-lab --dry-run e2e-multi --count 3 --no-keep --per-vm 5 --reserve 2)"
 grep -Fq 'VM_COUNT=3' <<<"$out" || { printf 'cli: FAIL: multi count\n' >&2; fail=1; }
