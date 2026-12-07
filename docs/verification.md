@@ -247,8 +247,9 @@ grep -H 'verdict: ok' results/multi/*-verify.txt
 The multi-VM run still copies the `.upatch` file over a 9p share. The separate
 `make e2e-registry` proof covers a direct OCI tag install from the local
 registry fixture; it does **not** cover signed-index subscription, a canary
-traffic splitter, a physical TPM, a production UKI, or fleet scale. TLS/auth
-has its own `make e2e-registry-tls` proof.
+traffic splitter, a physical TPM, a production UKI, or fleet scale.
+`make e2e-registry-index` covers one-target signed-index delivery separately.
+TLS/auth has its own `make e2e-registry-tls` proof.
 See [Multi-VM E2E lab](multi-vm-poc.md) and
 [Local OCI registry E2E](registry-e2e.md).
 
@@ -271,7 +272,9 @@ make e2e-registry REGISTRY_VM_COUNT=1
 It builds a signed `.bee`, pushes the package and signed index to a local OCI
 fixture, has each target `bpm install` it, checks block/uninstall, and verifies
 TPM evidence. The target uses a direct OCI tag install; signed-index
-subscription is not exercised. See [Local OCI registry E2E](registry-e2e.md).
+subscription is not exercised by this proof. See
+[Local OCI registry E2E](registry-e2e.md). The separate
+`make e2e-registry-index` proof covers signed-index delivery.
 
 ## Registry negative E2E
 

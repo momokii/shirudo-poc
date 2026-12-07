@@ -207,16 +207,18 @@ Yes: `make e2e-multi` runs the same proof on independent VMs, each with its own
 vTPM and evidence. The multi-VM proof copies the artifact over 9p. A separate
 `make e2e-registry` builds a signed `.bee`, pushes it to a local OCI fixture,
 and has two targets install it. It uses a direct OCI tag install; signed-index
-subscription is not exercised. See [Multi-VM E2E lab](multi-vm-poc.md) and
-[Local OCI registry E2E](registry-e2e.md).
+subscription is not exercised by that proof. See [Multi-VM E2E lab](multi-vm-poc.md)
+and [Local OCI registry E2E](registry-e2e.md).
 
 ## Does `make e2e-registry` prove the signed index works?
 
-Not fully. It pushes the package **and** a signed repository index, then serves
-both. The target installs by direct OCI tag, so it does not consume the signed
-index through `bpm repo update`/config-image subscription. It proves OCI pull,
-package install, loader enforcement, uninstall, and TPM evidence. Signed-index
-subscription and timer upgrades remain outside this proof.
+`make e2e-registry` alone does not. It pushes the package **and** a signed
+repository index, then serves both, but the target installs by direct OCI tag.
+It proves OCI pull, package install, loader enforcement, uninstall, and TPM
+evidence. For the signed-index path, run `make e2e-registry-index`; that proof
+activates a signed config image, runs `bpm repo update`, installs by repository
+name, upgrades through the repository service, and refuses a tampered index. It
+still covers one target and one repository, not fleet rollout.
 
 ## Is the registry fixture secure enough for production?
 

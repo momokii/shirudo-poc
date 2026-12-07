@@ -160,7 +160,9 @@ guest's `/mnt/shirudo-out` is the shared result directory for that VM.
 - **No registry path in this multi-VM script.** It copies the `.upatch` file; it
   does not run `bpm push`, `bpm repo update`, `bpm install`, or an OCI pull.
   The separate [registry E2E](registry-e2e.md) covers a direct OCI tag install;
-  signed-index subscription is still outside both proofs `[inference]`.
+  [signed-index delivery](registry-index.md) covers one-target repository
+  subscription. Multi-target subscription and rollout are still outside both
+  proofs `[inference]`.
 - **No independent operators.** All VMs trust the same test key and the same
   build. This does not test key rotation or per-team keys `[inference]`.
 - **No real canary routing.** `poc-fleet-canary` is a name, not a traffic
@@ -177,13 +179,13 @@ guest's `/mnt/shirudo-out` is the shared result directory for that VM.
 
 ## Next steps for a richer fleet proof
 
-These are planned, not implemented `[inference]`:
+Some delivery depth now exists, but these are still planned, not implemented
+`[inference]`:
 
-1. Add a local OCI registry and publish the same upatch through `bpm`, so each
-   VM pulls rather than receives a copied file.
-2. Give the canary and production VMs different config images or package sets,
+1. Give the canary and production VMs different config images or package sets,
    then show that each target's evidence matches its own expected state.
-3. Add a negative case: a VM with a stale/unloaded state must fail verification.
+2. Add a negative case: a VM with a stale/unloaded state must fail verification.
+3. Run the signed-index path on multiple targets, not just one.
 4. Add a second architecture or a second kernel build.
 5. Automate the summary as a CI job on a self-hosted KVM runner.
 

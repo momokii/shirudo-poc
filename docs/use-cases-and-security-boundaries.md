@@ -238,8 +238,9 @@ adds a direct OCI tag install on two targets `[inference]`:
 - TPM evidence verifies offline.
 
 It does **not** prove every use case above, a production boot chain, a physical
-TPM, signed-index subscription, fleet behaviour, or that a shield is a correct
-mitigation. Use the official deployment and threat-model guidance for the rest.
+TPM, production-scale signed-index rollout, fleet behaviour, or that a shield
+is a correct mitigation. A separate `e2e-registry-index` proof covers one-target
+signed-index delivery. Use the official deployment and threat-model guidance for the rest.
 
 ## 10. Sources
 

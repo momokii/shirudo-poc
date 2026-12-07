@@ -215,8 +215,8 @@ use the registry; that is a separate proof.
 ```
 
 This builds a package, pushes it to a local OCI fixture, and each target
-installs it through `bpm install`. It still uses a **direct tag**, not a
-signed-index subscription.
+installs it through `bpm install`. This proof uses a **direct tag**; the
+signed-index path below is a separate proof.
 
 The negative proof is the fail-closed counterpart:
 

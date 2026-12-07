@@ -23,6 +23,9 @@ reproducible, safe, and honest about what it proves.
 - Keep commands copy-pasteable and paths relative to this repository.
 - Do not claim more than the evidence shows. "The lab proves X on the test VM"
   is different from "Shirudo is secure in production".
+- When a command, proof, limitation, or status changes, update the matching
+  page, README table, `examples/expected-output.md`, and lab record in the same
+  change. `make docs-check` checks structure, not semantic freshness.
 
 ## Making a change
 

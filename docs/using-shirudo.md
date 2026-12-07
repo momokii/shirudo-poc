@@ -231,7 +231,7 @@ records the expected register/PCR values for future attestation `[docs]`.
 | Operator | One container, throwaway test key, direct file copy | Operator host/package, protected ML-DSA-87 key, image generators, registry |
 | Target | QEMU guest, CI bpf-next kernel, software TPM | Hardware/VM, required kernel, TPM 2.0, measured UKI, dm-verity |
 | Boot | Simple test initrd | Signed UKI, measured boot, Secure Boot, PCR binding |
-| Delivery | Local 9p share; `make e2e-registry` adds direct OCI tag install | OCI registry, signed index, signed upatch tree, systemd timers |
+| Delivery | Local 9p; `e2e-registry` adds direct OCI tag; `e2e-registry-index` adds one-target signed index + timer/service | OCI registry, fleet signed index/tree, rollout policy |
 | Config | Test runtime/config bundle | Signed config image with repositories, certificates, labels, vouch/revoke |
 | Attestation | Test nonce and test certificates | Nonce, pinned AK/EK, expected PCRs/register/config root, monitoring |
 | Application | Reproducer as the workload | Your application, deployed separately on the target |

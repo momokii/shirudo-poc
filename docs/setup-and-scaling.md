@@ -397,9 +397,13 @@ It builds and signs the upatch once, boots each VM with its own vTPM, runs the
 same behavioural assertions on every target, and verifies each target's
 evidence offline. It copies the artifact over a 9p share; it does not use a real
 traffic splitter. A separate `make e2e-registry` proof adds a direct OCI tag
-install from a local registry fixture; signed-index subscription is still
-outside the lab. See [Multi-VM E2E lab](multi-vm-poc.md) and
-[Local OCI registry E2E](registry-e2e.md).
+install from a local registry fixture. A second proof,
+`make e2e-registry-index`, covers a signed config image, signed index, install
+by repository name, and timer/service upgrade on one target. Multi-target
+subscription, rollout policy, and registry scale remain outside the lab. See
+[Multi-VM E2E lab](multi-vm-poc.md),
+[Local OCI registry E2E](registry-e2e.md), and
+[Signed-index delivery E2E](registry-index.md).
 
 ## 14. References
 

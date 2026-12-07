@@ -204,7 +204,7 @@ Do not:
 | Area | This lab | Production authoring |
 |---|---|---|
 | Key | Throwaway test key | Protected operator key, human custody |
-| Delivery | Local 9p share; `make e2e-registry` adds direct OCI tag install | OCI registry, signed index/tree |
+| Delivery | Local 9p; `e2e-registry` adds direct OCI tag; `e2e-registry-index` adds one-target signed index | OCI registry, fleet signed index/tree |
 | Target | QEMU guest, CI kernel, `swtpm` | Hardware/VM, required kernel, TPM 2.0, measured UKI |
 | Approval | Lab operator | Human review + signing + deployment decision |
 | Validation | One CVE primitive | Exploit and workload tests on the shipping kernel |

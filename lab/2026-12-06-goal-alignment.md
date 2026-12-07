@@ -63,6 +63,38 @@ No other goal-level mismatch was found: the added capability is optional,
 documented with limits, and does not change the core contract or the
 non-goals.
 
+## Docs freshness audit
+
+After V2, several pages still described signed-index subscription as absent
+rather than as a separate proof. Fixed:
+
+- `docs/expectations.md`;
+- `docs/setup-and-scaling.md`;
+- `docs/architecture.md`;
+- `docs/use-cases-and-security-boundaries.md`;
+- `docs/multi-vm-poc.md`;
+- `docs/faq.md`;
+- `docs/registry-e2e.md`;
+- `docs/reading-the-e2e-log.md`;
+- `docs/agent-authoring.md`;
+- `docs/using-shirudo.md`;
+- `docs/verification.md`;
+- `docs/start-here.md`;
+- `examples/expected-output.md`.
+
+The wording now distinguishes:
+
+- the direct-tag proof, which does **not** consume a signed index;
+- the separate `e2e-registry-index` proof, which does, on one target;
+- multi-target/fleet subscription, which is still out of scope.
+
+`README.md` also no longer says “two delivery styles”.
+
+The required-file lists in `scripts/lint.sh` and `scripts/docs-check.sh` include
+the new pages. `make docs-check`, `make lint`, and `make test-cli` pass. A
+future semantic change still requires a human/agent update; the link checker
+cannot detect a stale claim.
+
 ## What remains out of scope
 
 - upatch-tree subscription and tree sync;

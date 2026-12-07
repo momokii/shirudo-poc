@@ -166,7 +166,8 @@ The lab proves one CVE primitive on a disposable QEMU guest, with a test key,
 
 - a production UKI/Secure Boot chain;
 - a physical TPM or real fleet;
-- a signed-index subscription or timer upgrade;
+- a production-scale signed-index subscription or timer policy (the lab
+  proves one target and one repository; fleet rollout is still out of scope);
 - every attack variant or application behavior;
 - that a custom upatch is correct;
 - that your operator key is safe.

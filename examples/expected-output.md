@@ -140,6 +140,7 @@ vm: poc-registry-2 result: before=SAFE -> installed=BLOCKED/SPLICE_BLOCKED -> un
 
 The target uses a direct OCI tag install. The signed index is pushed and
 served, but not consumed by this target. See [Registry E2E](../docs/registry-e2e.md).
+The separate [signed-index proof](../docs/registry-index.md) consumes it.
 
 ## `make e2e-registry-index`
 

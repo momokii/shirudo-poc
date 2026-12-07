@@ -34,6 +34,10 @@ Every factual claim about Shirudo in this repository must carry one of these mar
   first use; link to `docs/explained-simply.md` and `docs/glossary.md`.
 - Keep the README documentation index and `scripts/lint.sh` required-file list
   current when adding a page.
+- When a command, proof, limitation, or status changes, update the matching
+  docs page, README table, `examples/expected-output.md`, and the lab record in
+  the same change. `make docs-check` checks structure (links, anchors, fences)
+  but cannot detect a semantically stale claim.
 
 ## Layout
 

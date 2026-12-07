@@ -104,11 +104,12 @@ the lab container and binds port `5055`; the host port is not published.
 
 ## What this does **not** test
 
-- **Signed index subscription.** The target uses a direct tag install, not
-  `bpm repo update` plus repository configuration. The signed index is pushed
-  and served, but the target does not consume it. A production target gets its
-  repository definitions and index certificate from a signed config image; the
-  lab's active config image does not contain this test repository.
+- **Signed index subscription in this proof.** The target uses a direct tag
+  install, not `bpm repo update` plus repository configuration. The signed index
+  is pushed and served, but this target does not consume it. A production target
+  gets its repository definitions and index certificate from a signed config
+  image. The separate `make e2e-registry-index` proof covers that path on one
+  target; fleet-scale subscription is still outside the lab.
 - **TLS or authentication.** The fixture is HTTP without auth. Production
   registries need HTTPS/TLS, auth, and target pull credentials.
 - **Upgrade timers.** The script runs `bpm install`/`bpm uninstall` by hand; it
@@ -150,7 +151,9 @@ The direct tag install still exercises:
 - uninstall/rollback.
 
 That is enough to prove the registry transport and target pull. The signed
-index path remains the next step.
+index path is covered separately by
+[Signed-index delivery E2E](registry-index.md), on one target and one
+repository.
 
 For the fail-closed counterpart, see
 [Registry negative tests](registry-negative.md): rogue signer, tampered package,
