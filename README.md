@@ -18,7 +18,7 @@ For a practical expectation boundary after running the lab, read
 
 - Give engineers a reproducible way to see a signed upatch load, block a CVE
   path, unload, and produce TPM evidence.
-- Show two delivery styles: a direct 9p lab copy and a local OCI registry pull.
+- Show the lab delivery styles: direct 9p copy, direct OCI tag, HTTPS/Basic auth, and a signed repository index with timer/service upgrade.
 - Document the trust boundaries, setup, limits, and operator/target roles so the
   result is understandable without a cybersecurity background.
 
