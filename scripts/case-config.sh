@@ -35,7 +35,7 @@ cve-2026-31431-broad)
 	CASE_SUCCESS="with the fix loaded the reproducer is BLOCKED and the probe reports UNSUPPORTED (no AF_ALG interface); this is a coarse result, unlike the precise case"
 	;;
 *)
-	die "CASE '$CASE' is not a full-E2E case; run 'make cases' or 'make case-info CASE=<id>'"
+	die "CASE '$CASE' is not a full-E2E case; run 'bash shirudo-lab cases' or 'bash shirudo-lab case-info --case <id>'"
 	;;
 esac
 

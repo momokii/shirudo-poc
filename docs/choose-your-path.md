@@ -8,10 +8,10 @@ If you are new, do **Path 1** first. Everything else can wait.
 ## Path 1 — “Show me the core proof” (10–20 minutes)
 
 ```bash
-./shirudo-lab bootstrap
-./shirudo-lab image
-./shirudo-lab up
-./shirudo-lab e2e
+bash shirudo-lab bootstrap
+bash shirudo-lab image
+bash shirudo-lab up
+bash shirudo-lab e2e
 ```
 
 You get one disposable VM, one signed shield, a blocked reproducer, a restored
@@ -29,7 +29,7 @@ core result.
 ## Path 2 — “Show me what must be refused”
 
 ```bash
-./shirudo-lab e2e-registry-negative
+bash shirudo-lab e2e-registry-negative
 ```
 
 This is the fail-closed lesson:
@@ -47,7 +47,7 @@ target stayed in the safe state.”
 ## Path 3 — “Show me delivery through a registry”
 
 ```bash
-./shirudo-lab e2e-registry --targets 2
+bash shirudo-lab e2e-registry --targets 2
 ```
 
 A signed package is pushed to a local OCI fixture and pulled by targets. This is
@@ -58,7 +58,7 @@ Read: [Local OCI registry E2E](registry-e2e.md).
 ## Path 4 — “Show me HTTPS and credentials”
 
 ```bash
-./shirudo-lab e2e-registry-tls
+bash shirudo-lab e2e-registry-tls
 ```
 
 A local TLS proxy with Basic auth sits in front of the fixture. The proof also
@@ -71,7 +71,7 @@ This is an infrastructure lesson, not the first Shirudo lesson.
 ## Path 5 — “Show me how automatic updates work”
 
 ```bash
-./shirudo-lab e2e-registry-index
+bash shirudo-lab e2e-registry-index
 ```
 
 A signed config image gives the target a repository definition. The target

@@ -11,7 +11,7 @@ The lab answer is **yes**, on one disposable target with a local HTTP fixture.
 It is not a production registry or a production key hierarchy.
 
 ```bash
-./shirudo-lab e2e-registry-index
+bash shirudo-lab e2e-registry-index
 # or
 make e2e-registry-index
 ```
@@ -143,10 +143,10 @@ upgrade does not happen. TLS/auth has its own proof:
 ## Commands and options
 
 ```bash
-./shirudo-lab e2e-registry-index
-./shirudo-lab e2e-registry-index --vm-name my-index
-./shirudo-lab e2e-registry-index --port 5055
-./shirudo-lab e2e-registry-index --keep-vm --keep-registry
+bash shirudo-lab e2e-registry-index
+bash shirudo-lab e2e-registry-index --vm-name my-index
+bash shirudo-lab e2e-registry-index --port 5055
+bash shirudo-lab e2e-registry-index --keep-vm --keep-registry
 ```
 
 Make equivalents:

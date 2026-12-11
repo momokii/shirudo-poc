@@ -11,15 +11,16 @@ trigger is not presented as a mitigation proof.
 ## Commands
 
 ```bash
-make cases                              # list every case and status
-make case-info CASE=cve-2026-31431-broad
-make e2e CASE=cve-2026-31431            # default, precise mitigation
-make e2e CASE=cve-2026-31431-broad      # broad AF_ALG mitigation
-make e2e-multi CASE=cve-2026-31431 VM_COUNT=2
+bash shirudo-lab cases                              # list every case and status
+bash shirudo-lab case-info --case cve-2026-31431-broad
+bash shirudo-lab e2e --case cve-2026-31431            # default, precise mitigation
+bash shirudo-lab e2e --case cve-2026-31431-broad      # broad AF_ALG mitigation
+bash shirudo-lab e2e-multi --case cve-2026-31431 --count 2
 ```
 
-`CASE` defaults to `cve-2026-31431`. A `catalog-only` case is rejected by
-`make e2e`; use the upstream package/test environment described below.
+The default is `cve-2026-31431`. A `catalog-only` case is rejected by
+`bash shirudo-lab e2e`; use the upstream package/test environment described
+below. `case-info` prints the full explanation for every case.
 
 ## Full E2E cases
 
@@ -40,6 +41,14 @@ result after load:
 The broad case is useful for comparing **precision vs coverage**, not as the
 default recommendation.
 
+### Full per-case explanations
+
+`bash shirudo-lab case-info --case <id>` prints the same explanation for every
+case:
+
+- [Precise CVE-2026-31431](../cases/details/cve-2026-31431.md)
+- [Broad CVE-2026-31431](../cases/details/cve-2026-31431-broad.md)
+
 ## Catalog-only cases
 
 | Case | CVE | Kind | Why it is catalog-only |
@@ -51,6 +60,16 @@ default recommendation.
 | `java-sql-inj` | — | Java agent | Blocks structural SQL injection before JDBC; needs the Java/H2 demo environment |
 | `app-sandbox` | CVE-2026-109618, CVE-2026-109619 | policy sandbox | Apache/PHP-FPM containment; contains PHP2Shell impact but does **not** close the PHP hole |
 | `kernel-obs` | — | observability | Exec/net/DNS/privilege/file tables; enforces nothing |
+
+Each catalog-only case also has a detail page:
+
+- [cve-2025-71093](../cases/details/cve-2025-71093.md)
+- [cve-2026-31675](../cases/details/cve-2026-31675.md)
+- [cve-2026-63984](../cases/details/cve-2026-63984.md)
+- [java-base64](../cases/details/java-base64.md)
+- [java-sql-inj](../cases/details/java-sql-inj.md)
+- [app-sandbox](../cases/details/app-sandbox.md)
+- [kernel-obs](../cases/details/kernel-obs.md)
 
 The three kernel detectors are described in the upstream
 [examples documentation](https://github.com/shirudo-dev/shirudo/blob/main/Documentation/upatches/learn/examples.rst)
@@ -92,11 +111,13 @@ For a new **full E2E** case:
 5. Run both:
 
 ```bash
-make e2e CASE=<id>
-make e2e-multi CASE=<id> VM_COUNT=2 KEEP_VMS=0
+bash shirudo-lab e2e --case <id>
+bash shirudo-lab e2e-multi --case <id> --count 2 --no-keep
 ```
 
 6. Add the evidence to a lab record and update this page.
+7. Add `cases/details/<id>.md` so `bash shirudo-lab case-info --case <id>`
+   explains the case in the same shape as the existing entries.
 
 A catalog-only case does not need a fake E2E. It needs a clear status and the
 upstream path that owns it.

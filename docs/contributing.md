@@ -39,11 +39,11 @@ reproducible, safe, and honest about what it proves.
 ```bash
 make lint
 make test-cli
-make e2e
-make e2e CASE=cve-2026-31431-broad
-make e2e-multi CASE=cve-2026-31431 VM_COUNT=2 KEEP_VMS=0
-make e2e-registry
-make e2e-registry-index
+bash shirudo-lab e2e
+bash shirudo-lab e2e --case cve-2026-31431-broad
+bash shirudo-lab e2e-multi --case cve-2026-31431 --count 2 --no-keep
+bash shirudo-lab e2e-registry
+bash shirudo-lab e2e-registry-index
 ```
 
 5. Report the exact commands and their output. A passing E2E writes

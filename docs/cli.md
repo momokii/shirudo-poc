@@ -1,17 +1,19 @@
 # `shirudo-lab`: one entry point
 
-`./shirudo-lab` is a thin wrapper around the existing Makefile and scripts. It
-does not reimplement the lab; it makes the supported workflows discoverable and
-passes the same variables to the same targets.
+`bash shirudo-lab` is the canonical invocation of the single gateway. It is a
+thin wrapper around the existing Makefile and scripts; it does not reimplement
+the lab. `./shirudo-lab` is equivalent when the file is executable, but the
+documented form is `bash shirudo-lab`.
 
 ```bash
-./shirudo-lab help
-./shirudo-lab help e2e-multi
-./shirudo-lab doctor
+bash shirudo-lab help
+bash shirudo-lab help e2e-multi
+bash shirudo-lab doctor
 ```
 
 The Makefile remains the implementation interface. The wrapper exists so a
-person does not need to remember every target and variable.
+person does not need to remember every target and variable. The `Underlying
+target` column below is implementation detail; use the gateway commands.
 
 `make test-cli` smoke-tests the command mapping without Docker, KVM, or a VM.
 
@@ -26,15 +28,15 @@ registry fixture are not target VMs.
 ## Quick start
 
 ```bash
-./shirudo-lab bootstrap
-./shirudo-lab image
-./shirudo-lab up
-./shirudo-lab e2e
+bash shirudo-lab bootstrap
+bash shirudo-lab image
+bash shirudo-lab up
+bash shirudo-lab e2e
 ```
 
 ## Reading the help
 
-`./shirudo-lab` starts with two blocks:
+`bash shirudo-lab` starts with two blocks:
 
 - **Start here** — the five-command first run (`doctor`, `bootstrap`, `image`,
   `up`, `e2e`);
@@ -43,8 +45,8 @@ registry fixture are not target VMs.
 The full command map follows. For a single proof, use its detailed help:
 
 ```bash
-./shirudo-lab help e2e
-./shirudo-lab help e2e-registry-index
+bash shirudo-lab help e2e
+bash shirudo-lab help e2e-registry-index
 ```
 
 Detailed help answers four questions before showing options:
@@ -89,7 +91,7 @@ steps and the PASS/FAIL summary are the actual contract.
 | `e2e-registry-index` | `make e2e-registry-index` | Signed config -> signed index -> timer upgrade -> tampered index |
 | `registry-up/down/status` | `make registry-*` | Local OCI fixture lifecycle |
 | `cases` | `make cases` | List selectable cases |
-| `case-info` | `make case-info` | Show one case |
+| `case-info` | `make case-info` | Show one case and its full explanation |
 | `mem-report` | `make mem-report` | Memory policy/measurement |
 | `doctor` | local checks | Docker, KVM, tools, disk, memory, git |
 | `version` | local check | Commit, branch, working tree |
@@ -102,60 +104,60 @@ steps and the PASS/FAIL summary are the actual contract.
 ### Single VM
 
 ```bash
-./shirudo-lab e2e
-./shirudo-lab e2e --case cve-2026-31431
-./shirudo-lab e2e --case cve-2026-31431-broad
-./shirudo-lab e2e --vm-name my-e2e
+bash shirudo-lab e2e
+bash shirudo-lab e2e --case cve-2026-31431
+bash shirudo-lab e2e --case cve-2026-31431-broad
+bash shirudo-lab e2e --vm-name my-e2e
 ```
 
 ### Multiple VMs
 
 ```bash
-./shirudo-lab e2e-multi
-./shirudo-lab e2e-multi --count 3 --no-keep
-./shirudo-lab e2e-multi --case cve-2026-31431 --keep
-./shirudo-lab e2e-multi --names "canary prod-1" --no-keep
-./shirudo-lab e2e-multi --per-vm 5 --reserve 2
+bash shirudo-lab e2e-multi
+bash shirudo-lab e2e-multi --count 3 --no-keep
+bash shirudo-lab e2e-multi --case cve-2026-31431 --keep
+bash shirudo-lab e2e-multi --names "canary prod-1" --no-keep
+bash shirudo-lab e2e-multi --per-vm 5 --reserve 2
 ```
 
 ### Registry
 
 ```bash
-./shirudo-lab registry-up
-./shirudo-lab e2e-registry --targets 2
-./shirudo-lab e2e-registry-negative
-./shirudo-lab e2e-registry-tls
-./shirudo-lab e2e-registry-index
-./shirudo-lab registry-status
-./shirudo-lab registry-down
+bash shirudo-lab registry-up
+bash shirudo-lab e2e-registry --targets 2
+bash shirudo-lab e2e-registry-negative
+bash shirudo-lab e2e-registry-tls
+bash shirudo-lab e2e-registry-index
+bash shirudo-lab registry-status
+bash shirudo-lab registry-down
 ```
 
 ### Registry options
 
 ```bash
-./shirudo-lab e2e-registry --targets 1
-./shirudo-lab e2e-registry --targets 2 --port 5056
-./shirudo-lab e2e-registry --keep-vm --keep-registry
-./shirudo-lab e2e-registry-tls --vm-name my-tls --tls-port 5443
-./shirudo-lab e2e-registry-index --vm-name my-index
-./shirudo-lab e2e-registry-index --keep-vm --keep-registry
+bash shirudo-lab e2e-registry --targets 1
+bash shirudo-lab e2e-registry --targets 2 --port 5056
+bash shirudo-lab e2e-registry --keep-vm --keep-registry
+bash shirudo-lab e2e-registry-tls --vm-name my-tls --tls-port 5443
+bash shirudo-lab e2e-registry-index --vm-name my-index
+bash shirudo-lab e2e-registry-index --keep-vm --keep-registry
 ```
 
 ### Cases/memory
 
 ```bash
-./shirudo-lab cases
-./shirudo-lab case-info --case cve-2026-31431-broad
-./shirudo-lab mem-report
-./shirudo-lab mem-report --per-vm 5 --reserve 2
+bash shirudo-lab cases
+bash shirudo-lab case-info --case cve-2026-31431-broad
+bash shirudo-lab mem-report
+bash shirudo-lab mem-report --per-vm 5 --reserve 2
 ```
 
 ### Dry run
 
 ```bash
-./shirudo-lab --dry-run e2e-multi --count 3
-./shirudo-lab e2e --dry-run --case cve-2026-31431-broad
-LAB_DRY_RUN=1 ./shirudo-lab e2e-registry
+bash shirudo-lab --dry-run e2e-multi --count 3
+bash shirudo-lab e2e --dry-run --case cve-2026-31431-broad
+LAB_DRY_RUN=1 bash shirudo-lab e2e-registry
 ```
 
 Dry run prints the exact `make` invocation and changes nothing.
@@ -163,8 +165,8 @@ Dry run prints the exact `make` invocation and changes nothing.
 ### Safety
 
 ```bash
-./shirudo-lab clean --confirm
-./shirudo-lab distclean --confirm
+bash shirudo-lab clean --confirm
+bash shirudo-lab distclean --confirm
 ```
 
 `clean`/`distclean` refuse without `--confirm`.
@@ -172,9 +174,9 @@ Dry run prints the exact `make` invocation and changes nothing.
 ### Diagnose
 
 ```bash
-./shirudo-lab doctor
-./shirudo-lab version
-./shirudo-lab vm-list
+bash shirudo-lab doctor
+bash shirudo-lab version
+bash shirudo-lab vm-list
 ```
 
 `doctor` checks Docker daemon, `/dev/kvm`, required commands, disk, memory, and
@@ -205,5 +207,5 @@ git. It does not start or modify the lab.
 1. Add the Makefile target or script first.
 2. Add a `case` arm in `shirudo-lab`.
 3. Add the command to `usage`, `docs/cli.md`, and `README.md`.
-4. Run `./shirudo-lab --dry-run <command>` and the real command.
+4. Run `bash shirudo-lab --dry-run <command>` and the real command.
 5. Add it to `scripts/lint.sh` if it is a required entry point.

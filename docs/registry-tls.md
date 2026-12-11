@@ -7,7 +7,7 @@ and checks both success and failure behavior.
 ```bash
 make e2e-registry-tls
 # or
-./shirudo-lab e2e-registry-tls
+bash shirudo-lab e2e-registry-tls
 ```
 
 The terminator is a small Python proxy in this repo. It is a lab component, not
@@ -51,10 +51,10 @@ proxy log shows the 401. `[inference]`
 ## Commands
 
 ```bash
-./shirudo-lab e2e-registry-tls
-./shirudo-lab e2e-registry-tls --vm-name my-tls
-./shirudo-lab e2e-registry-tls --port 5055 --tls-port 5443
-./shirudo-lab e2e-registry-tls --keep-vm --keep-registry
+bash shirudo-lab e2e-registry-tls
+bash shirudo-lab e2e-registry-tls --vm-name my-tls
+bash shirudo-lab e2e-registry-tls --port 5055 --tls-port 5443
+bash shirudo-lab e2e-registry-tls --keep-vm --keep-registry
 ```
 
 Make equivalents:

@@ -43,17 +43,17 @@ usage() {
 Shirudo PoC lab — one entry point.
 
 Usage:
-  ./shirudo-lab <command> [options]
-  ./shirudo-lab help <command>
-  ./shirudo-lab --dry-run <command> [options]
-  LAB_DRY_RUN=1 ./shirudo-lab <command>
+  bash shirudo-lab <command> [options]
+  bash shirudo-lab help <command>
+  bash shirudo-lab --dry-run <command> [options]
+  LAB_DRY_RUN=1 bash shirudo-lab <command>
 
 Start here (first successful proof):
-  ./shirudo-lab doctor
-  ./shirudo-lab bootstrap
-  ./shirudo-lab image
-  ./shirudo-lab up
-  ./shirudo-lab e2e
+  bash shirudo-lab doctor
+  bash shirudo-lab bootstrap
+  bash shirudo-lab image
+  bash shirudo-lab up
+  bash shirudo-lab e2e
 
 What do you want to prove?
   e2e                    core: signed shield blocks one CVE path, then TPM
@@ -139,17 +139,17 @@ clean/distclean:
   --confirm              Required; destructive
 
 Examples:
-  ./shirudo-lab doctor
-  ./shirudo-lab e2e --case cve-2026-31431
-  ./shirudo-lab e2e-multi --count 3 --no-keep
-  ./shirudo-lab e2e-registry --targets 2
-  ./shirudo-lab e2e-registry-negative
-  ./shirudo-lab e2e-registry-tls
-  ./shirudo-lab e2e-registry-index
-  ./shirudo-lab cases
-  ./shirudo-lab case-info --case cve-2026-31431-broad
-  ./shirudo-lab mem-report
-  ./shirudo-lab --dry-run e2e-multi --count 3
+  bash shirudo-lab doctor
+  bash shirudo-lab e2e --case cve-2026-31431
+  bash shirudo-lab e2e-multi --count 3 --no-keep
+  bash shirudo-lab e2e-registry --targets 2
+  bash shirudo-lab e2e-registry-negative
+  bash shirudo-lab e2e-registry-tls
+  bash shirudo-lab e2e-registry-index
+  bash shirudo-lab cases
+  bash shirudo-lab case-info --case cve-2026-31431-broad
+  bash shirudo-lab mem-report
+  bash shirudo-lab --dry-run e2e-multi --count 3
 USAGE
 }
 
@@ -603,6 +603,6 @@ distclean)
 	run_make CONFIRM=1 distclean
 	;;
 *)
-	die "unknown command '$cmd' (run ./shirudo-lab help)"
+	die "unknown command '$cmd' (run bash shirudo-lab help)"
 	;;
 esac

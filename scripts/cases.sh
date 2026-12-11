@@ -22,6 +22,13 @@ if [[ -n "${1:-}" ]]; then
 	printf 'status:  %s\n' "$(awk -F '\t' '{print $4}' <<<"$row")"
 	printf 'upatch:  %s\n' "$(awk -F '\t' '{print $5}' <<<"$row")"
 	printf 'notes:   %s\n' "$(awk -F '\t' '{print $6}' <<<"$row")"
+	details="$ROOT/cases/details/$1.md"
+	[[ -s "$details" ]] || {
+		printf 'cases: missing detail file %s\n' "${details#"$ROOT/"}" >&2
+		exit 1
+	}
+	printf '\n'
+	cat "$details"
 else
 	printf '%-28s %-18s %-14s %-13s %s\n' 'id' 'cve' 'kind' 'status' 'upatch'
 	while IFS=$'\t' read -r id cve kind status upatch notes; do
@@ -29,4 +36,5 @@ else
 		printf '%-28s %-18s %-14s %-13s %s\n' "$id" "$cve" "$kind" "$status" "$upatch"
 		: "$notes"
 	done <"$FILE"
+	printf '\nDetails: bash shirudo-lab case-info --case <id>\n'
 fi

@@ -1,7 +1,6 @@
-- [x] Add CLI help structure and proof map
-- [x] Add per-proof help text
-- [x] Add runtime proof banners
-- [x] Add core E2E intro
-- [x] Update docs and CLI tests
-- [x] Run focused/real verification
+- [x] Canonical `bash shirudo-lab` usage and docs
+- [x] Add per-case detail files for all cases
+- [x] Make `case-info` print details
+- [x] Update docs index and CLI tests
+- [x] Verify gateway, docs, lint, CLI
 - [x] Commit, push, CI

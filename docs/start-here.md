@@ -76,7 +76,7 @@ Run:
 
 ```bash
 cd /path/to/shirudo/poc
-./shirudo-lab doctor
+bash shirudo-lab doctor
 ```
 
 `doctor` checks Docker, KVM, required commands, disk, memory, and git. If it
@@ -89,10 +89,10 @@ Not sure this is the path you want? Use
 command count.
 
 ```bash
-./shirudo-lab bootstrap   # clone the pinned upstream checkout
-./shirudo-lab image       # build the lab image (first time: 10–20 minutes)
-./shirudo-lab up          # start the container
-./shirudo-lab e2e         # boot one VM and run the proof
+bash shirudo-lab bootstrap   # clone the pinned upstream checkout
+bash shirudo-lab image       # build the lab image (first time: 10–20 minutes)
+bash shirudo-lab up          # start the container
+bash shirudo-lab e2e         # boot one VM and run the proof
 ```
 
 If the image already exists, `bootstrap`/`image` can be skipped.
@@ -202,7 +202,7 @@ question at a time; you do not need to run them all.
 ### Multiple independent VMs
 
 ```bash
-./shirudo-lab e2e-multi --count 3 --no-keep
+bash shirudo-lab e2e-multi --count 3 --no-keep
 ```
 
 This copies the same artifact over 9p to independent targets. It does **not**
@@ -211,7 +211,7 @@ use the registry; that is a separate proof.
 ### OCI registry delivery
 
 ```bash
-./shirudo-lab e2e-registry --targets 2
+bash shirudo-lab e2e-registry --targets 2
 ```
 
 This builds a package, pushes it to a local OCI fixture, and each target
@@ -221,7 +221,7 @@ signed-index path below is a separate proof.
 The negative proof is the fail-closed counterpart:
 
 ```bash
-./shirudo-lab e2e-registry-negative
+bash shirudo-lab e2e-registry-negative
 ```
 
 It checks that a rogue signer, a tampered package, and a wrong unload are
@@ -231,7 +231,7 @@ still works. Read the exact cases in [Registry negative tests](registry-negative
 For HTTPS and Basic auth:
 
 ```bash
-./shirudo-lab e2e-registry-tls
+bash shirudo-lab e2e-registry-tls
 ```
 
 It proves the good pull and refuses no credentials and a wrong CA. Read
@@ -240,7 +240,7 @@ It proves the good pull and refuses no credentials and a wrong CA. Read
 ### Signed-index delivery
 
 ```bash
-./shirudo-lab e2e-registry-index
+bash shirudo-lab e2e-registry-index
 ```
 
 This is the advanced delivery path:
@@ -257,9 +257,9 @@ Read [Signed index, explained](signed-index.md) first, then
 ### Other cases
 
 ```bash
-./shirudo-lab cases
-./shirudo-lab case-info --case cve-2026-31431-broad
-./shirudo-lab e2e --case cve-2026-31431-broad
+bash shirudo-lab cases
+bash shirudo-lab case-info --case cve-2026-31431-broad
+bash shirudo-lab e2e --case cve-2026-31431-broad
 ```
 
 ### Deeper concepts
@@ -275,8 +275,8 @@ Read [Signed index, explained](signed-index.md) first, then
 | Symptom | Start here |
 |---|---|
 | `doctor` fails | Docker daemon, `/dev/kvm`, disk, or missing command |
-| VM name has state | [Troubleshooting](troubleshooting.md) and `./shirudo-lab vm-list` |
-| Registry not ready | `./shirudo-lab registry-down`, then `registry-up` |
+| VM name has state | [Troubleshooting](troubleshooting.md) and `bash shirudo-lab vm-list` |
+| Registry not ready | `bash shirudo-lab registry-down`, then `registry-up` |
 | Memory preflight refuses | stop unused VMs or use `--no-keep` |
 | Attestation fails | check `results/*-verify.txt`; do not “fix” by weakening expectations |
 

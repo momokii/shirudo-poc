@@ -5,29 +5,28 @@ and cleanup.
 
 ## Command summary
 
-`./shirudo-lab` is the one entry point; see [CLI reference](cli.md). The Makefile
+`bash shirudo-lab` is the one entry point; see [CLI reference](cli.md). The Makefile
 targets remain the implementation interface.
 
 | Command | Purpose |
 |---|---|
-| `make bootstrap` | Clone the pinned upstream checkout |
-| `make image` | Build the Docker image; `FORCE=1` rebuilds |
-| `make up` | Start or reuse the lab container |
-| `make down` | Stop the container; volume and results stay |
-| `make vm` | Boot the default VM (`poc`) |
-| `make vm-reset` | Delete and recreate a VM |
-| `make vm-list` | List VMs and whether QEMU is running |
-| `make shell` | Open an interactive shell in a running VM |
-| `make e2e` | Run the complete proof on a fresh `poc-e2e` VM; `CASE=<id>` selects a full case |
-| `make e2e-multi` | Run the same proof on independent targets; `VM_COUNT`, `KEEP_VMS` |
-| `make e2e-registry` | Build/push/install through the local OCI registry fixture |
-| `make registry-up` / `registry-down` / `registry-status` | Manage the local registry fixture |
-| `make cases` | List selectable CVE/vuln cases and status |
-| `make case-info` | Show one case: `CASE=<id>` |
-| `make mem-report` | Show host memory, guest cap, and QEMU RSS |
-| `make lint` | Shell syntax and repository checks |
-| `make clean` | Remove container, volume, image, results; needs `CONFIRM=1` |
-| `make distclean` | Also remove `src/`; needs `CONFIRM=1` |
+| `bash shirudo-lab bootstrap` | Clone the pinned upstream checkout |
+| `bash shirudo-lab image [--force]` | Build the Docker image; `--force` rebuilds |
+| `bash shirudo-lab up` / `down` | Start/stop the lab container; the volume and results stay |
+| `bash shirudo-lab vm` | Boot the default VM (`poc`) |
+| `bash shirudo-lab vm-reset` | Delete and recreate a VM |
+| `bash shirudo-lab vm-list` | List VMs and whether QEMU is running |
+| `bash shirudo-lab shell` | Open an interactive shell in a running VM |
+| `bash shirudo-lab e2e [--case ID]` | Run the complete proof; `--case` selects a full case |
+| `bash shirudo-lab e2e-multi [--count N] [--keep/--no-keep]` | Same proof on independent targets |
+| `bash shirudo-lab e2e-registry` | Build/push/install through the local OCI fixture |
+| `bash shirudo-lab registry-up` / `registry-down` / `registry-status` | Manage the local registry fixture |
+| `bash shirudo-lab cases` | List selectable CVE/vuln cases and status |
+| `bash shirudo-lab case-info --case <id>` | Show one case, including its full explanation |
+| `bash shirudo-lab mem-report` | Show host memory, guest cap, and QEMU RSS |
+| `bash shirudo-lab lint` | Shell syntax and repository checks |
+| `bash shirudo-lab clean --confirm` | Remove container, volume, image, results |
+| `bash shirudo-lab distclean --confirm` | Also remove `src/` |
 
 ## Why `make vm-ssh VM_NAME=quickstart` can fail
 
@@ -41,19 +40,19 @@ only `quickstart2` is running, the framework reports:
 That is a naming mismatch, not a Shirudo failure. List the actual state:
 
 ```bash
-make vm-list
+bash shirudo-lab vm-list
 ```
 
 Use the running name:
 
 ```bash
-make shell VM_NAME=quickstart2
+bash shirudo-lab shell --vm-name quickstart2
 ```
 
 or create the requested VM:
 
 ```bash
-make vm VM_NAME=quickstart
+bash shirudo-lab vm --vm-name quickstart
 ```
 
 The single-VM E2E uses its own name, `poc-e2e`. The multi-VM E2E uses
@@ -72,8 +71,8 @@ concurrently.
 Choose one:
 
 ```bash
-make vm-reset VM_NAME=quickstart   # destructive: new disk and TPM
-make vm VM_NAME=quickstart-new     # keep the old state
+bash shirudo-lab vm-reset --vm-name quickstart   # destructive: new disk and TPM
+bash shirudo-lab vm --vm-name quickstart-new     # keep the old state
 ```
 
 ## Restart after a host reboot
@@ -83,10 +82,10 @@ infrastructure; the VM processes are children of the container and do not
 survive a stop.
 
 ```bash
-make up
-make vm-list
-make vm VM_NAME=poc          # if no state exists
-make vm-reset VM_NAME=poc    # if state exists but the VM is stopped
+bash shirudo-lab up
+bash shirudo-lab vm-list
+bash shirudo-lab vm --vm-name poc          # if no state exists
+bash shirudo-lab vm-reset --vm-name poc    # if state exists but the VM is stopped
 ```
 
 If the old VM state is valuable, boot a new name instead of resetting.
@@ -94,7 +93,7 @@ If the old VM state is valuable, boot a new name instead of resetting.
 ## Entering the guest
 
 ```bash
-make shell VM_NAME=poc
+bash shirudo-lab shell --vm-name poc
 ```
 
 The interactive shell aliases `shirudo` to `shirudo-runtime`. Non-interactive
@@ -109,9 +108,10 @@ commands should use `shirudo-runtime` explicitly.
 | VM disk/TPM state | `/workspace/shirudo/build/test-vm/vms/<name>` in the volume | yes |
 | Host evidence/logs | `results/` bind mount | yes |
 | Upstream checkout | `src/shirudo` on the host | yes |
-| Container process | Docker | no; restart with `make up` |
+| Container process | Docker | no; restart with `bash shirudo-lab up` |
 
-`make down` keeps the volume and results. `CONFIRM=1 make clean` removes the
+`bash shirudo-lab down` keeps the volume and results.
+`bash shirudo-lab clean --confirm` removes the
 container, volume, image, and results. `CONFIRM=1 make distclean` also removes
 `src/`.
 
@@ -124,8 +124,8 @@ new commit:
 rm -rf src/shirudo
 SHIRUDO_REF=<new-short-sha> make bootstrap
 FORCE=1 make image
-make down
-make up
+bash shirudo-lab down
+bash shirudo-lab up
 ```
 
 Review upstream changes before moving the pin. The Docker image copies the

@@ -7,7 +7,7 @@
 > [Reading the E2E log](reading-the-e2e-log.md). This page is the exact test
 > contract.
 
-The lab's default acceptance test is `make e2e`. It boots a fresh VM, builds and
+The lab's default acceptance test is `bash shirudo-lab e2e`. It boots a fresh VM, builds and
 signs an upatch, runs the selected reproducer from an unprivileged account,
 unloads the shield, and verifies the TPM evidence. It exits non-zero if any
 assertion fails.
@@ -105,7 +105,7 @@ call `unrestrict()` themselves `[repo]`.
 The shortest reproducible path is the automated E2E:
 
 ```bash
-make e2e
+bash shirudo-lab e2e
 ```
 
 It builds the upatch, copies it to the VM share, runs the full sequence, and
@@ -113,7 +113,7 @@ leaves the `poc-e2e` VM running with the artifacts in `/mnt/shirudo-out`. Use it
 for a manual walkthrough:
 
 ```bash
-make shell VM_NAME=poc-e2e
+bash shirudo-lab shell --vm-name poc-e2e
 ```
 
 Inside the guest, as root:
@@ -222,9 +222,9 @@ signed artifact on several independent targets and verifies each target's own
 TPM evidence:
 
 ```bash
-make e2e-multi                 # canary + production, two VMs
-make e2e-multi VM_COUNT=3     # canary + two production VMs
-make e2e-multi KEEP_VMS=0     # free the VMs after the run
+bash shirudo-lab e2e-multi                 # two VMs
+bash shirudo-lab e2e-multi --count 3       # three VMs
+bash shirudo-lab e2e-multi --no-keep       # free the VMs after the run
 ```
 
 A passing run writes:
@@ -245,11 +245,11 @@ grep -H 'verdict: ok' results/multi/*-verify.txt
 ```
 
 The multi-VM run still copies the `.upatch` file over a 9p share. The separate
-`make e2e-registry` proof covers a direct OCI tag install from the local
-registry fixture; it does **not** cover signed-index subscription, a canary
-traffic splitter, a physical TPM, a production UKI, or fleet scale.
-`make e2e-registry-index` covers one-target signed-index delivery separately.
-TLS/auth has its own `make e2e-registry-tls` proof.
+The `bash shirudo-lab e2e-registry` proof covers a direct OCI tag install from
+the local registry fixture; it does **not** cover signed-index subscription, a
+canary traffic splitter, a physical TPM, a production UKI, or fleet scale.
+`bash shirudo-lab e2e-registry-index` covers one-target signed-index delivery
+separately. TLS/auth has its own `bash shirudo-lab e2e-registry-tls` proof.
 See [Multi-VM E2E lab](multi-vm-poc.md) and
 [Local OCI registry E2E](registry-e2e.md).
 
@@ -265,8 +265,8 @@ The default proof copies the artifact over a 9p share. The registry proof adds
 the OCI delivery path:
 
 ```bash
-make e2e-registry                    # two targets
-make e2e-registry REGISTRY_VM_COUNT=1
+bash shirudo-lab e2e-registry --targets 2   # two targets
+bash shirudo-lab e2e-registry --targets 1
 ```
 
 It builds a signed `.bee`, pushes the package and signed index to a local OCI
@@ -274,11 +274,11 @@ fixture, has each target `bpm install` it, checks block/uninstall, and verifies
 TPM evidence. The target uses a direct OCI tag install; signed-index
 subscription is not exercised by this proof. See
 [Local OCI registry E2E](registry-e2e.md). The separate
-`make e2e-registry-index` proof covers signed-index delivery.
+`bash shirudo-lab e2e-registry-index` proof covers signed-index delivery.
 
 ## Registry negative E2E
 
-`make e2e-registry-negative` proves the other half: an untrusted signer, a
+`bash shirudo-lab e2e-registry-negative` proves the other half: an untrusted signer, a
 tampered package, and a wrong-payload unload are refused; no refused artifact
 is loaded; the shield remains active after the wrong unload; and the good
 package still installs and verifies. See
@@ -286,7 +286,7 @@ package still installs and verifies. See
 
 ## Registry TLS/auth E2E
 
-`make e2e-registry-tls` puts a local TLS + Basic-auth terminator in front of
+`bash shirudo-lab e2e-registry-tls` puts a local TLS + Basic-auth terminator in front of
 the HTTP fixture. It pushes and pulls a trusted package over HTTPS with
 credentials, refuses a pull with no credentials and a pull with the wrong CA,
 and then proves the good install/block/uninstall and TPM verification. See
@@ -294,7 +294,7 @@ and then proves the good install/block/uninstall and TPM verification. See
 
 ## Signed-index delivery E2E
 
-`make e2e-registry-index` adds the repository layer:
+`bash shirudo-lab e2e-registry-index` adds the repository layer:
 
 - a signed config image supplies the repository definition and certificate;
 - `bpm repo update` verifies the signed index;
@@ -314,8 +314,9 @@ For the plain-language expectation boundary behind these limits, read
 - A production UKI, a physical TPM, or a production kernel.
 - A full exploit chain, privilege escalation, or a workload-wide guarantee.
 - Upatch-tree delivery and a production OCI registry. Signed-index delivery is
-  covered by `make e2e-registry-index`; a direct OCI tag install is covered by
-  `make e2e-registry`. The index proof starts the repository service directly
+  covered by `bash shirudo-lab e2e-registry-index`; a direct OCI tag install is
+  covered by `bash shirudo-lab e2e-registry`. The index proof starts the
+  repository service directly
   after checking the timer is active; it does not wait a full timer interval.
 - Long-running stability or performance under load.
 - Correctness of the mitigation beyond the tested primitive. Shirudo proves

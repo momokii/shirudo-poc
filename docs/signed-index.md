@@ -78,7 +78,7 @@ matters, but the index-level approval is absent. `[docs]`
 The optional proof:
 
 ```bash
-./shirudo-lab e2e-registry-index
+bash shirudo-lab e2e-registry-index
 ```
 
 - builds a signed config image with a repository definition;

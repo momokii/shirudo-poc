@@ -21,7 +21,7 @@ cve-2025-71093               CVE-2025-71093     detector       catalog-only  cve
 
 ## `make e2e`
 
-Before the first proof line, `./shirudo-lab e2e` prints a short orientation
+Before the first proof line, `bash shirudo-lab e2e` prints a short orientation
 banner:
 
 ```text

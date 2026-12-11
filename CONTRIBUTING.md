@@ -14,8 +14,8 @@ The detailed guide is [docs/contributing.md](docs/contributing.md). In short:
 4. Run the checks before opening a pull request:
 
 ```bash
-make lint
-make e2e
+bash shirudo-lab lint
+bash shirudo-lab e2e
 ```
 
 `make lint` runs shell syntax checks, shellcheck, repository checks, and the

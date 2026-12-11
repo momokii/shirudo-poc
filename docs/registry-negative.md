@@ -11,7 +11,7 @@ The lab answer is: **yes, for the three cases exercised here** `[repo]`.
 ```bash
 make e2e-registry-negative
 # or
-./shirudo-lab e2e-registry-negative
+bash shirudo-lab e2e-registry-negative
 ```
 
 This proof uses one disposable target VM and the same local OCI fixture as the
@@ -125,9 +125,9 @@ them separately makes it clear which one broke. `[inference]`
 ## Reproduce and clean up
 
 ```bash
-./shirudo-lab e2e-registry-negative
-./shirudo-lab e2e-registry-negative --keep-vm --keep-registry
-./shirudo-lab e2e-registry-negative --vm-name my-negative --port 5056
+bash shirudo-lab e2e-registry-negative
+bash shirudo-lab e2e-registry-negative --keep-vm --keep-registry
+bash shirudo-lab e2e-registry-negative --vm-name my-negative --port 5056
 ```
 
 Default behavior stops the registry and cleans the target VM. The log ends with

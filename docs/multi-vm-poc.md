@@ -33,25 +33,25 @@ fresh state, never a copy of another target's TPM `[docs]`.
 
 ```bash
 # Default: two VMs (canary + one production target)
-make e2e-multi
+bash shirudo-lab e2e-multi
 
 # Three VMs
-make e2e-multi VM_COUNT=3
+bash shirudo-lab e2e-multi --count 3
 
 # Explicit names
-make e2e-multi E2E_VM_NAMES="poc-fleet-canary poc-fleet-prod-1 poc-fleet-prod-2"
+bash shirudo-lab e2e-multi --names "poc-fleet-canary poc-fleet-prod-1 poc-fleet-prod-2"
 
 # Free the VMs after the proof; evidence stays in results/
-make e2e-multi KEEP_VMS=0
+bash shirudo-lab e2e-multi --no-keep
 
 # Choose another full-E2E case
-make e2e-multi CASE=cve-2026-31431-broad VM_COUNT=2
+bash shirudo-lab e2e-multi --case cve-2026-31431-broad --count 2
 ```
 
 `htop` can show much less than 4 GB per VM because QEMU allocates host pages
 lazily; the guest cap is not the resident set. That is expected. See
-[Memory policy](memory-policy.md), and use `make mem-report` to inspect the
-configured cap, guest use, and QEMU RSS.
+[Memory policy](memory-policy.md), and use `bash shirudo-lab mem-report` to
+inspect the configured cap, guest use, and QEMU RSS.
 
 If the preflight refuses, it is protecting the run: a previous 3-VM attempt
 under memory pressure lost a VM and left a stale PASS summary. The current
@@ -89,7 +89,7 @@ proof** delivers over the 9p share; it is not a claim that Shirudo does not use
 a registry. OCI delivery is a separate proof:
 
 ```bash
-./shirudo-lab e2e-registry --targets 3
+bash shirudo-lab e2e-registry --targets 3
 ```
 
 The operator and registry are not extra VMs in this lab; they are the container

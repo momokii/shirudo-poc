@@ -62,9 +62,9 @@ There are two common reasons:
 ## How do I choose another CVE or vulnerability case?
 
 ```bash
-make cases                                  # list
-make case-info CASE=cve-2026-31431-broad    # details
-make e2e CASE=cve-2026-31431-broad          # full E2E
+bash shirudo-lab cases                                  # list
+bash shirudo-lab case-info --case cve-2026-31431-broad  # details
+bash shirudo-lab e2e --case cve-2026-31431-broad        # full E2E
 ```
 
 Only `full-e2e` cases can be selected; detector, Java, and sandbox entries are

@@ -52,6 +52,7 @@ Every factual claim about Shirudo in this repository must carry one of these mar
 - `scripts/` — idempotent entry points used by the Makefile
 - `docker/` — the lab image
 - `lab/` — raw experiment records
+- `cases/` — case catalog and `cases/details/<id>.md` explanations
 - `examples/` — expected outputs and reference material
 - `src/` — upstream checkout, created by `make bootstrap`; ignored by git
 - `results/` — generated evidence; ignored by git
@@ -71,8 +72,8 @@ Every factual claim about Shirudo in this repository must carry one of these mar
 Before claiming a change works:
 
 ```bash
-./shirudo-lab help
-./shirudo-lab doctor
+bash shirudo-lab help
+bash shirudo-lab doctor
 make lint
 make e2e
 make e2e CASE=cve-2026-31431-broad

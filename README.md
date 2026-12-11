@@ -51,12 +51,12 @@ need basic Linux and Docker skills.
 
 | You get | Why it matters |
 |---|---|
-| **One-command core proof** | `./shirudo-lab e2e` boots a fresh VM, signs an upatch, runs the attack path as `nobody`, checks `BLOCKED`, and verifies TPM evidence. |
-| **Fail-closed proof** | `./shirudo-lab e2e-registry-negative` shows a rogue signer, a tampered package, and a wrong unload are refused, with no load and no state change. |
+| **One-command core proof** | `bash shirudo-lab e2e` boots a fresh VM, signs an upatch, runs the attack path as `nobody`, checks `BLOCKED`, and verifies TPM evidence. |
+| **Fail-closed proof** | `bash shirudo-lab e2e-registry-negative` shows a rogue signer, a tampered package, and a wrong unload are refused, with no load and no state change. |
 | **Delivery proofs** | `e2e-registry` (direct OCI tag), `e2e-registry-tls` (HTTPS/Basic auth), and `e2e-registry-index` (signed config/index + timer upgrade). |
 | **Plain-language guide** | [Explained simply](docs/explained-simply.md) teaches the concepts with analogies and a glossary. |
 | **Reproducible environment** | Ubuntu 26.04 image, pinned upstream commit, pinned kernel artifact, no host package installs. |
-| **Evidence and one entry point** | `results/` contains the evidence; `./shirudo-lab` exposes every workflow while the Makefile and scripts remain the implementation. |
+| **Evidence and one entry point** | `results/` contains the evidence; `bash shirudo-lab` exposes every workflow while the Makefile and scripts remain the implementation. |
 
 Choose by question in [Choose your path](docs/choose-your-path.md). The core path
 stays four commands; the delivery proofs are optional.
@@ -101,7 +101,7 @@ flowchart TB
     Host --> Container
     Operator -->|"build + sign"| Upatch[".upatch"]
     Upatch -->|"local 9p share (default)"| Target
-    Upatch -.->|"make e2e-registry: OCI"| Target
+    Upatch -.->|"bash shirudo-lab e2e-registry: OCI"| Target
     Target --> Kernel
     Target --> TPM
     TPM -.->|"quote + certification"| Operator
@@ -130,35 +130,36 @@ The host baseline is documented in [`docs/host-baseline.md`](docs/host-baseline.
 ## Quick start
 
 ```bash
-./shirudo-lab bootstrap   # clone the pinned upstream checkout
-./shirudo-lab image       # build the Docker image (~10-20 minutes)
-./shirudo-lab up          # start the lab container
-./shirudo-lab e2e         # boot a fresh VM and run the default proof
+bash shirudo-lab bootstrap   # clone the pinned upstream checkout
+bash shirudo-lab image       # build the Docker image (~10-20 minutes)
+bash shirudo-lab up          # start the lab container
+bash shirudo-lab e2e         # boot a fresh VM and run the default proof
 ```
 
 Optional, after the first run:
 
 ```bash
-./shirudo-lab cases                              # list selectable CVE/vuln cases
-./shirudo-lab e2e --case cve-2026-31431-broad    # broad AF_ALG comparison case
-./shirudo-lab e2e-multi --count 3 --no-keep       # three targets; clean after
-./shirudo-lab e2e-registry                       # build -> push -> OCI install -> TPM
-./shirudo-lab e2e-registry-negative               # rogue signer/tamper/wrong unload
-./shirudo-lab e2e-registry-tls                    # HTTPS + Basic auth
-./shirudo-lab e2e-registry-index                  # signed config/index/timer
-./shirudo-lab mem-report                         # guest cap vs QEMU RSS
+bash shirudo-lab cases                              # list selectable CVE/vuln cases
+bash shirudo-lab e2e --case cve-2026-31431-broad    # broad AF_ALG comparison case
+bash shirudo-lab e2e-multi --count 3 --no-keep       # three targets; clean after
+bash shirudo-lab e2e-registry                       # build -> push -> OCI install -> TPM
+bash shirudo-lab e2e-registry-negative               # rogue signer/tamper/wrong unload
+bash shirudo-lab e2e-registry-tls                    # HTTPS + Basic auth
+bash shirudo-lab e2e-registry-index                  # signed config/index/timer
+bash shirudo-lab mem-report                         # guest cap vs QEMU RSS
 ```
 
-`./shirudo-lab` is the single entry point; it calls the same Makefile targets.
-Use `./shirudo-lab help` or [CLI reference](docs/cli.md) for every option.
+`bash shirudo-lab` is the single entry point; it calls the same Makefile targets.
+Use `bash shirudo-lab help` or [CLI reference](docs/cli.md) for every option.
 
-`make e2e` uses a dedicated VM named `poc-e2e`, so it never touches an
-interactive VM. It exits non-zero if any assertion fails and writes evidence to
-`results/`. `CASE` defaults to `cve-2026-31431`; see [Selectable cases](docs/cases.md).
+`bash shirudo-lab e2e` uses a dedicated VM named `poc-e2e`, so it never touches
+an interactive VM. It exits non-zero if any assertion fails and writes evidence
+to `results/`. `--case` defaults to `cve-2026-31431`; see
+[Selectable cases](docs/cases.md).
 
 > **CI:** GitHub Actions runs `make lint`. The E2E test needs `/dev/kvm` and a
-> privileged Docker container, so it is not part of hosted CI. Run `make e2e`
-> locally or on a self-hosted runner with KVM.
+> privileged Docker container, so it is not part of hosted CI. Run
+> `bash shirudo-lab e2e` locally or on a self-hosted runner with KVM.
 
 Expected output (key lines; keyring and register values vary):
 
@@ -186,26 +187,28 @@ result: before=SAFE -> loaded=BLOCKED (probe=SPLICE_BLOCKED) -> unloaded=SAFE ->
 ## Interactive lab
 
 ```bash
-make vm                  # boot the default VM (poc)
-make shell               # open a shell in the running VM
-make vm-list             # list VM names and whether QEMU is running
-make vm-reset VM_NAME=poc
+bash shirudo-lab vm                  # boot the default VM (poc)
+bash shirudo-lab shell               # open a shell in the running VM
+bash shirudo-lab vm-list             # list VM names and whether QEMU is running
+bash shirudo-lab vm-reset --vm-name poc
 ```
 
-`make vm` refuses to reuse an existing stopped VM name. Use `make vm-reset` to
-recreate it, or choose a new name. `make shell` needs the VM to be running:
+`bash shirudo-lab vm` refuses to reuse an existing stopped VM name. Use
+`bash shirudo-lab vm-reset` to recreate it, or choose a new name.
+`bash shirudo-lab shell` needs the VM to be running:
 
 ```bash
-make shell VM_NAME=poc
+bash shirudo-lab shell --vm-name poc
 ```
 
 If a command says a VM is not running, check the actual running name:
 
 ```bash
-make vm-list
+bash shirudo-lab vm-list
 ```
 
-Then use that name, for example `make shell VM_NAME=quickstart2`. This is the
+Then use that name, for example
+`bash shirudo-lab shell --vm-name quickstart2`. This is the
 exact issue behind the `VM 'quickstart' is not running` error: the framework
 was asked for `quickstart`, while a different VM (`quickstart2`) was running.
 
@@ -247,16 +250,17 @@ Use `shirudo-runtime` explicitly in non-interactive commands.
 | `docker/Dockerfile` | Ubuntu 26.04 image with the operator toolchain and QEMU/swtpm |
 | `lab/` | Raw experiment records |
 | `examples/` | Expected outputs and reference material |
-| `src/shirudo/` | Pinned upstream checkout, created by `make bootstrap` (ignored by git) |
+| `src/shirudo/` | Pinned upstream checkout, created by `bash shirudo-lab bootstrap` (ignored by git) |
 | `results/` | Generated logs and TPM evidence (ignored by git) |
 
 ## Repository design
 
-The public interface is the Makefile. A user needs only `make bootstrap`,
-`make image`, `make up`, `make vm`, `make shell`, `make e2e`, and `make clean`.
-The scripts under `scripts/` implement those commands; the Dockerfile and VM
-internals stay behind that seam. The E2E test crosses the same interface a user
-does, so the test exercises the real path rather than a parallel harness.
+The public interface is `bash shirudo-lab`. A user needs only
+`bash shirudo-lab bootstrap`, `image`, `up`, `vm`, `shell`, `e2e`, and `clean`.
+The Makefile and the scripts under `scripts/` implement those commands; the
+Dockerfile and VM internals stay behind that seam. The E2E test crosses the same
+interface a user does, so the test exercises the real path rather than a
+parallel harness.
 
 The documentation is layered for the same reason: the
 [plain-language guide](docs/explained-simply.md) gives the mental model, the
@@ -323,7 +327,7 @@ This repository is safe to clone publicly:
   tracked;
 - `src/` (the upstream checkout) and `results/` (generated evidence) are
   ignored;
-- GitHub Actions runs `make lint`; the E2E proof is local or self-hosted because
+- GitHub Actions runs the lint/docs/CLI checks; the E2E proof is local or self-hosted because
   it needs KVM and a privileged container.
 
 A fresh-clone verification (no local `src/`, `results/`, container, image, or
@@ -332,7 +336,7 @@ VM) is recorded in
 
 ## Upstream and license
 
-The lab does not vendor Shirudo. `make bootstrap` clones the pinned upstream
+The lab does not vendor Shirudo. `bash shirudo-lab bootstrap` clones the pinned upstream
 checkout from <https://github.com/shirudo-dev/shirudo> (BSD-2-Clause). The
 scripts and documentation in this repository are BSD-2-Clause; see `LICENSE`.
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md) before
