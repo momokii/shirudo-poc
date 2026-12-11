@@ -124,6 +124,33 @@ These are improvements, not blockers:
   from this lab.
 - Do not turn the tree into the first proof; keep the four-command core.
 
+## Are there any remaining needs?
+
+For the stated goal—a reproducible PoC/lab for engineers without a security
+background—there is **no blocking feature need**. The core, fail-closed,
+delivery, TLS/auth, signed-index, gateway, and case-documentation paths are
+covered, and the last change did not alter proof logic.
+
+There are still **maintenance needs**, regardless of scope:
+
+- run the E2E set again when a proof, script, or target configuration changes;
+- keep docs, `case-info`, README tables, and `examples/expected-output.md` in
+  the same change;
+- keep the upstream pin and fixture assumptions reviewed;
+- keep the duplicated registry cleanup/package-build code from drifting.
+
+There are **conditional needs** only if the goal changes:
+
+- supply-chain semantics: trusted-signer intent + index replay/rollback;
+- deployment model: upatch tree and tree sync;
+- production boot: physical TPM, UKI, Secure Boot;
+- platform: arm64, hosted KVM CI, fleet collector.
+
+If none of those conditions applies, adding more features would reduce the
+learning value rather than increase it. The repo is already rich enough for its
+current audience; the next useful work is either **maintenance** or a deliberate
+scope change, not “more commands”.
+
 ## Recommended order
 
 1. **Trusted-signer intent boundary** (small).
