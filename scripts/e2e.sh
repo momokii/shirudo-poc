@@ -47,6 +47,16 @@ vm_boot
 log "VM $VM_NAME is ready"
 
 build_upatch
+if [[ "${CUSTOM_CASE:-0}" == 1 ]]; then
+	: "${CUSTOM_ID:?custom run requires CUSTOM_ID}"
+	docker exec -e VM_NAME="$VM_NAME" -e CUSTOM_ID="$CUSTOM_ID" "$CONTAINER" bash -lc '
+		set -e
+		dir="/workspace/shirudo/build/test-vm/vms/$VM_NAME/result"
+		mkdir -p "$dir"
+		cp "/results/custom/$CUSTOM_ID/repro.py" "$dir/custom-repro.py"
+		cp "/results/custom/$CUSTOM_ID/probe.py" "$dir/custom-probe.py"
+	'
+fi
 copy_upatch_to_vm "$VM_NAME"
 proof_vm "$VM_NAME" "e2e"
 

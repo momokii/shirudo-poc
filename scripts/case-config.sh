@@ -34,6 +34,24 @@ cve-2026-31431-broad)
 	CASE_FIX="broad signed BPF LSM upatch $UPATCH_NAME refuses AF_ALG at socket_create; it is effective but takes AF_ALG away wholesale"
 	CASE_SUCCESS="with the fix loaded the reproducer is BLOCKED and the probe reports UNSUPPORTED (no AF_ALG interface); this is a coarse result, unlike the precise case"
 	;;
+custom)
+	: "${CUSTOM_UPATCH_NAME:?custom source runner requires CUSTOM_UPATCH_NAME}"
+	: "${CUSTOM_SOURCE:?custom source runner requires CUSTOM_SOURCE}"
+	: "${CUSTOM_REPRO:?custom source runner requires CUSTOM_REPRO}"
+	: "${CUSTOM_PROBE:?custom source runner requires CUSTOM_PROBE}"
+	: "${CUSTOM_EXPECT:?custom source runner requires CUSTOM_EXPECT}"
+	CASE_CVE="${CUSTOM_CVE:-imported}"
+	CASE_KIND="imported-bpf"
+	CASE_STATUS="full-e2e"
+	UPATCH_NAME="$CUSTOM_UPATCH_NAME"
+	UPATCH_SRC="$CUSTOM_SOURCE"
+	REPRO="$CUSTOM_REPRO"
+	PROBE="$CUSTOM_PROBE"
+	EXPECT_AFTER_PROBE="$CUSTOM_EXPECT"
+	CASE_EXPERIMENT="Imported BPF source, compiled and tested in the disposable lab target"
+	CASE_FIX="signed imported upatch; the target must refuse the tested path while it is loaded"
+	CASE_SUCCESS="with the imported fix loaded the reproducer is BLOCKED and the probe prints $CUSTOM_EXPECT; after unload the before state returns; the TPM measures both changes"
+	;;
 *)
 	die "CASE '$CASE' is not a full-E2E case; run 'bash shirudo-lab cases' or 'bash shirudo-lab case-info --case <id>'"
 	;;
