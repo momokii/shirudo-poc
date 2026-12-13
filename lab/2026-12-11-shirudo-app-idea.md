@@ -108,9 +108,119 @@ who accepts the pre-release risk.
 - **A production fleet product on floating `main`.** Pin a build and treat
   compatibility as your problem until a stable release exists. `[inference]`
 
+## Product direction: interactive Studio first, fleet control second
+
+The user's stronger interest is the **fleet/control dashboard** (shape 2), but
+also wants the **interactive testing** of shape 1. Those are not competing
+products; they are two planes of one product:
+
+| Plane | Question it answers | When it is useful |
+|---|---|---|
+| **Studio / testing** | “Does this upatch do what we think, on a disposable target?” | Before signing and publishing |
+| **Fleet / control** | “What is rolled out, where, and what does the evidence say?” | After there is something worth rolling out |
+
+The mistake would be to build the fleet dashboard first. A beautiful rollout UI
+that publishes untested signed code is a liability. The Studio is the trust
+factory; the fleet view is the distribution and evidence layer. `[inference]`
+
+### Why fleet control is the harder product
+
+Shirudo deliberately has:
+
+- no target daemon and no listening socket; `[docs]`
+- pull-based delivery, no push channel, and no fleet state; `[docs]`
+- one instance per host; `[docs]`
+- a pre-release upstream with no stable release or compatibility promise. `[docs]`
+
+So a fleet product cannot “command” targets. It can only:
+
+- publish signed config/index/tree;
+- use labels and canaries;
+- read telemetry and attestation;
+- show state and evidence;
+- keep audit and approvals.
+
+That is still valuable, but it is an **evidence and publication control plane**,
+not a remote shell.
+
+### Why interactive Studio is the better wedge
+
+It can be built now, with a pinned upstream commit, without claiming production:
+
+- pick a case/CVE;
+- start an isolated disposable VM;
+- run BEFORE -> LOAD -> AFTER -> UNLOAD -> TPM;
+- show logs, phase status, reproducer/probe output, and evidence;
+- let the operator inspect the exact result before signing;
+- produce a signed package only after review;
+- record who approved what.
+
+It uses this repo's lab as the execution harness and turns the proof into a
+guided, interactive workflow.
+
+### Product shape: “Shirudo Operations Studio”
+
+One product, two modes:
+
+1. **Lab mode** (MVP): interactive authoring and testing.
+2. **Fleet mode** (later): inventory, publish, canary, attestation, telemetry.
+
+Fleet mode is gated on a design partner and, ideally, a stable upstream release.
+
+### Interactive testing dashboard: what “interactive” should mean
+
+Safe interactive controls:
+
+- choose case, target kernel, and upatch;
+- run/stop a disposable VM;
+- step through phases;
+- stream logs and status;
+- show `SAFE`/`BROKEN`, `BLOCKED`, `SPLICE_*`, `tpm=ok`;
+- inspect TPM evidence and the expected chain;
+- compare before/after;
+- sign/package only after an explicit approval;
+- keep an immutable run record.
+
+Avoid:
+
+- an unrestricted root shell on the host;
+- a target that outlives the test by default;
+- silently treating a passing lab run as production approval;
+- running arbitrary user code outside an isolated VM.
+
+### Fleet dashboard: what it must not pretend
+
+- It cannot push a command to a target; targets pull.
+- It cannot make a target meet the kernel/TPM requirements.
+- It cannot verify “the mitigation is correct”; it can show what was tested,
+  signed, published, and attested.
+- It cannot make a pre-release upstream production-supported.
+
+### Suggested build order
+
+1. **Studio MVP**: case catalog, isolated VM run, interactive phases, evidence,
+   approval, signed artifact.
+2. **Registry/index publishing**: packages, signed index, config image.
+3. **Read-only fleet inventory**: targets, labels, versions, attestation,
+   telemetry.
+4. **Canary/rollout publication**: labels/tree, staged signed releases.
+5. **Multi-tenant SaaS/control plane** only with a design partner and stable
+   upstream support.
+
+### Business and architecture cautions
+
+- Buyers are security/platform teams, not general app developers.
+- Key custody (HSM/KMS) and audit are part of the product, not an afterthought.
+- The app itself becomes a high-value target: isolate test workers, least
+  privilege, no Docker socket exposure, per-tenant separation.
+- Pin Shirudo; build an adapter layer around its CLI; do not depend on a stable
+  API that does not exist yet.
+- BSD-2-Clause permits commercial use with obligations, but branding and
+  affiliation still need legal review. `[repo]`
+
 ## Recommended MVP
 
-**A local-first “Upatch Studio”**:
+**A local-first “Upatch Studio” with an interactive testing dashboard**:
 
 1. import a BPF source / CVE description;
 2. build and sign with a pinned Shirudo checkout;
